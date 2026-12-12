@@ -1,16 +1,22 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { color, tokensToCss, ISOTIPO_LOWER, ISOTIPO_UPPER, ISOTIPO_BOX } from '../src/index';
+import { color, contrastRatio as contrast, gradeContrast, curve, resolveRole, themes, tokensToCss, ISOTIPO_LOWER, ISOTIPO_UPPER, ISOTIPO_BOX, type RoleName } from '../src/index';
+import { cssCurve, CURVES, type CurveName } from '../../motion-engine/src/easing';
 
-/** WCAG 2.x relative luminance / contrast ratio. */
-function luminance(hex: string) {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
-}
-const contrast = (a: string, b: string) => {
-  const [l1, l2] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (l1! + 0.05) / (l2! + 0.05);
-};
+describe('contrast maths', () => {
+  it('matches the WCAG reference values', () => {
+    expect(contrast('#000000', '#ffffff')).toBeCloseTo(21, 5);
+    expect(contrast('#ffffff', '#000000')).toBeCloseTo(21, 5);
+    expect(contrast('#777777', '#777777')).toBe(1);
+    // #767676 on white is the classic smallest grey that passes AA for body text.
+    expect(gradeContrast('#767676', '#ffffff').aaText).toBe(true);
+    expect(gradeContrast('#777777', '#ffffff').aaText).toBe(false);
+  });
+  it('rejects values that are not #rrggbb', () => {
+    expect(() => contrast('rgb(0,0,0)', '#ffffff')).toThrow();
+    expect(() => contrast('#fff', '#000000')).toThrow();
+  });
+});
 
 describe('design tokens', () => {
   it('tokens.css is generated from tokens.ts (run `npm run tokens` if this fails)', () => {
@@ -18,16 +24,35 @@ describe('design tokens', () => {
     expect(css).toBe(tokensToCss());
   });
 
-  it('text colours meet WCAG AA on their intended backgrounds', () => {
-    const bg = color.obsidian[950];
-    expect(contrast(color.platinum[100], bg)).toBeGreaterThanOrEqual(7);
-    expect(contrast(color.titanium[400], bg)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(color.electric[400], bg)).toBeGreaterThanOrEqual(4.5);
-    // Primary button: white label on electric-600 and on the hover colour electric-700.
-    expect(contrast(color.porcelain[0], color.electric[600])).toBeGreaterThanOrEqual(4.5);
+  it('text roles meet WCAG AA (4.5:1) on every background role of their theme', () => {
+    const failures: string[] = [];
+    for (const [name, theme] of Object.entries(themes)) {
+      const r = (role: RoleName) => resolveRole(theme.roles[role]);
+      for (const text of ['ink', 'ink-strong', 'ink-muted', 'ink-faint', 'accent-ink'] as const) {
+        for (const bg of ['bg', 'bg-raised', 'surface', 'surface-2'] as const) {
+          const ratio = contrast(r(text), r(bg));
+          if (ratio < 4.5) failures.push(`${name}: ${text} on ${bg} = ${ratio.toFixed(2)}`);
+        }
+      }
+      // Primary button label on its fill, and on the hover fill.
+      expect(contrast(r('on-accent'), r('accent-fill'))).toBeGreaterThanOrEqual(4.5);
+      // The focus ring is a UI part: 3:1 against the page background.
+      expect(contrast(r('focus'), r('bg'))).toBeGreaterThanOrEqual(3);
+    }
+    expect(failures).toEqual([]);
     expect(contrast(color.porcelain[0], color.electric[700])).toBeGreaterThanOrEqual(4.5);
-    // Light theme body text.
-    expect(contrast('#545b66', color.porcelain[50])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('every palette reference in the themes resolves to a #rrggbb token', () => {
+    for (const theme of Object.values(themes)) {
+      for (const value of Object.values(theme.roles)) expect(resolveRole(value)).toMatch(/^(#[0-9a-f]{6}|rgba\(.+\))$/i);
+    }
+    expect(() => resolveRole('obsidian-1234')).toThrow();
+  });
+
+  it('CSS curve tokens and the motion engine curves are the same values', () => {
+    for (const name of Object.keys(CURVES) as CurveName[]) expect(curve[name]).toBe(cssCurve(name));
+    expect(Object.keys(curve).sort()).toEqual(Object.keys(CURVES).sort());
   });
 
   it('isotipo facets are closed, inside the box and 180° rotationally symmetric', () => {

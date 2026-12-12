@@ -51,7 +51,7 @@ export function SiteNav({ copy, anchors, home }: { copy: SiteCopy['nav']; anchor
           </ul>
         </nav>
         <div className="site-nav__actions">
-          <a className="site-nav__link" href={copy.languageHref} hrefLang={copy.languageHref === '/en' ? 'en' : 'es'} aria-label={copy.languageLabel}>
+          <a className="site-nav__link" href={copy.languageHref} hrefLang={copy.language === 'English' ? 'en' : 'es'} aria-label={copy.languageLabel}>
             {copy.language === 'English' ? 'EN' : 'ES'}
           </a>
           <a className="shv-btn site-nav__control" data-variant="secondary" data-size="s" href="/control">

@@ -1,5 +1,4 @@
 import { BeforeAfter, Isotipo, IndexList, LaptopFrame, PhoneFrame, SectionLabel, StatusBadge } from '@shinovare/design-system/react';
-import { industries } from '@shinovare/design-system';
 import { PLANS } from '@shinovare/core/client';
 import { ANCHORS, SITE, divisions, type Lang } from '@/lib/content/site';
 import { SignatureStage, INTRO_GATE_SCRIPT } from './SignatureStage';
@@ -9,18 +8,8 @@ import { DigitalWorld } from './DigitalWorld';
 import { Estimator } from './Estimator';
 import { ContactForm } from './ContactForm';
 import { LiveEmbed } from './LiveEmbed';
-import { FooterControls } from './FooterControls';
-
-const LAB_SKIN: Record<string, keyof typeof industries> = {
-  flora: 'flora',
-  luxury: 'luxury',
-  automotive: 'automotive',
-  beverage: 'beverage',
-  food: 'food',
-  fashion: 'fashion',
-  beauty: 'beauty',
-  architecture: 'architecture',
-};
+import { LabGrid } from './LabGrid';
+import { SiteFooter } from './SiteFooter';
 
 const usd = (n: number) => `$${n}`;
 
@@ -207,42 +196,7 @@ export function HomePage({ lang }: { lang: Lang }) {
               </div>
               <p className="site-section__lede">{c.lab.lede}</p>
             </header>
-            <ul className="site-lab" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-              {c.lab.verticals.map((v, i) => {
-                const skin = industries[LAB_SKIN[v.id] ?? 'corporate'];
-                const light = parseInt(skin.surface.slice(1, 3), 16) > 128;
-                const style = { ['--tile-bg' as string]: skin.surface, ['--tile-ink' as string]: skin.ink, ['--tile-accent' as string]: skin.accent, ['--d' as string]: i % 4 };
-                const inner = (
-                  <>
-                    <div>
-                      <p className="site-lab__name">{v.name}</p>
-                      <p className="site-lab__line">{v.line}</p>
-                    </div>
-                    <div className="site-lab__foot">
-                      <span className="site-lab__swatch" aria-hidden="true">
-                        <i style={{ background: skin.surface }} />
-                        <i style={{ background: skin.ink }} />
-                        <i style={{ background: skin.accent }} />
-                      </span>
-                      <StatusBadge status={v.status} lang={lang} />
-                    </div>
-                  </>
-                );
-                return (
-                  <li key={v.id} data-reveal style={style} data-theme={light ? 'porcelain' : 'obsidian'}>
-                    {v.href ? (
-                      <a className="site-lab__tile" href={v.href} style={style} aria-label={`${c.lab.open} ${v.name}`}>
-                        {inner}
-                      </a>
-                    ) : (
-                      <div className="site-lab__tile" style={style}>
-                        {inner}
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
+            <LabGrid lang={lang} />
           </div>
         </section>
 
@@ -343,42 +297,7 @@ export function HomePage({ lang }: { lang: Lang }) {
         </section>
       </main>
 
-      <footer className="site-footer">
-        <div className="site-wrap">
-          <div className="site-footer__grid">
-            <div style={{ display: 'grid', gap: 12, alignContent: 'start' }}>
-              <Isotipo size={36} title={null} />
-              <p className="shv-small" style={{ margin: 0, color: 'var(--ink-muted)', maxWidth: '46ch' }}>
-                {c.footer.note}
-              </p>
-            </div>
-            <ul className="site-footer__links">
-              <li>
-                <a href="/lab">Experience Lab</a>
-              </li>
-              <li>
-                <a href="/lab/flora">Atelier Flora</a>
-              </li>
-              <li>
-                <a href="/control">SHINOVARE Control</a>
-              </li>
-              <li>
-                <a href="/signature">SHINOVARE SIGNATURE</a>
-              </li>
-              <li>
-                <a href={c.nav.languageHref} hrefLang={lang === 'es' ? 'en' : 'es'}>
-                  {c.nav.language}
-                </a>
-              </li>
-            </ul>
-            <FooterControls replay={c.footer.replay} motion={c.footer.motion} full={c.footer.motionFull} reduced={c.footer.motionReduced} home={home} />
-          </div>
-          <div className="site-footer__base">
-            <span>{c.footer.rights}</span>
-            <span>INTELLIGENCE · INNOVATION · EVOLUTION</span>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter lang={lang} />
     </>
   );
 }

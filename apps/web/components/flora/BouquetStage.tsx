@@ -267,6 +267,7 @@ export function BouquetStage({
             return (
               <g
                 key={key}
+                data-stem={st.productId}
                 ref={(el) => {
                   if (el) heads.current.set(key, el);
                 }}

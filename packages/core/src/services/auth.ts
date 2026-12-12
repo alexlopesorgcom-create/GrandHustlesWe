@@ -104,10 +104,13 @@ export async function login(
     [user.id, rehash],
   );
 
+  // Workspace opened at login. A SHINOVARE team member opens the platform workspace (prospects,
+  // simulator) and reaches client workspaces they also belong to through the "Negocio" selector;
+  // anyone else opens their oldest membership.
   const membership = await db.query<{ tenant_id: string }>(
     `select m.tenant_id from memberships m join tenants t on t.id = m.tenant_id
      where m.user_id = $1 and t.status <> 'suspended'
-     order by (t.kind = 'merchant') desc, m.created_at asc limit 1`,
+     order by (t.kind = 'platform') desc, m.created_at asc limit 1`,
     [user.id],
   );
   const tenantId = membership.rows[0]?.tenant_id ?? null;

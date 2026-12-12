@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Segmented } from '@shinovare/design-system/react';
 
 /** Replay the intro and choose full / reduced motion (stored as a UI preference only). */
 export function FooterControls({ replay, motion, full, reduced, home }: { replay: string; motion: string; full: string; reduced: string; home: string }) {
@@ -23,15 +24,19 @@ export function FooterControls({ replay, motion, full, reduced, home }: { replay
         <a href={`${home}?intro=1`}>{replay}</a>
       </li>
       <li>
-        <span className="shv-small" style={{ color: 'var(--ink-faint)' }} id="motion-label">
+        <span className="shv-small" style={{ color: 'var(--ink-faint)' }} aria-hidden="true">
           {motion}
         </span>
-        <div className="shv-segmented" role="radiogroup" aria-labelledby="motion-label" style={{ marginTop: 6 }}>
-          {(['full', 'reduced'] as const).map((m) => (
-            <button key={m} type="button" role="radio" aria-checked={mode === m} className="shv-segmented__item" onClick={() => choose(m)}>
-              {m === 'full' ? full : reduced}
-            </button>
-          ))}
+        <div style={{ marginTop: 6 }}>
+          <Segmented
+            label={motion}
+            value={mode}
+            onChange={choose}
+            options={[
+              { value: 'full', label: full },
+              { value: 'reduced', label: reduced },
+            ]}
+          />
         </div>
       </li>
     </ul>

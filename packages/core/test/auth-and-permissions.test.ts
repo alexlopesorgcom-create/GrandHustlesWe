@@ -67,16 +67,28 @@ describe('roles and permissions (server-side)', () => {
     expect(updated.priceCents).toBe(product.priceCents + 10);
   });
 
-  it('platform user can switch between SHINOVARE and a client workspace it belongs to', async () => {
+  it('platform user opens SHINOVARE at login and can switch to a client workspace it belongs to', async () => {
     const r = await login(db, { email: DEMO.users.platform, password: PASSWORD });
+    expect(r.session.tenant).toMatchObject({ slug: DEMO.platformSlug, kind: 'platform' });
+    const atLogin = tenantContext(r.session);
+    expect(atLogin.permissions.has('leads.read')).toBe(true);
+    expect(atLogin.permissions.has('finance.simulate')).toBe(true);
+
     const tenants = await listUserTenants(db, r.session.userId);
     expect(tenants.map((t) => t.slug).sort()).toEqual([DEMO.floraSlug, DEMO.platformSlug].sort());
-    const platform = tenants.find((t) => t.kind === 'platform')!;
-    await switchTenant(db, r.session, platform.id);
-    const s = (await resolveSession(db, r.token))!;
-    const ctx = tenantContext(s);
-    expect(ctx.permissions.has('leads.read')).toBe(true);
-    expect(ctx.permissions.has('finance.simulate')).toBe(true);
+    const flora = tenants.find((t) => t.kind === 'merchant')!;
+    await switchTenant(db, r.session, flora.id);
+    const inFlora = tenantContext((await resolveSession(db, r.token))!);
+    expect(inFlora.tenantId).toBe(flora.id);
+    expect(inFlora.permissions.has('orders.read')).toBe(true);
+    // Platform-only permissions do not travel into a client workspace.
+    expect(inFlora.permissions.has('leads.read')).toBe(false);
+    expect(inFlora.permissions.has('finance.simulate')).toBe(false);
+  });
+
+  it('merchant users open their own business at login', async () => {
+    const r = await login(db, { email: DEMO.users.floraStaff, password: PASSWORD });
+    expect(r.session.tenant).toMatchObject({ slug: DEMO.floraSlug, kind: 'merchant', role: 'staff' });
   });
 
   it('only owners manage the team, and nobody can change their own role', async () => {

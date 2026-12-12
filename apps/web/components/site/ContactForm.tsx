@@ -43,8 +43,27 @@ export function ContactForm({ lang }: { lang: Lang }) {
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.type === 'checkbox' ? (e.target as HTMLInputElement).checked : e.target.value }));
 
-  const submit = async (e: React.FormEvent) => {
+  // Checked in the browser first so a typo never costs one of the 5 requests per hour the server allows.
+  // The server validates again and stays the authority.
+  const validate = () => {
+    const v: Record<string, string> = {};
+    if (form.name.trim().length < 2) v.name = t('Escribe tu nombre', 'Enter your name');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) v.email = t('Correo no válido', 'Invalid email');
+    if (form.phone.trim().length > 32) v.phone = t('Máximo 32 caracteres', '32 characters at most');
+    if (!form.consent) v.consent = t('Necesitamos tu autorización para responderte', 'We need your permission to reply');
+    return v;
+  };
+
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const formEl = e.currentTarget;
+    const invalid = validate();
+    if (Object.keys(invalid).length > 0) {
+      setErrors(invalid);
+      setStatus({ tone: 'danger', text: t('Revisa los campos marcados. No se ha enviado nada.', 'Check the highlighted fields. Nothing was sent.') });
+      requestAnimationFrame(() => formEl.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+      return;
+    }
     setBusy(true);
     setErrors({});
     setStatus(null);
@@ -164,7 +183,9 @@ export function ContactForm({ lang }: { lang: Lang }) {
                   <strong>{t('Solicitud guardada', 'Request stored')}</strong> — {t('referencia', 'reference')} <span className="shv-mono">{r.reference}</span>.{' '}
                   {r.notification === 'sent'
                     ? t('También enviamos un aviso por correo al equipo.', 'We also emailed the team.')
-                    : t('El aviso por correo no está configurado: el equipo la verá en el panel de prospectos.', 'Email notification is not configured: the team will see it in the prospects panel.')}{' '}
+                    : r.notification === 'failed'
+                      ? t('El aviso por correo al equipo falló; la solicitud está guardada y aparecerá en el panel de prospectos.', 'The email notice to the team failed; the request is stored and will appear in the prospects panel.')
+                      : t('El aviso por correo no está configurado: el equipo la verá en el panel de prospectos.', 'Email notification is not configured: the team will see it in the prospects panel.')}{' '}
                   {!r.persistent
                     ? t('Atención: este entorno de demostración usa una base de datos temporal y la solicitud puede borrarse al reiniciar el servidor.', 'Note: this demo environment uses a temporary database and the request may be erased when the server restarts.')
                     : null}

@@ -257,7 +257,7 @@ export const SITE: Record<Lang, SiteCopy> = {
       open: 'Abrir',
       verticals: [
         { id: 'flora', name: 'Atelier Flora', line: 'Floristería · ramos a medida', status: 'prototype', href: '/lab/flora' },
-        { id: 'luxury', name: 'Luxury', line: 'Relojería · vista explosionada', status: 'in_progress', href: '/lab/luxury' },
+        { id: 'luxury', name: 'Luxury', line: 'Relojería · vista explosionada', status: 'planned' },
         { id: 'automotive', name: 'Automotive', line: 'Configurador de vehículos', status: 'planned' },
         { id: 'beverage', name: 'Beverage', line: 'Bebidas · personalización', status: 'planned' },
         { id: 'food', name: 'Food', line: 'Restaurantes · menús y pedidos', status: 'planned' },
@@ -306,7 +306,7 @@ export const SITE: Record<Lang, SiteCopy> = {
       ctas: [
         { num: '01', label: 'Explore our work', href: '#work', primary: true },
         { num: '02', label: 'Discover technologies', href: '#divisions' },
-        { num: '03', label: 'Try applications', href: '/lab' },
+        { num: '03', label: 'Try applications', href: '/en/lab' },
         { num: '04', label: 'Start a project', href: '#contact' },
       ],
       scroll: 'Scroll',
@@ -319,7 +319,7 @@ export const SITE: Record<Lang, SiteCopy> = {
       items: [
         { id: 'flora', title: 'Atelier Flora', kind: 'Store + floral configurator', status: 'prototype', body: 'Bouquets composed stem by stem, real test inventory, idempotent orders and content editable from Control.', href: '/lab/flora', cta: 'Open Atelier Flora' },
         { id: 'control', title: 'SHINOVARE Control', kind: 'Administration panel', status: 'prototype', body: 'Inventory, orders, visual editor with history, exports, team and audit on PostgreSQL with per-business isolation.', href: '/control', cta: 'Sign in with a demo account' },
-        { id: 'signature', title: 'SHINOVARE SIGNATURE', kind: 'Design system', status: 'prototype', body: 'Our own tokens, materials, accessible components and motion engine. Documented as a living guide.', href: '/signature', cta: 'See the living guide' },
+        { id: 'signature', title: 'SHINOVARE SIGNATURE', kind: 'Design system', status: 'prototype', body: 'Our own tokens, materials, accessible components and motion engine. Documented as a living guide.', href: '/en/signature', cta: 'See the living guide' },
       ],
       live: 'Live',
       loadLive: 'Load live demo',
@@ -336,7 +336,7 @@ export const SITE: Record<Lang, SiteCopy> = {
       open: 'Open',
       verticals: [
         { id: 'flora', name: 'Atelier Flora', line: 'Florist · bespoke bouquets', status: 'prototype', href: '/lab/flora' },
-        { id: 'luxury', name: 'Luxury', line: 'Watchmaking · exploded view', status: 'in_progress', href: '/lab/luxury' },
+        { id: 'luxury', name: 'Luxury', line: 'Watchmaking · exploded view', status: 'planned' },
         { id: 'automotive', name: 'Automotive', line: 'Vehicle configurator', status: 'planned' },
         { id: 'beverage', name: 'Beverage', line: 'Drinks · personalisation', status: 'planned' },
         { id: 'food', name: 'Food', line: 'Restaurants · menus and orders', status: 'planned' },

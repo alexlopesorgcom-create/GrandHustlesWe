@@ -1,43 +1,6 @@
 /* SHINOVARE SIGNATURE — base layer: semantic aliases, reset, typography, accessibility. */
 
-:root,
-[data-theme='obsidian'] {
-  color-scheme: dark;
-  --bg: var(--shv-obsidian-950);
-  --bg-raised: var(--shv-obsidian-900);
-  --surface: var(--shv-graphite-800);
-  --surface-2: var(--shv-graphite-700);
-  --ink: var(--shv-platinum-100);
-  --ink-strong: var(--shv-porcelain-0);
-  --ink-muted: var(--shv-titanium-400);
-  --ink-faint: var(--shv-graphite-300);
-  --line: rgba(225, 227, 230, 0.1);
-  --line-strong: rgba(225, 227, 230, 0.22);
-  --accent: var(--shv-electric-500);
-  --accent-ink: var(--shv-electric-400);
-  --accent-fill: var(--shv-electric-600);
-  --focus: var(--shv-electric-300);
-  --on-accent: var(--shv-porcelain-0);
-}
-
-[data-theme='porcelain'] {
-  color-scheme: light;
-  --bg: var(--shv-porcelain-50);
-  --bg-raised: var(--shv-porcelain-0);
-  --surface: var(--shv-porcelain-100);
-  --surface-2: #e8e4dc;
-  --ink: #16181c;
-  --ink-strong: #0a0b0d;
-  --ink-muted: #545b66;
-  --ink-faint: #8a8f97;
-  --line: rgba(22, 24, 28, 0.12);
-  --line-strong: rgba(22, 24, 28, 0.26);
-  --accent: var(--shv-electric-600);
-  --accent-ink: var(--shv-electric-700);
-  --accent-fill: var(--shv-electric-600);
-  --focus: var(--shv-electric-600);
-  --on-accent: var(--shv-porcelain-0);
-}
+/* Theme roles (--bg, --ink, --accent…) are generated into tokens.css from `themes` in src/tokens.ts. */
 
 *,
 *::before,
