@@ -30,6 +30,8 @@ export interface CspOptions {
   dev?: boolean;
   /** Extra hosts allowed for form submissions / redirects (e.g. hosted checkout). */
   formAction?: string[];
+  /** Request arrived over HTTPS: enables upgrade-insecure-requests and HSTS (default: !dev). */
+  https?: boolean;
 }
 
 /**
@@ -37,7 +39,7 @@ export interface CspOptions {
  * keeps 'unsafe-inline' until nonce-based CSP is enabled (requires dynamic rendering).
  * Documented as a known limitation in docs/SECURITY.md.
  */
-export function buildCsp({ dev = false, formAction = [] }: CspOptions = {}): string {
+export function buildCsp({ dev = false, formAction = [], https = !dev }: CspOptions = {}): string {
   const directives: Record<string, string[]> = {
     'default-src': ["'self'"],
     'script-src': ["'self'", "'unsafe-inline'", ...(dev ? ["'unsafe-eval'"] : [])],
@@ -54,7 +56,7 @@ export function buildCsp({ dev = false, formAction = [] }: CspOptions = {}): str
     'object-src': ["'none'"],
   };
   const parts = Object.entries(directives).map(([k, v]) => `${k} ${v.join(' ')}`);
-  if (!dev) parts.push('upgrade-insecure-requests');
+  if (https) parts.push('upgrade-insecure-requests');
   return parts.join('; ');
 }
 
@@ -67,6 +69,6 @@ export function securityHeaders(opts: CspOptions = {}): Array<{ key: string; val
     { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
     { key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=(), payment=(self), usb=(), interest-cohort=()' },
   ];
-  if (!opts.dev) headers.push({ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' });
+  if (opts.https ?? !opts.dev) headers.push({ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' });
   return headers;
 }

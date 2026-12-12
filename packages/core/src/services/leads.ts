@@ -6,9 +6,8 @@ import { fromZod, NotFoundError } from '../errors';
 import { requirePermission, type TenantContext } from '../permissions';
 import { audit } from './audit';
 
-export const LEAD_KINDS = ['demo', 'consulting', 'project', 'contact'] as const;
-export const LEAD_STATUSES = ['new', 'contacted', 'qualified', 'proposal', 'won', 'lost'] as const;
-export type LeadStatus = (typeof LEAD_STATUSES)[number];
+export { LEAD_KINDS, LEAD_STATUSES, type LeadStatus } from './lead-status';
+import { LEAD_KINDS, LEAD_STATUSES, type LeadStatus } from './lead-status';
 
 export const leadInputSchema = z.object({
   kind: z.enum(LEAD_KINDS),

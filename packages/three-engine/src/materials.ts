@@ -7,8 +7,18 @@ import * as THREE from 'three';
  */
 export function createStudioEnvironment(renderer: THREE.WebGLRenderer, opts: { accent?: number; warmth?: number } = {}): THREE.Texture {
   const env = new THREE.Scene();
-  const room = new THREE.Mesh(new THREE.BoxGeometry(24, 14, 24), new THREE.MeshBasicMaterial({ color: 0x07080a, side: THREE.BackSide }));
-  room.position.y = 3;
+  // Room: soft vertical gradient so even "empty" reflections carry form.
+  const room = new THREE.Mesh(
+    new THREE.SphereGeometry(30, 32, 16),
+    new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      uniforms: { top: { value: new THREE.Color(0x15171c) }, mid: { value: new THREE.Color(0x07080a) }, bottom: { value: new THREE.Color(0x2a2d33) } },
+      vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader:
+        'uniform vec3 top; uniform vec3 mid; uniform vec3 bottom; varying vec3 vP; void main(){ float y = vP.y; vec3 c = y > 0.0 ? mix(mid, top, smoothstep(0.0, 0.9, y)) : mix(mid, bottom, smoothstep(0.0, -0.9, y)); gl_FragColor = vec4(c, 1.0); }',
+    }),
+  );
   env.add(room);
   const strip = (w: number, h: number, intensity: number, color: THREE.ColorRepresentation, pos: [number, number, number], lookAt: [number, number, number] = [0, 0, 0]) => {
     const m = new THREE.Mesh(
@@ -19,15 +29,16 @@ export function createStudioEnvironment(renderer: THREE.WebGLRenderer, opts: { a
     m.lookAt(...lookAt);
     env.add(m);
   };
-  const warm = new THREE.Color(1, 0.97 - (opts.warmth ?? 0) * 0.05, 0.92 - (opts.warmth ?? 0) * 0.1);
-  strip(8, 1.2, 9, warm, [0, 7.5, 2]); // top key
-  strip(1.1, 9, 7, 0xffffff, [-8, 2, 3]); // left vertical strip
-  strip(1.1, 9, 5, 0xffffff, [8, 2, -2]); // right vertical strip
-  strip(10, 0.5, 3.5, 0xffffff, [0, 1.5, -9]); // back rim
-  strip(0.6, 7, 2.2, opts.accent ?? 0x3b6cff, [6, 1, 7]); // controlled electric accent
-  strip(14, 6, 0.35, 0x9aa3b0, [0, -5, 0], [0, 10, 0]); // floor bounce
+  const w = opts.warmth ?? 0;
+  const key = new THREE.Color(1, 0.98 - w * 0.05, 0.95 - w * 0.12);
+  strip(16, 6.5, 4.2, key, [0, 3.5, 10]); // large front-top softbox: the gradient on front faces
+  strip(16, 1.4, 0.9, 0xffffff, [0, -3.4, 10]); // low front fill
+  strip(1.4, 14, 6.5, 0xffffff, [-10, 1, 3]); // left strip: bright edges
+  strip(1.4, 14, 4.5, 0xffffff, [10, 1, 1]); // right strip
+  strip(14, 0.7, 3.2, 0xffffff, [0, 6, -10]); // back rim
+  strip(0.5, 7, 2.4, opts.accent ?? 0x3b6cff, [9, -1, -7]); // controlled electric accent, grazing angles only
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const rt = pmrem.fromScene(env, 0.03);
+  const rt = pmrem.fromScene(env, 0.02);
   pmrem.dispose();
   env.traverse((o) => {
     const mesh = o as THREE.Mesh;

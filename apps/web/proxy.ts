@@ -1,0 +1,20 @@
+import { NextResponse, type NextRequest } from 'next/server';
+import { securityHeaders } from '@shinovare/security/http.ts';
+
+const dev = process.env.NODE_ENV !== 'production';
+const variants = {
+  https: securityHeaders({ dev, https: true }),
+  http: securityHeaders({ dev, https: false }),
+};
+
+/** Security headers on every document and API response (static assets excluded by matcher). */
+export function proxy(req: NextRequest) {
+  const https = req.nextUrl.protocol === 'https:' || req.headers.get('x-forwarded-proto') === 'https';
+  const res = NextResponse.next();
+  for (const h of variants[https ? 'https' : 'http']) res.headers.set(h.key, h.value);
+  return res;
+}
+
+export const config = {
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|icon.svg).*)'],
+};
