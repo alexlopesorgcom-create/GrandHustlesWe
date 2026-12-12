@@ -291,7 +291,7 @@ export function SectionLabel({ index, children }: { index: string; children: Rea
 export function Notice({ tone = 'info', children }: { tone?: 'info' | 'warning' | 'danger' | 'success'; children: ReactNode }) {
   return (
     <div className="shv-notice" data-tone={tone} role={tone === 'danger' ? 'alert' : 'note'}>
-      {children}
+      <div className="shv-notice__body">{children}</div>
     </div>
   );
 }

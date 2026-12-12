@@ -359,6 +359,11 @@ begin
 end $$;
 `,
   },
+  {
+    // Keep receipt lines in the order the customer composed them (flowers, wrap, ribbon, card, fee).
+    id: '0002_order_item_position',
+    sql: /* sql */ `alter table order_items add column position integer not null default 0;`,
+  },
 ];
 
 export { TENANT_TABLES };

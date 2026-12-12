@@ -121,7 +121,7 @@ async function loadOrder(tx: Queryable, tenantId: string, id: string): Promise<O
   const r = await tx.query<OrderRow>(`select ${ORDER_COLUMNS} from orders where tenant_id = $1 and id = $2`, [tenantId, id]);
   if (!r.rows[0]) throw new NotFoundError('Pedido no encontrado.');
   const items = await tx.query<{ product_id: string | null; name: string; unit_price_cents: number; quantity: number; options: Record<string, unknown> }>(
-    `select product_id, name, unit_price_cents, quantity, options from order_items where tenant_id = $1 and order_id = $2 order by name`,
+    `select product_id, name, unit_price_cents, quantity, options from order_items where tenant_id = $1 and order_id = $2 order by position, name`,
     [tenantId, id],
   );
   return mapOrder(
@@ -222,10 +222,10 @@ export async function createStorefrontOrder(
         ],
       );
       const orderId = o.rows[0]!.id;
-      for (const l of lines) {
+      for (const [position, l] of lines.entries()) {
         await tx.query(
-          `insert into order_items (tenant_id, order_id, product_id, name, unit_price_cents, quantity, options) values ($1,$2,$3,$4,$5,$6,$7)`,
-          [ctx.tenantId, orderId, l.productId, l.name, l.unitPriceCents, l.quantity, JSON.stringify(l.options)],
+          `insert into order_items (tenant_id, order_id, product_id, name, unit_price_cents, quantity, options, position) values ($1,$2,$3,$4,$5,$6,$7,$8)`,
+          [ctx.tenantId, orderId, l.productId, l.name, l.unitPriceCents, l.quantity, JSON.stringify(l.options), position],
         );
         if (l.productId && byId.get(l.productId)?.track_inventory) {
           await tx.query(

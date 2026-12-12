@@ -144,6 +144,35 @@ export function quoteFlora(
   return { lines, stemCount, subtotalCents, issues, ok: issues.length === 0 };
 }
 
+/** The house suggestion a first-time visitor starts from (species and stem counts). */
+export const FLORA_HOUSE_RECIPE: ReadonlyArray<readonly [FloraSpecies, number]> = [
+  ['rose', 3],
+  ['peony', 2],
+  ['ranunculus', 3],
+  ['lisianthus', 2],
+  ['gypsophila', 3],
+  ['eucalyptus', 4],
+];
+
+/**
+ * Resolves a recipe against the live catalog: for each species, the first product that still has
+ * stock, capped at what is available. Species the shop does not carry (or that are sold out) are
+ * skipped, so the suggestion never offers something that cannot be ordered.
+ */
+export function suggestFloraComposition(catalog: FloraCatalogItem[], recipe: ReadonlyArray<readonly [FloraSpecies, number]> = FLORA_HOUSE_RECIPE): FloraComposition {
+  const available = (c: FloraCatalogItem) => !c.trackInventory || c.stock > 0;
+  const stems: FloraComposition['stems'] = [];
+  for (const [species, want] of recipe) {
+    const item = catalog.find((c) => c.kind === 'stem' && (c.attributes as FloraStemAttributes).species === species && available(c));
+    if (!item) continue;
+    const quantity = item.trackInventory ? Math.min(want, item.stock) : want;
+    if (quantity > 0) stems.push({ productId: item.id, quantity });
+  }
+  const wrap = catalog.find((c) => c.kind === 'wrap' && available(c));
+  const ribbon = catalog.find((c) => c.kind === 'ribbon' && available(c));
+  return { stems, wrapId: wrap?.id ?? null, ribbonId: ribbon?.id ?? null, card: null };
+}
+
 /** Content the merchant edits in SHINOVARE Control → Editor visual. */
 export const floraPageSchema = z.object({
   announcement: z.string().trim().max(140, 'Máximo 140 caracteres'),

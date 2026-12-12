@@ -3,7 +3,7 @@ import type { Database } from '@shinovare/database';
 import {
   applyPaymentEvent, createStorefrontOrder, getProduct, getStoreSettings, getTenantBySlug, listProducts, listPublicCatalog,
   nextPaymentStatus, pricingRules, publicContext, quoteFlora, updateOrderStatus, ConflictError, ValidationError,
-  allowedOrderTransitions, beginWebhookEvent, finishWebhookEvent, saveConfiguration, getConfiguration,
+  allowedOrderTransitions, beginWebhookEvent, finishWebhookEvent, saveConfiguration, getConfiguration, suggestFloraComposition,
   type FloraCatalogItem, type OrderPricingRules, type TenantContext,
 } from '../src/index';
 import { ctxFor, DEMO, setupDemoDb } from './helpers';
@@ -155,6 +155,23 @@ describe('Atelier Flora quote', () => {
     expect((await getConfiguration(db, owner.tenantId, code)).data).toEqual({ stems: [], wrapId: null });
     await expect(saveConfiguration(db, owner.tenantId, 'bouquet', { blob: 'x'.repeat(9000) })).rejects.toBeInstanceOf(ValidationError);
     await expect(getConfiguration(db, owner.tenantId, '../../etc')).rejects.toThrow();
+  });
+
+  it('the house suggestion is orderable as-is and skips sold-out items', () => {
+    const fresh = catalog.map((c) => ({ ...c }));
+    const suggestion = suggestFloraComposition(fresh);
+    const q = quoteFlora(fresh, suggestion, { designFeeCents: 1200 });
+    expect(q.ok).toBe(true);
+    expect(q.stemCount).toBe(17);
+    // sell out the first peony: the suggestion falls back to the next peony in stock, never a sold-out one
+    const peonies = fresh.filter((c) => c.kind === 'stem' && (c.attributes as { species: string }).species === 'peony');
+    peonies[0]!.stock = 0;
+    const s2 = suggestFloraComposition(fresh);
+    expect(s2.stems.some((s) => s.productId === peonies[0]!.id)).toBe(false);
+    for (const p of peonies) p.stock = 0;
+    const s3 = suggestFloraComposition(fresh);
+    expect(quoteFlora(fresh, s3, { designFeeCents: 1200 }).ok).toBe(true);
+    expect(s3.stems.some((s) => peonies.some((p) => p.id === s.productId))).toBe(false);
   });
 
   it('catalog exposes stock so the storefront can disable sold-out stems', async () => {

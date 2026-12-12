@@ -11,6 +11,16 @@
  */
 export type PaymentStatus = 'unpaid' | 'pending' | 'paid' | 'failed' | 'refunded' | 'partially_refunded' | 'amount_mismatch';
 
+export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
+  unpaid: 'Sin pagar',
+  pending: 'Pago en proceso',
+  paid: 'Pagado',
+  failed: 'Pago fallido',
+  refunded: 'Reembolsado',
+  partially_refunded: 'Reembolso parcial',
+  amount_mismatch: 'Importe no coincide (revisión manual)',
+};
+
 export type PaymentEvent =
   | { kind: 'checkout_started' }
   | { kind: 'payment_succeeded'; amountCents: number; currency: string }
