@@ -21,6 +21,12 @@ export interface DeviceSignals {
   deviceMemory?: number;
   saveData?: boolean;
   webgl: 0 | 1 | 2;
+  /**
+   * WebGL exists but only through a software rasterizer (the browser reports a "major
+   * performance caveat": no GPU, blocklisted driver, some virtual machines). Real-time 3D there
+   * costs whole seconds of main-thread time, so it is treated like having no WebGL.
+   */
+  softwareRenderer?: boolean;
   reducedMotion: boolean;
   coarsePointer: boolean;
   /** CSS pixel area of the screen. */
@@ -32,7 +38,7 @@ export interface DeviceSignals {
  * "medium" = reduced particle counts and DPR ≤ 1.5, "high" = full experience, DPR ≤ 2.
  */
 export function decideTier(s: DeviceSignals): PerformanceTier {
-  if (s.webgl === 0 || s.saveData || s.reducedMotion) return 'low';
+  if (s.webgl === 0 || s.softwareRenderer || s.saveData || s.reducedMotion) return 'low';
   const cores = s.hardwareConcurrency ?? 4;
   const mem = s.deviceMemory ?? 4;
   if (cores <= 2 || mem <= 2) return 'low';
@@ -41,16 +47,39 @@ export function decideTier(s: DeviceSignals): PerformanceTier {
   return s.screenArea > 2_000_000 ? 'medium' : 'high';
 }
 
+/** Renderer strings of software rasterizers (Chrome/ANGLE, Mesa, Windows' fallback driver). */
+const SOFTWARE_RENDERER = /swiftshader|llvmpipe|softpipe|software rasterizer|basic render driver/i;
+
+export function isSoftwareRendererName(renderer: string): boolean {
+  return SOFTWARE_RENDERER.test(renderer);
+}
+
+/** Probes WebGL once: whether it exists and whether it only runs in software. Frees the probe. */
+function probeWebgl(): { webgl: 0 | 1 | 2; softwareRenderer: boolean } {
+  const c = document.createElement('canvas');
+  const gl2 = c.getContext('webgl2');
+  const gl = (gl2 ?? c.getContext('webgl')) as WebGLRenderingContext | null;
+  if (!gl) return { webgl: 0, softwareRenderer: false };
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? '');
+  gl.getExtension('WEBGL_lose_context')?.loseContext();
+  // Browsers that know the context is slow say so when asked not to accept that.
+  const a = document.createElement('canvas');
+  const fast = (a.getContext('webgl2', { failIfMajorPerformanceCaveat: true }) ?? a.getContext('webgl', { failIfMajorPerformanceCaveat: true })) as WebGLRenderingContext | null;
+  fast?.getExtension('WEBGL_lose_context')?.loseContext();
+  return { webgl: gl2 ? 2 : 1, softwareRenderer: !fast || isSoftwareRendererName(name) };
+}
+
 export function readDeviceSignals(): DeviceSignals {
   const nav = (typeof navigator !== 'undefined' ? navigator : {}) as Navigator & {
     deviceMemory?: number;
     connection?: { saveData?: boolean };
   };
   let webgl: 0 | 1 | 2 = 0;
+  let softwareRenderer = false;
   if (typeof document !== 'undefined') {
     try {
-      const c = document.createElement('canvas');
-      webgl = c.getContext('webgl2') ? 2 : c.getContext('webgl') ? 1 : 0;
+      ({ webgl, softwareRenderer } = probeWebgl());
     } catch {
       webgl = 0;
     }
@@ -60,6 +89,7 @@ export function readDeviceSignals(): DeviceSignals {
     deviceMemory: nav.deviceMemory,
     saveData: !!nav.connection?.saveData,
     webgl,
+    softwareRenderer,
     reducedMotion: prefersReducedMotion(),
     coarsePointer: typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches,
     screenArea: typeof window !== 'undefined' ? window.screen.width * window.screen.height : 0,

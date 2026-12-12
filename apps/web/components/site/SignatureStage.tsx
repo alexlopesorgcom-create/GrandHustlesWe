@@ -6,8 +6,12 @@ import type { SceneController } from './signature-scene';
 
 const INTRO_MS = 4200;
 
-/** Decides, before first paint, whether the Genesis intro plays (see INTRO_GATE_SCRIPT). */
-export const INTRO_GATE_SCRIPT = `(function(){try{var d=document.documentElement;var q=new URLSearchParams(location.search);var f=q.get('intro');if(f==='0'||d.dataset.motion==='reduced'||location.hash||q.get('quality')==='low')return;var last=+localStorage.getItem('shv:intro')||0;if(f!=='1'&&Date.now()-last<864e5)return;if((navigator.hardwareConcurrency||8)<=2)return;var c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl')))return;d.dataset.intro='play';setTimeout(function(){if(d.dataset.intro==='play')d.dataset.intro='done'},9000)}catch(e){}})();`;
+/**
+ * Decides, before first paint, whether the Genesis intro plays: not with reduced motion, a deep
+ * link, very few cores, no WebGL, or WebGL that only runs in software (failIfMajorPerformanceCaveat).
+ * `?quality=high|medium` forces the 3D path (tests, demos); `?intro=1` replays it.
+ */
+export const INTRO_GATE_SCRIPT = `(function(){try{var d=document.documentElement;var q=new URLSearchParams(location.search);var f=q.get('intro');var Q=q.get('quality');if(f==='0'||d.dataset.motion==='reduced'||location.hash||Q==='low')return;var last=+localStorage.getItem('shv:intro')||0;if(f!=='1'&&Date.now()-last<864e5)return;if((navigator.hardwareConcurrency||8)<=2)return;var F=Q==='high'||Q==='medium';var o=F?{}:{failIfMajorPerformanceCaveat:true};var c=document.createElement('canvas');var g=c.getContext('webgl2',o)||c.getContext('webgl',o);if(!g)return;var x=g.getExtension('WEBGL_debug_renderer_info');var n=String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER));var l=g.getExtension('WEBGL_lose_context');if(l)l.loseContext();if(!F&&/swiftshader|llvmpipe|softpipe|software rasterizer|basic render driver/i.test(n))return;d.dataset.intro='play';setTimeout(function(){if(d.dataset.intro==='play')d.dataset.intro='done'},9000)}catch(e){}})();`;
 
 function webgl(): boolean {
   try {

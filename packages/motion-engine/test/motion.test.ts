@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  criticalDamping, cubicBezier, CURVES, damp, decideTier, ease, explodeOffset, hashString, interpolatePoints, mapRange,
+  criticalDamping, cubicBezier, CURVES, damp, decideTier, ease, isSoftwareRendererName, explodeOffset, hashString, interpolatePoints, mapRange,
   pointInPolygon, polygonPerimeter, resampleOutline, samplePolygonArea, seeded, Spring, SPRINGS, viewportProgress, type Point,
 } from '../src/index';
 
@@ -119,8 +119,19 @@ describe('scroll and device tiers', () => {
     expect(decideTier({ ...base, reducedMotion: true })).toBe('low');
     expect(decideTier({ ...base, saveData: true })).toBe('low');
     expect(decideTier({ ...base, webgl: 0 })).toBe('low');
+    // WebGL only through a software rasterizer: static fallback, like no WebGL at all.
+    expect(decideTier({ ...base, softwareRenderer: true })).toBe('low');
     expect(decideTier({ ...base, hardwareConcurrency: 2 })).toBe('low');
     expect(decideTier({ ...base, coarsePointer: true, hardwareConcurrency: 4, deviceMemory: 4 })).toBe('medium');
     expect(decideTier({ ...base, webgl: 1 })).toBe('medium');
+  });
+
+  it('recognises software rasterizers by their renderer string', () => {
+    expect(isSoftwareRendererName('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)')).toBe(true);
+    expect(isSoftwareRendererName('llvmpipe (LLVM 15.0.7, 256 bits)')).toBe(true);
+    expect(isSoftwareRendererName('ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11 vs_5_0 ps_5_0)')).toBe(true);
+    expect(isSoftwareRendererName('ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)')).toBe(false);
+    expect(isSoftwareRendererName('ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0, D3D11)')).toBe(false);
+    expect(isSoftwareRendererName('Adreno (TM) 740')).toBe(false);
   });
 });

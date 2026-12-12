@@ -21,7 +21,8 @@ async function internalLinks(page: Page): Promise<string[]> {
 
 test('inicio: la intro se puede saltar y las ocho escenas están presentes', async ({ page }) => {
   const w = watchErrors(page);
-  await page.goto('/?intro=1');
+  // quality=high forces the 3D path even where WebGL only runs in software (headless CI).
+  await page.goto('/?intro=1&quality=high');
   const html = page.locator('html');
   const played = (await html.getAttribute('data-intro')) === 'play';
   if (played) {
