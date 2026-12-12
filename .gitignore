@@ -14,3 +14,6 @@ evidence/videos/*.webm
 .vercel
 .DS_Store
 next-env.d.ts
+
+# Playwright auth state (session cookies)
+tests/e2e/.auth/

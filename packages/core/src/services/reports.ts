@@ -4,6 +4,7 @@ import { toCsv } from '@shinovare/security';
 import { ValidationError } from '../errors';
 import { requirePermission, type TenantContext } from '../permissions';
 import { audit } from './audit';
+import { isTimeZone } from '../time';
 
 export interface SalesSummary {
   days: Array<{ day: string; orders: number; revenueCents: number }>;
@@ -11,17 +12,18 @@ export interface SalesSummary {
   topProducts: Array<{ name: string; units: number; revenueCents: number }>;
 }
 
-/** Sales from real orders (cancelled orders excluded from revenue). */
-export async function salesSummary(db: Database, ctx: TenantContext, days = 14): Promise<SalesSummary> {
+/** Sales from real orders (cancelled orders excluded from revenue), bucketed by the store's calendar day. */
+export async function salesSummary(db: Database, ctx: TenantContext, days = 14, timeZone = 'UTC'): Promise<SalesSummary> {
   requirePermission(ctx, 'reports.read');
   const span = Math.min(Math.max(days, 1), 366);
+  const tz = isTimeZone(timeZone) ? timeZone : 'UTC';
   return withTenant(db, ctx.tenantId, async (tx) => {
     const byDay = await tx.query<{ day: string; orders: number; revenue: number }>(
       `select to_char(d.day, 'YYYY-MM-DD') as day, count(o.id)::int as orders, coalesce(sum(o.total_cents), 0)::int as revenue
-       from generate_series((now() - ($2 || ' days')::interval)::date, now()::date, interval '1 day') as d(day)
-       left join orders o on o.tenant_id = $1 and o.created_at::date = d.day::date and o.status <> 'cancelled'
+       from generate_series((now() at time zone $3)::date - $2::int, (now() at time zone $3)::date, interval '1 day') as d(day)
+       left join orders o on o.tenant_id = $1 and (o.created_at at time zone $3)::date = d.day::date and o.status <> 'cancelled'
        group by d.day order by d.day`,
-      [ctx.tenantId, String(span - 1)],
+      [ctx.tenantId, span - 1, tz],
     );
     const totals = await tx.query<{ orders: number; revenue: number; cancelled: number }>(
       `select count(*) filter (where status <> 'cancelled')::int as orders,

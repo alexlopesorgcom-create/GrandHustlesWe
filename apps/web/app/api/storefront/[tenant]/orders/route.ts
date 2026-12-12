@@ -39,7 +39,7 @@ export const POST = route<{ tenant: string }>(async (req, { rt, params, ip }) =>
   if (!settings.acceptOrders) throw new ConflictError('La tienda no acepta pedidos en este momento.');
   const comp = floraCompositionSchema.safeParse(body.composition);
   if (!comp.success) throw fromZod(comp.error);
-  const catalog = toFloraCatalog(await listPublicCatalog(rt.db, tenant.id));
+  const catalog = toFloraCatalog(await listPublicCatalog(rt.db, tenant.id), tenant.slug);
   const quote = quoteFlora(catalog, comp.data, { designFeeCents: settings.designFeeCents });
   if (!quote.ok) throw new ValidationError(quote.issues[0]!.message, { issues: quote.issues });
 

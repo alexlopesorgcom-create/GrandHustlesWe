@@ -3,6 +3,7 @@ import type { Database } from '@shinovare/database';
 import { withTenant, UUID_RE } from '@shinovare/database';
 import { shortCode } from '@shinovare/security';
 import { fromZod, isUniqueViolation, NotFoundError, ValidationError } from '../errors';
+import { requirePermission, type TenantContext } from '../permissions';
 
 /**
  * Webhook deduplication: (provider, event_id) is unique. A delivery that was already
@@ -79,4 +80,30 @@ export async function runIsolationProbe(db: Database, tenantA: string, tenantB: 
   const del = await withTenant(db, tenantA, (tx) => tx.query(`delete from orders where tenant_id = $1`, [tenantB]));
   results.push({ test: 'Borrar pedidos de B desde A', outcome: `${del.rowCount} filas afectadas`, blocked: del.rowCount === 0 });
   return results;
+}
+
+export interface MerchantIntegration {
+  provider: string;
+  mode: 'test' | 'live';
+  status: 'not_connected' | 'pending' | 'connected' | 'error';
+  lastVerifiedAt: string | null;
+  lastError: string | null;
+}
+
+/** The business's own connection rows (credentials are never selected). */
+export async function listMerchantIntegrations(db: Database, ctx: TenantContext): Promise<MerchantIntegration[]> {
+  requirePermission(ctx, 'integrations.read');
+  const r = await withTenant(db, ctx.tenantId, (tx) =>
+    tx.query<{ provider: string; mode: 'test' | 'live'; status: MerchantIntegration['status']; last_verified_at: Date | null; last_error: string | null }>(
+      `select provider, mode, status, last_verified_at, last_error from integrations where tenant_id = $1 order by provider`,
+      [ctx.tenantId],
+    ),
+  );
+  return r.rows.map((x) => ({
+    provider: x.provider,
+    mode: x.mode,
+    status: x.status,
+    lastVerifiedAt: x.last_verified_at ? new Date(x.last_verified_at).toISOString() : null,
+    lastError: x.last_error,
+  }));
 }

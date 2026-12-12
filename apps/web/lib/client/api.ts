@@ -34,7 +34,7 @@ export async function api<T>(url: string, init: { method?: string; body?: unknow
   const data = (await res.json().catch(() => null)) as (T & { error?: { message: string; code: string; details: ApiError['details'] } }) | null;
   if (!res.ok) {
     const e = data?.error;
-    if (res.status === 401 && typeof window !== 'undefined' && window.location.pathname.startsWith('/control')) {
+    if (res.status === 401 && typeof window !== 'undefined' && window.location.pathname.startsWith('/control') && !url.startsWith('/api/auth/') && window.location.pathname !== '/control/login') {
       window.location.href = `/control/login?next=${encodeURIComponent(window.location.pathname)}`;
     }
     throw new ApiError(e?.message ?? `Error ${res.status}`, res.status, e?.code ?? 'error', e?.details ?? null);

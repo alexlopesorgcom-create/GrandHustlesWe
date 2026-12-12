@@ -105,7 +105,8 @@ export async function seedDemo(db: Database, password: string): Promise<{ create
       [
         flora.id,
         JSON.stringify({
-          currency: 'USD', pickupEnabled: true, deliveryEnabled: true, showStockToCustomers: true, acceptOrders: true,
+          // Fictional business: the zone is a stated demo assumption, editable in Control → Ajustes.
+          currency: 'USD', timeZone: 'America/Chicago', pickupEnabled: true, deliveryEnabled: true, showStockToCustomers: true, acceptOrders: true,
           minLeadMinutes: 120, taxRateBps: 0, designFeeCents: 1200, pickupHours: { open: '10:00', close: '19:00' },
           deliveryZones: [
             { id: 'centro', name: 'Zona centro (0–5 km)', feeCents: 800 },

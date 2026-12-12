@@ -1,5 +1,5 @@
 import type { Database } from '@shinovare/database';
-import { withTenant } from '@shinovare/database';
+import { UUID_RE, withTenant } from '@shinovare/database';
 import {
   getDummyHash,
   hashPassword,
@@ -10,7 +10,7 @@ import {
   verifyPassword,
 } from '@shinovare/security';
 import { AuthError, ForbiddenError, NotFoundError, ValidationError } from '../errors';
-import { permissionsFor, requirePermission, type Role, type TenantContext } from '../permissions';
+import { permissionsFor, requirePermission, ROLES, type Role, type TenantContext } from '../permissions';
 import { audit } from './audit';
 
 export const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // absolute lifetime: 12 h
@@ -232,6 +232,9 @@ export async function listTeam(db: Database, ctx: TenantContext): Promise<TeamMe
 
 export async function updateMemberRole(db: Database, ctx: TenantContext, userId: string, role: Role): Promise<void> {
   requirePermission(ctx, 'team.manage');
+  if (!(ROLES as readonly string[]).includes(role)) throw new ValidationError('Rol no válido.');
+  if (!UUID_RE.test(userId)) throw new NotFoundError();
+  // Nobody changes their own role, so the acting owner always remains an owner.
   if (userId === ctx.userId) throw new ValidationError('No puedes cambiar tu propio rol.');
   const r = await db.query(`update memberships set role = $3 where tenant_id = $1 and user_id = $2`, [ctx.tenantId, userId, role]);
   if (!r.rowCount) throw new NotFoundError();

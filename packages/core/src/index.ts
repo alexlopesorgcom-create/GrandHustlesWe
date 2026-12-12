@@ -1,4 +1,5 @@
 export * from './errors';
+export * from './time';
 export * from './permissions';
 export * from './services/audit';
 export * from './services/auth';

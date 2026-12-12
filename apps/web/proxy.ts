@@ -10,7 +10,11 @@ const variants = {
 /** Security headers on every document and API response (static assets excluded by matcher). */
 export function proxy(req: NextRequest) {
   const https = req.nextUrl.protocol === 'https:' || req.headers.get('x-forwarded-proto') === 'https';
-  const res = NextResponse.next();
+  // Layouts have no access to the URL; the Control layout needs it to send people back after login.
+  // Always overwritten here, so a client cannot inject it.
+  const headers = new Headers(req.headers);
+  headers.set('x-shv-path', req.nextUrl.pathname);
+  const res = NextResponse.next({ request: { headers } });
   for (const h of variants[https ? 'https' : 'http']) res.headers.set(h.key, h.value);
   return res;
 }

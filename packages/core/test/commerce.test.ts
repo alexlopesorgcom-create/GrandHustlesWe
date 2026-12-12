@@ -4,6 +4,7 @@ import {
   applyPaymentEvent, createStorefrontOrder, getProduct, getStoreSettings, getTenantBySlug, listProducts, listPublicCatalog,
   nextPaymentStatus, pricingRules, publicContext, quoteFlora, updateOrderStatus, ConflictError, ValidationError,
   allowedOrderTransitions, beginWebhookEvent, finishWebhookEvent, saveConfiguration, getConfiguration, suggestFloraComposition,
+  salesSummary, utcToZonedLocal, zonedToUtc,
   type FloraCatalogItem, type OrderPricingRules, type TenantContext,
 } from '../src/index';
 import { ctxFor, DEMO, setupDemoDb } from './helpers';
@@ -177,5 +178,54 @@ describe('Atelier Flora quote', () => {
   it('catalog exposes stock so the storefront can disable sold-out stems', async () => {
     const products = await listProducts(db, owner);
     expect(products.some((p) => p.kind === 'stem' && p.stock === 0)).toBe(true); // Peonía Coral sold out above
+  });
+});
+
+describe('store time zone', () => {
+  it('the demo shop declares its zone and pickup window', () => {
+    expect(rules.timeZone).toBe('America/Chicago');
+    expect(rules.pickupHours).toEqual({ open: '10:00', close: '19:00' });
+  });
+
+  it('refuses a pickup outside the shop hours, judged on the shop clock', async () => {
+    const rose = stem('Rosa Rubor');
+    const tz = rules.timeZone!;
+    const tomorrow = utcToZonedLocal(new Date(Date.now() + 86_400_000), tz).slice(0, 10);
+    const at = (hhmm: string) => zonedToUtc(`${tomorrow}T${hhmm}`, tz).toISOString();
+    const order = (scheduledFor: string) =>
+      createStorefrontOrder(db, pub, { idempotencyKey: key(), items: [{ productId: rose.id, quantity: 1 }], fulfillment: 'pickup', scheduledFor, customer: { name: 'Ana', phone: '5550100' } }, rules);
+    await expect(order(at('08:00'))).rejects.toThrow(/recogida es de 10:00 a 19:00/);
+    await expect(order(at('19:30'))).rejects.toBeInstanceOf(ValidationError);
+    const { order: ok } = await order(at('11:00'));
+    expect(ok.scheduledFor).toBe(at('11:00'));
+  });
+
+  it('daily sales use the shop calendar day, not the UTC day', async () => {
+    const rose = stem('Rosa Porcelana');
+    const tz = rules.timeZone!;
+    const { order } = await createStorefrontOrder(
+      db, pub, { idempotencyKey: key(), items: [{ productId: rose.id, quantity: 2 }], fulfillment: 'pickup', customer: { name: 'Leo', phone: '5550101' } }, rules,
+    );
+    // 23:30 yesterday at the shop is already "today" in UTC.
+    const yesterday = utcToZonedLocal(new Date(Date.now() - 86_400_000), tz).slice(0, 10);
+    await db.query(`update orders set created_at = $1 where id = $2`, [zonedToUtc(`${yesterday}T23:30`, tz).toISOString(), order.id]);
+    const local = await salesSummary(db, owner, 3, tz);
+    const utc = await salesSummary(db, owner, 3, 'UTC');
+    const day = (s: typeof local, d: string) => s.days.find((x) => x.day === d)?.revenueCents ?? 0;
+    expect(day(local, yesterday)).toBeGreaterThanOrEqual(order.totalCents);
+    expect(day(local, yesterday) - day(utc, yesterday)).toBe(order.totalCents);
+  });
+
+  it('a stored setting that became invalid falls back alone; the rest of the store is kept', async () => {
+    const t = (await getTenantBySlug(db, DEMO.floraSlug))!;
+    const before = await getStoreSettings(db, t.id);
+    await db.query(`update tenant_settings set data = data || '{"timeZone":"Mars/Olympus","acceptOrders":false}'::jsonb where tenant_id = $1`, [t.id]);
+    const after = await getStoreSettings(db, t.id);
+    expect(after.timeZone).toBe('UTC');
+    expect(after.acceptOrders).toBe(false); // a paused store stays paused
+    expect(after.deliveryZones).toEqual(before.deliveryZones);
+    expect(after.designFeeCents).toBe(before.designFeeCents);
+    await db.query(`update tenant_settings set data = $2::jsonb where tenant_id = $1`, [t.id, JSON.stringify(before)]);
+    expect((await getStoreSettings(db, t.id)).timeZone).toBe(before.timeZone);
   });
 });

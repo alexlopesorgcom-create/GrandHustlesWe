@@ -1,4 +1,4 @@
-import { DEMO, getOrderReceipt, ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS, type FloraRibbonAttributes, type FloraWrapAttributes } from '@shinovare/core';
+import { DEMO, formatInZone, getOrderReceipt, ORDER_STATUS_LABELS, zoneAbbreviation, PAYMENT_STATUS_LABELS, type FloraRibbonAttributes, type FloraWrapAttributes } from '@shinovare/core';
 import { BouquetStage } from '@/components/flora/BouquetStage';
 import { expandStems } from '@/components/flora/layout';
 import { getRuntime } from '@/lib/server/runtime';
@@ -14,7 +14,7 @@ export default async function Receipt({ params, searchParams }: { params: Promis
   const { id } = await params;
   const { k, paid } = await searchParams;
   const rt = await getRuntime();
-  const { tenant, catalog } = await loadFloraStore(rt, DEMO.floraSlug);
+  const { tenant, catalog, settings } = await loadFloraStore(rt, DEMO.floraSlug);
   let order: Awaited<ReturnType<typeof getOrderReceipt>> | null = null;
   try {
     order = k && /^[0-9a-f-]{36}$/i.test(id) ? await getOrderReceipt(rt.db, tenant.id, id, k) : null;
@@ -74,7 +74,7 @@ export default async function Receipt({ params, searchParams }: { params: Promis
             <dt>Pago</dt>
             <dd>{PAYMENT_STATUS_LABELS[order.paymentStatus]}</dd>
             <dt>{order.fulfillment === 'pickup' ? 'Recogida' : 'Entrega'}</dt>
-            <dd>{order.scheduledFor ? new Date(order.scheduledFor).toLocaleString('es-US', { dateStyle: 'medium', timeStyle: 'short' }) : 'Lo antes posible'}</dd>
+            <dd>{order.scheduledFor ? `${formatInZone(order.scheduledFor, settings.timeZone, { dateStyle: 'medium', timeStyle: 'short' })} (${zoneAbbreviation(settings.timeZone)})` : 'Lo antes posible'}</dd>
           </dl>
           <ul className="flora-done__items">
             {order.items.map((i, n) => (

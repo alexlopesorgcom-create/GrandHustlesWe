@@ -28,6 +28,7 @@ export default async function FloraPage({ searchParams }: { searchParams: Promis
       initial={initial}
       sharedCode={initial ? code : null}
       embed={sp.embed === '1'}
+      preview={sp.preview === '1'}
     />
   );
 }

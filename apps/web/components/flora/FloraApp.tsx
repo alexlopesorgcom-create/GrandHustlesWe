@@ -5,10 +5,16 @@ import { Button, Field, Notice, Segmented } from '@shinovare/design-system/react
 import {
   FLORA_BACKGROUNDS,
   FLORA_LIMITS,
+  floraPageSchema,
+  formatInZone,
+  nextSlot,
   PAYMENT_STATUS_LABELS,
   type PaymentStatus,
   quoteFlora,
   suggestFloraComposition,
+  withinHours,
+  zoneAbbreviation,
+  zonedToUtc,
   type FloraCatalogItem,
   type FloraComposition,
   type FloraPageContent,
@@ -33,6 +39,8 @@ export interface FloraSettings {
   taxRateBps: number;
   pickupHours: { open: string; close: string };
   deliveryZones: Array<{ id: string; name: string; feeCents: number }>;
+  /** The shop's IANA zone: pickup and delivery times are chosen and shown on the shop's clock. */
+  timeZone: string;
 }
 
 interface OrderResult {
@@ -62,21 +70,16 @@ function arrowNav(e: React.KeyboardEvent<HTMLElement>, selector: string) {
   items[next]!.click();
 }
 
-function defaultWhen(minLead: number): string {
-  const d = new Date(Date.now() + (minLead + 30) * 60_000);
-  d.setMinutes(Math.ceil(d.getMinutes() / 30) * 30, 0, 0);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
 
 export function FloraApp({
   tenantSlug,
-  content,
+  content: publishedContent,
   catalog: initialCatalog,
   settings,
   initial,
   sharedCode,
   embed,
+  preview = false,
 }: {
   tenantSlug: string;
   content: FloraPageContent;
@@ -85,8 +88,22 @@ export function FloraApp({
   initial: FloraComposition | null;
   sharedCode: string | null;
   embed: boolean;
+  /** Inside SHINOVARE Control's editor: shows the unpublished draft sent by the parent window. */
+  preview?: boolean;
 }) {
   const reduced = useReducedMotion();
+  const [content, setContent] = useState(publishedContent);
+  useEffect(() => {
+    if (!preview) return;
+    const onMsg = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin || e.source !== window.parent || e.data?.type !== 'shv:flora-preview') return;
+      const parsed = floraPageSchema.safeParse(e.data.content);
+      if (parsed.success) setContent(parsed.data);
+    };
+    window.addEventListener('message', onMsg);
+    window.parent.postMessage({ type: 'shv:flora-preview-ready' }, window.location.origin);
+    return () => window.removeEventListener('message', onMsg);
+  }, [preview]);
   const [catalog, setCatalog] = useState(initialCatalog);
   const stemsCatalog = catalog.filter((c) => c.kind === 'stem');
   const flowers = stemsCatalog.filter((c) => (c.attributes as FloraStemAttributes).role !== 'greenery');
@@ -180,7 +197,12 @@ export function FloraApp({
     const sl = stockLabel(item);
     return (
       <li key={item.id} className="flora-item" data-selected={q > 0 || undefined} data-out={out || undefined}>
-        <FlowerSwatch species={a.species} palette={a.palette} id={item.id.slice(0, 8)} size={58} />
+        {item.imageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- tenant uploads served from our own media route
+          <img className="flora-item__photo" src={item.imageUrl} alt="" width={58} height={58} loading="lazy" decoding="async" />
+        ) : (
+          <FlowerSwatch species={a.species} palette={a.palette} id={item.id.slice(0, 8)} size={58} />
+        )}
         <div className="flora-item__text">
           <span className="flora-item__name">{item.name}</span>
           <span className="flora-item__meta">
@@ -204,7 +226,8 @@ export function FloraApp({
   const stageLabel = `Vista previa del ramo: ${quote.stemCount} tallos${wrap ? `, ${wrap.name}` : ''}${ribbon ? `, ${ribbon.name}` : ''}. Las flechas izquierda y derecha lo giran.`;
 
   return (
-    <div className="flora" data-embed={embed || undefined} data-bg={content.background} data-step={step} style={{ ['--flora-bg' as string]: bg.bg, ['--flora-ink' as string]: bg.ink, ['--flora-accent' as string]: content.accent }}>
+    <div className="flora" data-embed={embed || undefined} data-preview={preview || undefined} data-bg={content.background} data-step={step} style={{ ['--flora-bg' as string]: bg.bg, ['--flora-ink' as string]: bg.ink, ['--flora-accent' as string]: content.accent }}>
+      {preview ? <p className="flora-preview-flag">Vista previa del borrador · los clientes no la ven hasta que publiques</p> : null}
       {!embed && content.announcement ? <p className="flora-announce">{content.announcement}</p> : null}
       {!embed ? (
         <header className="flora-header">
@@ -355,6 +378,7 @@ export function FloraApp({
             />
           ) : result ? (
             <Confirmation
+              timeZone={settings.timeZone}
               result={result}
               currency={settings.currency}
               onNew={() => {
@@ -380,14 +404,14 @@ export function FloraApp({
             {quote.issues.length ? <span className="flora-summary__issue">{quote.issues[0]!.message}</span> : <span className="flora-summary__ok">Listo para pedir</span>}
           </div>
           <div className="flora-summary__actions">
-            <button type="button" className="flora-ghost" onClick={save} disabled={saving || quote.stemCount === 0}>
+            <button type="button" className="flora-ghost" onClick={save} disabled={preview || saving || quote.stemCount === 0}>
               {saving ? 'Guardando…' : (
                 <>
                   Guardar<span className="flora-wide"> diseño</span>
                 </>
               )}
             </button>
-            <button type="button" className="flora-primary" disabled={!quote.ok || !settings.acceptOrders} onClick={() => go('checkout')}>
+            <button type="button" className="flora-primary" disabled={preview || !quote.ok || !settings.acceptOrders} onClick={() => go('checkout')}>
               {settings.acceptOrders ? (
                 <>
                   Continuar<span className="flora-wide"> al pedido</span>
@@ -440,7 +464,7 @@ export function FloraApp({
                 <strong>Viste el ramo.</strong> Envoltura, listón y una tarjeta escrita a mano.
               </li>
               <li>
-                <strong>Recoge o recibe.</strong> Programa la hora; el pedido llega al panel del negocio al instante.
+                <strong>Recoge o recibe.</strong> Programa la hora; el pedido aparece en el panel del negocio en segundos.
               </li>
             </ol>
           </section>
@@ -473,7 +497,22 @@ function Checkout({
 }) {
   const [key] = useState(() => idempotencyKey());
   const [fulfillment, setFulfillment] = useState<'pickup' | 'delivery'>(settings.pickupEnabled ? 'pickup' : 'delivery');
-  const [when, setWhen] = useState(() => defaultWhen(settings.minLeadMinutes));
+  const firstSlot = (f: 'pickup' | 'delivery') => nextSlot(Date.now(), settings.timeZone, settings.minLeadMinutes, f === 'pickup' ? settings.pickupHours : undefined);
+  const [when, setWhen] = useState(() => firstSlot(settings.pickupEnabled ? 'pickup' : 'delivery'));
+  const changeFulfillment = (f: 'pickup' | 'delivery') => {
+    setFulfillment(f);
+    // Moving to pickup: keep the chosen time only if the shop is open then.
+    if (f === 'pickup') {
+      let ok = false;
+      try {
+        ok = withinHours(zonedToUtc(when, settings.timeZone), settings.timeZone, settings.pickupHours);
+      } catch {
+        ok = false;
+      }
+      if (!ok) setWhen(firstSlot('pickup'));
+    }
+  };
+  const zoneLabel = zoneAbbreviation(settings.timeZone);
   const [zoneId, setZoneId] = useState(settings.deliveryZones[0]?.id ?? '');
   const [form, setForm] = useState({ name: '', email: '', phone: '', address: '', note: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -487,6 +526,13 @@ function Checkout({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    let scheduledFor: string | undefined;
+    try {
+      scheduledFor = when ? zonedToUtc(when, settings.timeZone).toISOString() : undefined;
+    } catch {
+      setErrors({ scheduledFor: 'Fecha y hora no válidas' });
+      return;
+    }
     setBusy(true);
     setErrors({});
     setError(null);
@@ -496,7 +542,7 @@ function Checkout({
           idempotencyKey: key,
           composition,
           fulfillment,
-          scheduledFor: when ? new Date(when).toISOString() : undefined,
+          scheduledFor,
           customer: { name: form.name, email: form.email, phone: form.phone },
           deliveryAddress: fulfillment === 'delivery' ? form.address : undefined,
           deliveryZoneId: fulfillment === 'delivery' ? zoneId : undefined,
@@ -528,13 +574,13 @@ function Checkout({
       <Segmented
         label="Entrega"
         value={fulfillment}
-        onChange={setFulfillment}
+        onChange={changeFulfillment}
         options={[
           ...(settings.pickupEnabled ? [{ value: 'pickup' as const, label: `Recoger (${settings.pickupHours.open}–${settings.pickupHours.close})` }] : []),
           ...(settings.deliveryEnabled ? [{ value: 'delivery' as const, label: 'Entrega a domicilio' }] : []),
         ]}
       />
-      <Field label={fulfillment === 'pickup' ? 'Fecha y hora de recogida' : 'Fecha y hora de entrega'} hint={`Mínimo ${settings.minLeadMinutes} minutos de anticipación`} error={errors.scheduledFor}>
+      <Field label={fulfillment === 'pickup' ? 'Fecha y hora de recogida' : 'Fecha y hora de entrega'} hint={`Hora de la tienda (${zoneLabel}) · mínimo ${settings.minLeadMinutes} minutos de anticipación`} error={errors.scheduledFor}>
         {(p) => <input {...p} type="datetime-local" className="shv-input" value={when} onChange={(e) => setWhen(e.target.value)} required />}
       </Field>
       {fulfillment === 'delivery' ? (
@@ -596,7 +642,7 @@ function Checkout({
   );
 }
 
-function Confirmation({ result, currency, onNew }: { result: OrderResult; currency: string; onNew: () => void }) {
+function Confirmation({ result, currency, timeZone, onNew }: { result: OrderResult; currency: string; timeZone: string; onNew: () => void }) {
   const o = result.order;
   return (
     <div className="flora-done" role="status">
@@ -604,7 +650,7 @@ function Confirmation({ result, currency, onNew }: { result: OrderResult; curren
       <h2>Nº {o.number}</h2>
       <p>
         {o.fulfillment === 'pickup' ? 'Recogida' : 'Entrega'}
-        {o.scheduledFor ? ` · ${new Date(o.scheduledFor).toLocaleString('es-US', { dateStyle: 'medium', timeStyle: 'short' })}` : ''}
+        {o.scheduledFor ? ` · ${formatInZone(o.scheduledFor, timeZone, { dateStyle: 'medium', timeStyle: 'short' })} (${zoneAbbreviation(timeZone)})` : ''}
       </p>
       <ul className="flora-done__items">
         {o.items.map((i) => (

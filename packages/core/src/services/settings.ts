@@ -5,10 +5,15 @@ import { fromZod } from '../errors';
 import { requirePermission, type TenantContext } from '../permissions';
 import type { OrderPricingRules } from './orders';
 import { audit } from './audit';
+import { isTimeZone } from '../time';
+
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /** Operational settings every merchant can change from Control ("activar o desactivar funciones"). */
 export const storeSettingsSchema = z.object({
   currency: z.string().regex(/^[A-Z]{3}$/).default('USD'),
+  /** IANA zone of the shop. Every time is shown and validated in it. 'UTC' means "not configured yet". */
+  timeZone: z.string().refine(isTimeZone, { message: 'Zona horaria no válida' }).default('UTC'),
   pickupEnabled: z.boolean().default(true),
   deliveryEnabled: z.boolean().default(true),
   showStockToCustomers: z.boolean().default(true),
@@ -17,7 +22,8 @@ export const storeSettingsSchema = z.object({
   taxRateBps: z.number().int().min(0).max(3000).default(0),
   designFeeCents: z.number().int().min(0).max(100_000).default(0),
   pickupHours: z
-    .object({ open: z.string().regex(/^\d{2}:\d{2}$/), close: z.string().regex(/^\d{2}:\d{2}$/) })
+    .object({ open: z.string().regex(HHMM), close: z.string().regex(HHMM) })
+    .refine((h) => h.open < h.close, { message: 'La hora de cierre debe ser posterior a la de apertura', path: ['close'] })
     .default({ open: '10:00', close: '19:00' }),
   deliveryZones: z
     .array(z.object({ id: z.string().regex(/^[a-z0-9-]{1,40}$/), name: z.string().min(1).max(80), feeCents: z.number().int().min(0).max(100_000) }))
@@ -28,8 +34,18 @@ export type StoreSettings = z.infer<typeof storeSettingsSchema>;
 
 export async function getStoreSettings(db: Database, tenantId: string): Promise<StoreSettings> {
   const r = await withTenant(db, tenantId, (tx) => tx.query<{ data: unknown }>(`select data from tenant_settings where tenant_id = $1`, [tenantId]));
-  const parsed = storeSettingsSchema.safeParse(r.rows[0]?.data ?? {});
-  return parsed.success ? parsed.data : storeSettingsSchema.parse({});
+  const raw = (r.rows[0]?.data ?? {}) as Record<string, unknown>;
+  const parsed = storeSettingsSchema.safeParse(raw);
+  if (parsed.success) return parsed.data;
+  // Keep every field that is still valid (e.g. after a schema change); only invalid ones fall back
+  // to their defaults — never silently reset the whole store (it could re-open paused orders).
+  const salvaged: Record<string, unknown> = {};
+  for (const [key, field] of Object.entries(storeSettingsSchema.shape)) {
+    if (raw[key] === undefined) continue;
+    const v = (field as z.ZodType).safeParse(raw[key]);
+    if (v.success) salvaged[key] = v.data;
+  }
+  return storeSettingsSchema.parse(salvaged);
 }
 
 export async function updateStoreSettings(db: Database, ctx: TenantContext, patch: unknown): Promise<StoreSettings> {
@@ -55,6 +71,8 @@ export function pricingRules(s: StoreSettings): OrderPricingRules {
     pickupEnabled: s.pickupEnabled && s.acceptOrders,
     deliveryEnabled: s.deliveryEnabled && s.acceptOrders,
     minLeadMinutes: s.minLeadMinutes,
+    timeZone: s.timeZone,
+    pickupHours: s.pickupHours,
   };
 }
 

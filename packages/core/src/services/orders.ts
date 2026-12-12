@@ -5,6 +5,7 @@ import { cleanText } from '@shinovare/security';
 import { ConflictError, fromZod, isUniqueViolation, NotFoundError, ValidationError } from '../errors';
 import { requirePermission, type TenantContext } from '../permissions';
 import { audit } from './audit';
+import { withinHours } from '../time';
 import { nextPaymentStatus, type PaymentEvent, type PaymentStatus } from './payments';
 
 export { ORDER_STATUSES, ORDER_STATUS_LABELS, allowedOrderTransitions, type OrderStatus } from './order-status';
@@ -91,6 +92,9 @@ export interface OrderPricingRules {
   deliveryEnabled: boolean;
   /** Earliest lead time for scheduled orders, minutes. */
   minLeadMinutes: number;
+  /** Store zone and daily pickup window; when both are present, pickups outside it are refused. */
+  timeZone?: string;
+  pickupHours?: { open: string; close: string };
 }
 
 type OrderRow = {
@@ -152,6 +156,11 @@ export async function createStorefrontOrder(
     if (when < Date.now() + rules.minLeadMinutes * 60_000 - 60_000)
       throw new ValidationError(`Programa el pedido con al menos ${rules.minLeadMinutes} minutos de anticipación.`, {
         fields: { scheduledFor: 'Horario no disponible' },
+      });
+    const h = rules.pickupHours;
+    if (input.fulfillment === 'pickup' && h && rules.timeZone && !withinHours(new Date(input.scheduledFor), rules.timeZone, h))
+      throw new ValidationError(`La recogida es de ${h.open} a ${h.close} (hora de la tienda).`, {
+        fields: { scheduledFor: `Elige una hora entre ${h.open} y ${h.close}` },
       });
   }
   const zone = input.fulfillment === 'delivery' ? rules.deliveryZones.find((z) => z.id === input.deliveryZoneId) : undefined;

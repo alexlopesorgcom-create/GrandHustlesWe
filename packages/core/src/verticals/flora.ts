@@ -50,10 +50,50 @@ export interface FloraCatalogItem {
   stock: number;
   trackInventory: boolean;
   description: string;
+  /** Merchant photo (uploaded in Control); the bouquet itself is always drawn procedurally. */
+  imageUrl?: string | null;
   attributes: FloraStemAttributes | FloraWrapAttributes | FloraRibbonAttributes | Record<string, unknown>;
 }
 
 export const FLORA_LIMITS = { minStems: 3, maxStems: 60, maxLines: 30 } as const;
+
+const hex = z.string().regex(/^#[0-9a-f]{6}$/i, 'Color no válido');
+/** Attributes a stem needs to be drawn in the bouquet; checked when a merchant creates one. */
+export const floraStemAttributesSchema = z.object({
+  species: z.enum(FLORA_SPECIES),
+  role: z.enum(['focal', 'secondary', 'filler', 'greenery']),
+  palette: z.object({ petal: hex, shade: hex, center: hex }),
+  scale: z.number().min(0.5).max(1.8),
+  family: z.string().trim().min(1).max(40),
+  colorName: z.string().trim().min(1).max(40),
+});
+export const floraWrapAttributesSchema = z.object({
+  color: hex,
+  edge: hex,
+  texture: z.enum(['linen', 'tissue', 'kraft', 'cellophane', 'silk']),
+  colorName: z.string().trim().min(1).max(40),
+});
+export const floraRibbonAttributesSchema = z.object({
+  color: hex,
+  texture: z.enum(['satin', 'velvet', 'silk', 'jute']),
+  colorName: z.string().trim().min(1).max(40),
+});
+/** Natural defaults per species (role and head size) for the Control product form. */
+export const FLORA_SPECIES_DEFAULTS: Record<FloraSpecies, { label: string; role: FloraRole; scale: number }> = {
+  rose: { label: 'Rosa', role: 'focal', scale: 1 },
+  peony: { label: 'Peonía', role: 'focal', scale: 1.45 },
+  tulip: { label: 'Tulipán', role: 'secondary', scale: 0.85 },
+  ranunculus: { label: 'Ranúnculo', role: 'secondary', scale: 0.82 },
+  calla: { label: 'Cala', role: 'secondary', scale: 0.95 },
+  lisianthus: { label: 'Lisianthus', role: 'secondary', scale: 0.8 },
+  hydrangea: { label: 'Hortensia', role: 'focal', scale: 1.55 },
+  gerbera: { label: 'Gerbera', role: 'secondary', scale: 0.95 },
+  orchid: { label: 'Orquídea', role: 'focal', scale: 1.2 },
+  lavender: { label: 'Lavanda', role: 'filler', scale: 0.9 },
+  eucalyptus: { label: 'Eucalipto', role: 'greenery', scale: 1 },
+  fern: { label: 'Helecho', role: 'greenery', scale: 1.1 },
+  gypsophila: { label: 'Gypsophila', role: 'filler', scale: 1 },
+};
 
 const uuid = z.string().regex(/^[0-9a-f-]{36}$/i);
 export const floraCompositionSchema = z.object({
