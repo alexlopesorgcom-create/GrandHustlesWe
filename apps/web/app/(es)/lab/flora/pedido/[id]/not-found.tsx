@@ -7,7 +7,7 @@ export default function ReceiptNotFound() {
       </a>
       <section>
         <h1 className="flora-title">Comprobante no disponible</h1>
-        <p className="flora-sub">El enlace no es válido o el pedido ya no existe (la base de datos de esta demostración es temporal y se reinicia).</p>
+        <p className="flora-sub">El enlace no es válido o el pedido ya no existe. En la demostración local la base de datos es temporal y se reinicia con el servidor.</p>
         <p>
           <a className="flora-cta" href="/lab/flora">
             Volver a la tienda

@@ -2,8 +2,8 @@ import { createHmac } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import {
   assertStripeTestKey, buildCheckoutSessionParams, buildSquareAuthorizeUrl, createCheckoutSession, LiveKeyRefusedError,
-  mapSquareEvent, mapStripeEvent, platformStatus, PROVIDERS, squareBaseUrl, stripeFormEncode, verifySquareSignature,
-  verifyStripeSignature, sendEmail,
+  mapSquareEvent, mapStripeEvent, platformStatus, PLATFORM_STATUS_LABEL, PROVIDERS, serverStatus, squareBaseUrl, stripeFormEncode,
+  verifySquareSignature, verifyStripeSignature, sendEmail,
 } from '../src/index';
 
 const SECRET = 'whsec_test_secret';
@@ -116,6 +116,15 @@ describe('registry reports real status', () => {
     expect(platformStatus(square, { ...squareEnv, SQUARE_WEBHOOK_URL: 'https://example.test/api/webhooks/square' })).toBe('configured');
     expect(platformStatus(resend, { RESEND_API_KEY: 're_x' })).toBe('not_configured');
     expect(platformStatus(resend, { RESEND_API_KEY: 're_x', SHINOVARE_LEADS_EMAIL: 'team@example.test' })).toBe('configured');
+  });
+  it('takes the database status from the running server, not from DATABASE_URL alone', () => {
+    const db = PROVIDERS.find((p) => p.category === 'storage')!;
+    expect(serverStatus(db, { DATABASE_URL: 'postgres://u:p@h/d' }, { databaseKind: 'postgres' })).toBe('verified');
+    expect(serverStatus(db, { DATABASE_URL: 'postgres://u:p@h/d' }, { databaseKind: 'pglite-memory' })).toBe('not_configured');
+    expect(serverStatus(db, {}, { databaseKind: 'pglite-memory' })).toBe('not_configured');
+    // Payment providers keep the env-based rules, live-key block included.
+    expect(serverStatus(stripe, { STRIPE_SECRET_KEY: 'sk_live_x', STRIPE_WEBHOOK_SECRET: 'w' }, { databaseKind: 'postgres' })).toBe('blocked_live_key');
+    expect(PLATFORM_STATUS_LABEL.verified).toBe('Conectada · verificada al iniciar');
   });
   it('email reports not sent when unconfigured', async () => {
     expect(await sendEmail({ apiKey: undefined, from: 'a', to: 'b', subject: 's', text: 't' })).toEqual({ sent: false, error: 'not_configured' });

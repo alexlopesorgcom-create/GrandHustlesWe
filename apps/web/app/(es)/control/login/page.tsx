@@ -35,7 +35,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </a>
         <h1>Iniciar sesión</h1>
         <p className="ctl-lead">Administra pedidos, inventario, contenido y equipo de tu negocio.</p>
-        <LoginForm next={safeNext(sp.next)} accounts={accounts} demoPassword={demoPassword} />
+        <LoginForm next={safeNext(sp.next)} accounts={accounts} demoPassword={demoPassword} persistent={rt.db.persistent} />
       </div>
       <aside className="ctl-login__aside" aria-hidden="true">
         <Isotipo size={220} variant="outline" />

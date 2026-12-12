@@ -10,9 +10,10 @@ import {
   ORDER_STATUS_LABELS,
   salesSummary,
 } from '@shinovare/core';
-import { platformStatus, PLATFORM_STATUS_LABEL, PROVIDERS } from '@shinovare/integrations';
+import { PLATFORM_STATUS_LABEL, PROVIDERS, serverStatus } from '@shinovare/integrations';
 import { Notice } from '@shinovare/design-system/react';
 import { RevenueChart } from '@/components/control/RevenueChart';
+import { PLATFORM_TONE } from '@/components/control/status';
 import { Card, dateTime, Empty, Kpi, money, PageHead } from '@/components/control/ui';
 import { requireControl } from '@/lib/server/control';
 
@@ -143,11 +144,11 @@ export default async function ControlHome({ searchParams }: { searchParams: Prom
           <Card title="Integraciones" action={<a className="ctl-link" href="/control/integraciones">Detalle →</a>}>
             <ul className="ctl-list">
               {integrations.map((p) => {
-                const st = platformStatus(p, process.env);
+                const st = serverStatus(p, process.env, { databaseKind: rt.db.kind });
                 return (
                   <li key={p.id}>
                     <span>{p.name}</span>
-                    <span className="shv-status" data-tone={st === 'configured' ? 'success' : st === 'blocked_live_key' ? 'danger' : 'warning'}>
+                    <span className="shv-status" data-tone={PLATFORM_TONE[st]} data-wrap="">
                       {PLATFORM_STATUS_LABEL[st]}
                     </span>
                   </li>

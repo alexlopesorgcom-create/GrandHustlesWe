@@ -32,6 +32,13 @@ export async function createPostgresDatabase(connectionString: string): Promise<
     idleTimeoutMillis: 10_000,
     connectionTimeoutMillis: 8_000,
   });
+  // The server may close an idle pooled connection at any time (a hosted database scaling to
+  // zero, a pooler recycling connections, a network blip). node-postgres reports it as an
+  // 'error' event on the pool, which would crash the process if nobody listened. The pool has
+  // already discarded that client; the next query simply opens a new connection.
+  pool.on('error', (err: Error & { code?: string }) => {
+    console.error(`[database] idle connection closed by the server (${err.code ?? err.message}); it will be replaced on demand.`);
+  });
   // Fail fast on bad credentials instead of on the first user request.
   await pool.query('select 1');
   const base = wrap(pool);

@@ -57,7 +57,22 @@ const RIBBONS: Array<[string, string, 'satin' | 'velvet' | 'silk' | 'jute', numb
   ['Cordel de Yute', '#a88a5e', 'jute', 150, 60, 'Yute'],
 ];
 
+/**
+ * Seed the demo once. Several serverless instances can boot at the same moment against one empty
+ * shared Postgres: a transaction-scoped advisory lock, held on its own pooled connection, lets one
+ * of them seed while the others wait and then find the data (the pool therefore needs at least
+ * two connections, as the default of five provides). PGlite is one process with one connection,
+ * so it takes no lock: a query outside the open transaction would wait on that transaction.
+ */
 export async function seedDemo(db: Database, password: string): Promise<{ created: boolean }> {
+  if (db.kind !== 'postgres') return seedOnce(db, password);
+  return db.transaction(async (lock) => {
+    await lock.query(`select pg_advisory_xact_lock(hashtext('shinovare_demo_seed'))`);
+    return seedOnce(db, password);
+  });
+}
+
+async function seedOnce(db: Database, password: string): Promise<{ created: boolean }> {
   if (await getTenantBySlug(db, DEMO.floraSlug)) return { created: false };
 
   const platform = (await getTenantBySlug(db, DEMO.platformSlug)) ?? (await createTenant(db, { slug: DEMO.platformSlug, name: 'SHINOVARE GROUP', kind: 'platform', plan: 'intelligence' }));

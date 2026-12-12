@@ -178,9 +178,9 @@ export function StatusBadge({ status, lang = 'es', label }: { status: DeliverySt
   );
 }
 
-export function Tone({ tone, children }: { tone: 'success' | 'warning' | 'danger' | 'info' | 'neutral'; children: ReactNode }) {
+export function Tone({ tone, wrap, children }: { tone: 'success' | 'warning' | 'danger' | 'info' | 'neutral'; wrap?: boolean; children: ReactNode }) {
   return (
-    <span className="shv-status" data-tone={tone}>
+    <span className="shv-status" data-tone={tone} data-wrap={wrap || undefined}>
       {children}
     </span>
   );

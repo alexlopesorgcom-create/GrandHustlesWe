@@ -4,7 +4,17 @@ import { useState } from 'react';
 import { Button, Field, Notice } from '@shinovare/design-system/react';
 import { api, ApiError } from '@/lib/client/api';
 
-export function LoginForm({ next, accounts, demoPassword }: { next: string; accounts: Array<{ email: string; label: string; note: string }>; demoPassword: string | null }) {
+export function LoginForm({
+  next,
+  accounts,
+  demoPassword,
+  persistent,
+}: {
+  next: string;
+  accounts: Array<{ email: string; label: string; note: string }>;
+  demoPassword: string | null;
+  persistent: boolean;
+}) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -41,7 +51,7 @@ export function LoginForm({ next, accounts, demoPassword }: { next: string; acco
         <section className="ctl-login__demo" aria-labelledby="demo-accounts">
           <h2 id="demo-accounts">Cuentas de demostración</h2>
           <p>
-            Negocios ficticios en una base de datos temporal. {demoPassword ? 'La contraseña es pública y solo funciona en este modo:' : 'La contraseña la define quien administra el entorno.'}
+            Negocios ficticios en una base de datos {persistent ? 'de prueba compartida' : 'temporal'}. {demoPassword ? 'La contraseña es pública y solo funciona en este modo:' : 'La contraseña la define quien administra el entorno.'}
             {demoPassword ? <code className="shv-mono"> {demoPassword}</code> : null}
           </p>
           <ul>

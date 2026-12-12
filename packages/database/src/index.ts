@@ -9,9 +9,12 @@ export { createPGliteDatabase } from './pglite';
 
 /** Apply pending migrations under an advisory lock (safe with concurrent cold starts). */
 export async function migrate(db: Database): Promise<string[]> {
-  await db.query(
-    'create table if not exists schema_migrations (id text primary key, applied_at timestamptz not null default now())',
-  );
+  // `create table if not exists` is not atomic in PostgreSQL: two sessions racing on an empty
+  // database can both pass the check and one fails on the catalog's unique index. Same lock.
+  await db.transaction(async (tx) => {
+    await tx.query(`select pg_advisory_xact_lock(hashtext('shinovare_migrations'))`);
+    await tx.query('create table if not exists schema_migrations (id text primary key, applied_at timestamptz not null default now())');
+  });
   const appliedNow: string[] = [];
   for (const m of migrations) {
     await db.transaction(async (tx) => {

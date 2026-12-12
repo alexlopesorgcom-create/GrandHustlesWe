@@ -1220,6 +1220,10 @@ fieldset.ctl-card > legend + * {
   font-size: 0.75rem;
   color: var(--ink-muted);
 }
+.ctl-env {
+  display: inline-block;
+  max-width: 100%;
+}
 .ctl-caps {
   list-style: none;
   margin: 0;

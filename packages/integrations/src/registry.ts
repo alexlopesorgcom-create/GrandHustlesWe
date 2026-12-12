@@ -3,7 +3,7 @@
  * A provider is only ever reported "connected" when a merchant completed authorisation and
  * the connection was verified — environment variables alone never count as connected.
  */
-export type PlatformStatus = 'not_configured' | 'configured' | 'blocked_live_key';
+export type PlatformStatus = 'not_configured' | 'configured' | 'blocked_live_key' | 'verified';
 export type MerchantStatus = 'not_connected' | 'pending' | 'connected' | 'error';
 
 export interface ProviderDefinition {
@@ -55,10 +55,26 @@ export function platformStatus(provider: ProviderDefinition, env: Record<string,
   return 'configured';
 }
 
+/**
+ * Status as this running server knows it. The database is the one service the server proves
+ * before answering anything (`select 1` and the migrations must succeed at boot), so its status
+ * comes from the runtime: a DATABASE_URL that is merely set says nothing, and the in-memory demo
+ * database is not a configured service. Every other provider keeps the env-based status.
+ */
+export function serverStatus(
+  provider: ProviderDefinition,
+  env: Record<string, string | undefined>,
+  runtime: { databaseKind: string },
+): PlatformStatus {
+  if (provider.category === 'storage') return runtime.databaseKind === 'postgres' ? 'verified' : 'not_configured';
+  return platformStatus(provider, env);
+}
+
 export const PLATFORM_STATUS_LABEL: Record<PlatformStatus, string> = {
   not_configured: 'Pendiente de credenciales',
   configured: 'Credenciales de prueba configuradas (sin verificar)',
   blocked_live_key: 'Bloqueado: clave de producción detectada',
+  verified: 'Conectada · verificada al iniciar',
 };
 
 export const MERCHANT_STATUS_LABEL: Record<MerchantStatus, string> = {

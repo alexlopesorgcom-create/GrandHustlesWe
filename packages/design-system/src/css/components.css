@@ -206,6 +206,13 @@
   background: color-mix(in srgb, var(--tone) 10%, transparent);
   white-space: nowrap;
 }
+/* Where a status is the value of a narrow card or list rather than a table cell, a long label
+   wraps inside its box instead of widening the page (a phone would zoom the layout out). */
+.shv-status[data-wrap] {
+  white-space: normal;
+  text-wrap: balance;
+  max-width: 100%;
+}
 .shv-status::before { content: ''; width: 6px; height: 6px; background: var(--tone); transform: rotate(45deg); flex: none; }
 .shv-status[data-tone='success'] { --tone: var(--shv-signal-success); }
 .shv-status[data-tone='warning'] { --tone: var(--shv-signal-warning); }

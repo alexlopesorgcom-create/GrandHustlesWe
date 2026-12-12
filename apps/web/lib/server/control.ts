@@ -27,6 +27,8 @@ export async function shellData(page: ControlPage) {
     tenants: (tenants as Array<{ id: string; name: string; role: string }>).map((t) => ({ id: t.id, name: t.name, role: t.role })),
     permissions: [...page.ctx.permissions],
     demo: page.rt.demo,
+    // A shared Postgres keeps demo data between restarts; the in-memory demo does not.
+    persistent: page.rt.db.persistent,
     timeZone: settings.timeZone,
   };
 }

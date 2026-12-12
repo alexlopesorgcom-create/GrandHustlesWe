@@ -50,6 +50,15 @@ test.describe('público', () => {
     await page.goto('/lab/flora');
     await expect(page.getByRole('complementary', { name: 'Resumen del ramo' })).toBeVisible();
     await scan(page, '/lab/flora');
+    // A fresh demo database has nothing sold out, so render one row the way the store renders a
+    // stem with stock 0 and measure that state too (a shared preview database does have them).
+    await page.locator('li.flora-item').first().evaluate((li) => {
+      li.setAttribute('data-out', 'true');
+      const meta = li.querySelector('.flora-item__meta');
+      meta?.querySelector('em')?.remove();
+      meta?.insertAdjacentHTML('beforeend', '<em data-low="true"> · Agotado</em>');
+    });
+    await scan(page, '/lab/flora (agotado)');
     await page.getByRole('button', { name: 'Continuar al pedido' }).click();
     await expect(page.getByRole('textbox', { name: 'Nombre', exact: true })).toBeVisible();
     await scan(page, '/lab/flora (pedido)');

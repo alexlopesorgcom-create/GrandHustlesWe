@@ -353,7 +353,10 @@ body:has(.flora[data-bg='night']) { background: #141714; }
 .flora-item svg { display: block; overflow: visible; }
 .flora-item__photo { display: block; width: 58px; height: 58px; border-radius: 16px; object-fit: cover; background: var(--flora-tint); }
 .flora-item[data-selected] { background: var(--flora-tint); }
-.flora-item[data-out] { opacity: 0.55; }
+/* Sold out: the picture fades; the words keep full contrast (WCAG AA) and say «Agotado». */
+.flora-item[data-out] > .flora-item__photo,
+.flora-item[data-out] > svg { opacity: 0.4; filter: grayscale(0.7); }
+.flora-item[data-out] .flora-item__name { color: var(--flora-muted); }
 .flora-item__text { display: grid; gap: 2px; min-width: 0; }
 .flora-item__name {
   font-family: var(--flora-serif);

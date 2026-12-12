@@ -129,7 +129,8 @@ export function Shell({ data, children }: { data: ShellData; children: ReactNode
           <StoreTimeProvider timeZone={data.timeZone}>
           {data.demo ? (
             <p className="ctl-demo" role="note">
-              Entorno de demostración · negocios y datos ficticios en una base de datos temporal que se reinicia. Ningún pago es real.
+              Entorno de demostración · negocios y datos ficticios en una base de datos{' '}
+              {data.persistent ? 'de prueba compartida' : 'temporal que se reinicia'}. Ningún pago es real.
             </p>
           ) : null}
           {children}
