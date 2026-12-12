@@ -168,9 +168,9 @@ export function SignatureGuide({ lang }: { lang: Lang }) {
               ))}
             </div>
 
-            <h3 className="sg-sub">{t.color.semantic}</h3>
+            <h3 id="sg-semantic" className="sg-sub">{t.color.semantic}</h3>
             <p className="sg-sub__lede">{t.color.semanticLede}</p>
-            <div className="sg-table-wrap">
+            <div className="sg-table-wrap" role="region" aria-labelledby="sg-semantic" tabIndex={0}>
               <table className="sg-table">
                 <thead>
                   <tr>
@@ -211,7 +211,7 @@ export function SignatureGuide({ lang }: { lang: Lang }) {
               </h2>
               <p className="sg-head__lede">{t.contrast.lede}</p>
             </header>
-            <div className="sg-table-wrap">
+            <div className="sg-table-wrap" role="region" aria-labelledby="sg-contrast" tabIndex={0}>
               <table className="sg-table">
                 <thead>
                   <tr>
@@ -388,7 +388,7 @@ export function SignatureGuide({ lang }: { lang: Lang }) {
               </h2>
               <p className="sg-head__lede">{t.industries.lede}</p>
             </header>
-            <div className="sg-table-wrap">
+            <div className="sg-table-wrap" role="region" aria-labelledby="sg-industries" tabIndex={0}>
               <table className="sg-table">
                 <thead>
                   <tr>

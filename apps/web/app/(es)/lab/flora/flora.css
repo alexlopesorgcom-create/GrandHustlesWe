@@ -11,7 +11,9 @@
   --flora-accent: #3f5d4a;
   --flora-paper: color-mix(in oklab, var(--flora-bg) 52%, #ffffff);
   --flora-tint: color-mix(in oklab, var(--flora-accent) 9%, var(--flora-bg));
-  --flora-muted: color-mix(in oklab, var(--flora-ink) 72%, var(--flora-bg));
+  /* 78% and 70% of the ink keep secondary and faint text at or above 4.5:1 on every background
+     preset, on paper and on the accent tint (worst case 5.88:1 and 4.68:1, blush on tint). */
+  --flora-muted: color-mix(in oklab, var(--flora-ink) 78%, var(--flora-bg));
   --flora-line: color-mix(in oklab, var(--flora-ink) 13%, transparent);
   --flora-line-strong: color-mix(in oklab, var(--flora-ink) 26%, transparent);
   --flora-warn: #8a4317;
@@ -28,7 +30,7 @@
   --ink: var(--flora-ink);
   --ink-strong: var(--flora-ink);
   --ink-muted: var(--flora-muted);
-  --ink-faint: color-mix(in oklab, var(--flora-ink) 52%, var(--flora-bg));
+  --ink-faint: color-mix(in oklab, var(--flora-ink) 70%, var(--flora-bg));
   --line: var(--flora-line);
   --line-strong: var(--flora-line-strong);
   --accent: var(--flora-accent);
@@ -302,6 +304,7 @@ body:has(.flora[data-bg='night']) { background: #141714; }
 
 /* Tabs */
 .flora-tabs {
+  position: relative;
   display: flex;
   gap: 2px;
   overflow-x: auto;
@@ -618,7 +621,8 @@ body:has(.flora[data-bg='night']) { background: #141714; }
 @media (max-width: 560px) {
   .flora-demo-badge { font-size: 0.6875rem; padding: 5px 9px; }
   .flora-logo { font-size: 1.35rem; }
-  .flora-wide { display: none; }
+  /* Hidden on screen, still part of the accessible name ("Continuar al pedido"). */
+  .flora-wide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .flora-summary { gap: 10px; }
   .flora-summary__lines { display: grid; gap: 0; }
   .flora-summary__lines > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

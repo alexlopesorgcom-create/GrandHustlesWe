@@ -269,7 +269,7 @@ export function Isotipo({ size = 40, variant = 'metal', gap = 0, title = 'SHINOV
 
 export function Wordmark({ size = 15, withMark = true }: { size?: number; withMark?: boolean }) {
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: size * 0.7, fontSize: size }} aria-label="SHINOVARE GROUP">
+    <span role="img" aria-label="SHINOVARE GROUP" style={{ display: 'inline-flex', alignItems: 'center', gap: size * 0.7, fontSize: size }}>
       {withMark ? <Isotipo size={size * 1.45} title={null} /> : null}
       <span aria-hidden="true" style={{ fontWeight: 600, letterSpacing: '0.32em', fontStretch: '125%', fontVariationSettings: "'wdth' 125" }}>
         SHINOVARE

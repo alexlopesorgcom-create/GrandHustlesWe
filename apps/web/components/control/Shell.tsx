@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Isotipo, ToastProvider } from '@shinovare/design-system/react';
 import { ROLE_LABELS, type Permission, type Role } from '@shinovare/core/client';
 import { api } from '@/lib/client/api';
@@ -40,8 +40,19 @@ export function Shell({ data, children }: { data: ShellData; children: ReactNode
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const perms = new Set(data.permissions);
   const items = NAV.filter((n) => (!n.needs || perms.has(n.needs as Permission)) && (!n.kind || n.kind === data.tenant.kind));
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      menuButton.current?.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
   const active = (href: string) => (href === '/control' ? path === '/control' : path.startsWith(href));
 
   const switchTo = async (tenantId: string) => {
@@ -74,7 +85,7 @@ export function Shell({ data, children }: { data: ShellData; children: ReactNode
                 SHINOVARE <b>Control</b>
               </span>
             </a>
-            <button type="button" className="ctl-menu" aria-expanded={open} aria-controls="ctl-nav" onClick={() => setOpen((o) => !o)}>
+            <button ref={menuButton} type="button" className="ctl-menu" aria-expanded={open} aria-controls="ctl-nav" onClick={() => setOpen((o) => !o)}>
               <span className="shv-visually-hidden">Menú</span>
               <span aria-hidden="true" />
             </button>

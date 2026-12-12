@@ -237,7 +237,9 @@
 
 /* Tables */
 .sg-table-wrap {
+  position: relative;
   overflow-x: auto;
+  outline-offset: 4px;
   border-top: 1px solid var(--line-strong);
 }
 .sg-table {

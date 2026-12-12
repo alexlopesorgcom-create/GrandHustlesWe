@@ -96,7 +96,7 @@ export function OrdersBoard({ initial, canWrite }: { initial: BoardOrder[]; canW
           Actualizar ahora
         </button>
       </p>
-      <div className="ctl-board">
+      <div className="ctl-board" role="region" aria-label="Tablero de pedidos por estado" tabIndex={0}>
         {COLUMNS.map((col) => {
           const list = orders.filter((o) => o.status === col).slice(0, col === 'completed' ? 8 : 50);
           return (
@@ -111,7 +111,7 @@ export function OrdersBoard({ initial, canWrite }: { initial: BoardOrder[]; canW
                   const canCancel = allowedOrderTransitions(o.status, o.fulfillment).includes('cancelled');
                   return (
                     <li key={o.id} className="ctl-order" data-busy={busy === o.id || undefined}>
-                      <button type="button" className="ctl-order__open" onClick={() => setOpenId(o.id)} aria-label={`Ver detalle del pedido ${o.number}`}>
+                      <button type="button" className="ctl-order__open" onClick={() => setOpenId(o.id)} aria-haspopup="dialog">
                         <span className="ctl-order__num">Nº {o.number}</span>
                         <span className="ctl-order__who">{o.customerName}</span>
                         <span className="ctl-order__when">

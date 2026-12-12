@@ -455,7 +455,10 @@ fieldset.ctl-card > legend + * {
   min-height: 40px;
 }
 
+/* Scroll containers are positioned so absolutely positioned descendants (visually hidden labels)
+   stay inside their scrollable area instead of widening the page. */
 .ctl-table-wrap {
+  position: relative;
   overflow-x: auto;
   margin: 0 -4px;
   padding: 0 4px;
@@ -627,6 +630,7 @@ fieldset.ctl-card > legend + * {
   display: grid;
   grid-template-columns: repeat(5, minmax(220px, 1fr));
   gap: 12px;
+  position: relative;
   overflow-x: auto;
   padding-bottom: 8px;
   scroll-snap-type: x proximity;

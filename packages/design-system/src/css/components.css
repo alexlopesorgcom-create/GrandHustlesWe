@@ -252,7 +252,7 @@
 .shv-phone {
   --w: 300px;
   position: relative;
-  width: var(--w);
+  width: min(var(--w), 100%);
   aspect-ratio: 9 / 19.5;
   padding: calc(var(--w) * 0.035);
   border-radius: calc(var(--w) * 0.15);
@@ -268,7 +268,7 @@
 .shv-laptop { --w: 720px; width: var(--w); max-width: 100%; }
 .shv-laptop__lid { position: relative; aspect-ratio: 16 / 10.4; padding: 2.2% 2.2% 3.4%; border-radius: 14px 14px 4px 4px; background: linear-gradient(180deg, #23272e, #101216); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
 .shv-laptop__screen { width: 100%; height: 100%; overflow: hidden; border-radius: 4px; background: #000; }
-.shv-laptop__base { height: 14px; margin: 0 -6%; border-radius: 0 0 16px 16px; background: linear-gradient(180deg, #8a9099, #4b5058 40%, #2a2d33); position: relative; }
+.shv-laptop__base { height: 14px; margin: 0 -4%; border-radius: 0 0 16px 16px; background: linear-gradient(180deg, #8a9099, #4b5058 40%, #2a2d33); position: relative; }
 .shv-laptop__base::before { content: ''; position: absolute; left: 50%; top: 0; width: 16%; height: 5px; transform: translateX(-50%); border-radius: 0 0 6px 6px; background: #3a3e45; }
 
 /* Before / after comparison */

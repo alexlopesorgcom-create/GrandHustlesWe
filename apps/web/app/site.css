@@ -612,7 +612,7 @@ html[data-intro='play'] body {
 }
 @media (max-width: 900px) {
   .site-world {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .site-world__tabs {
     position: static;
@@ -795,6 +795,8 @@ html[data-intro='play'] body {
 .site-work__visual {
   position: relative;
   display: grid;
+  /* One track the width of the box, so device frames inside can shrink with it. */
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   min-height: 420px;
   padding: clamp(16px, 3vw, 40px);
@@ -856,7 +858,7 @@ html[data-intro='play'] body {
 }
 @media (max-width: 900px) {
   .site-work {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .site-work:nth-child(even) .site-work__visual {
     order: 0;
@@ -910,6 +912,16 @@ a.site-lab__tile:focus-visible {
   margin: 4px 0 0;
   font-size: var(--shv-type-small);
   opacity: 0.78;
+}
+.site-lab__open {
+  margin: 14px 0 0;
+  font-size: var(--shv-type-small);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+a.site-lab__tile:hover .site-lab__open {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .site-lab__foot {
   display: flex;

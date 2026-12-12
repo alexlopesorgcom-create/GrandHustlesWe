@@ -242,232 +242,239 @@ export function FloraApp({
         </header>
       ) : null}
 
-      {!embed ? (
-        <section className="flora-hero" aria-labelledby="flora-title">
-          <p className="flora-eyebrow">{content.heroEyebrow}</p>
-          <h1 id="flora-title" className="flora-title">
-            {content.heroTitle}
-          </h1>
-          <p className="flora-sub">{content.heroSubtitle}</p>
-          <a className="flora-cta" href="#componer">
-            {content.ctaLabel}
-          </a>
-        </section>
-      ) : null}
+      <main className="flora-main" id="contenido">
+        {!embed ? (
+          <section className="flora-hero" aria-labelledby="flora-title">
+            <p className="flora-eyebrow">{content.heroEyebrow}</p>
+            <h1 id="flora-title" className="flora-title">
+              {content.heroTitle}
+            </h1>
+            <p className="flora-sub">{content.heroSubtitle}</p>
+            <a className="flora-cta" href="#componer">
+              {content.ctaLabel}
+            </a>
+          </section>
+        ) : null}
 
-      <section id="componer" className="flora-composer" aria-label="Compositor de ramos">
-        <div className="flora-composer__stage">
-          <BouquetStage
-            stems={instances}
-            wrap={wrap ? { id: wrap.id, attrs: wrap.attributes as FloraWrapAttributes } : null}
-            ribbon={ribbon ? { id: ribbon.id, attrs: ribbon.attributes as FloraRibbonAttributes } : null}
-            cardTo={card ? card.to : null}
-            reducedMotion={reduced}
-            label={stageLabel}
-            hint="Arrastra para girar el ramo"
-            empty={{ title: 'Tu ramo empieza aquí', body: 'Elige una flor de la lista y mira cómo toma su lugar.' }}
-          />
-          <div className="flora-stage-tools">
-            <button type="button" className="flora-link" onClick={() => applyComposition({ stems: [], wrapId, ribbonId, card })} disabled={quote.stemCount === 0 || step !== 'compose'}>
-              Vaciar ramo
-            </button>
-            <button type="button" className="flora-link" onClick={() => applyComposition(suggestFloraComposition(catalog))} disabled={step !== 'compose'}>
-              Ramo sugerido
-            </button>
+        <section id="componer" className="flora-composer" aria-label="Compositor de ramos">
+          <div className="flora-composer__stage">
+            <BouquetStage
+              stems={instances}
+              wrap={wrap ? { id: wrap.id, attrs: wrap.attributes as FloraWrapAttributes } : null}
+              ribbon={ribbon ? { id: ribbon.id, attrs: ribbon.attributes as FloraRibbonAttributes } : null}
+              cardTo={card ? card.to : null}
+              reducedMotion={reduced}
+              label={stageLabel}
+              hint="Arrastra para girar el ramo"
+              empty={{ title: 'Tu ramo empieza aquí', body: 'Elige una flor de la lista y mira cómo toma su lugar.' }}
+            />
+            <div className="flora-stage-tools">
+              <button type="button" className="flora-link" onClick={() => applyComposition({ stems: [], wrapId, ribbonId, card })} disabled={quote.stemCount === 0 || step !== 'compose'}>
+                Vaciar ramo
+              </button>
+              <button type="button" className="flora-link" onClick={() => applyComposition(suggestFloraComposition(catalog))} disabled={step !== 'compose'}>
+                Ramo sugerido
+              </button>
+            </div>
           </div>
-        </div>
 
-        <div className="flora-composer__panel">
-          {step === 'compose' ? (
-            <>
-              <div className="flora-tabs" role="tablist" aria-label="Elementos del ramo" onKeyDown={(e) => arrowNav(e, '[role="tab"]')}>
-                {(
-                  [
-                    ['flowers', 'Flores'],
-                    ['greens', 'Follaje'],
-                    ['wrap', 'Envoltura'],
-                    ['ribbon', 'Listón'],
-                    ['card', 'Tarjeta'],
-                  ] as Array<[Tab, string]>
-                ).map(([id, label]) => (
-                  <button key={id} type="button" role="tab" aria-selected={tab === id} aria-controls={`flora-${id}`} id={`flora-tab-${id}`} tabIndex={tab === id ? 0 : -1} className="flora-tab" onClick={() => setTab(id)}>
-                    {label}
-                  </button>
-                ))}
-              </div>
-              <div id={`flora-${tab}`} role="tabpanel" aria-labelledby={`flora-tab-${tab}`} className="flora-tabpanel">
-                {tab === 'flowers' || tab === 'greens' ? (
-                  <ul className="flora-list">
-                    {(tab === 'flowers' ? flowers : greens).map((item) => productRow(item))}
-                  </ul>
-                ) : null}
-                {tab === 'wrap' ? (
-                  <div className="flora-options" role="radiogroup" aria-label="Envoltura" onKeyDown={(e) => arrowNav(e, '[role="radio"]')}>
-                    {wraps.map((w) => {
-                      const a = w.attributes as FloraWrapAttributes;
-                      return (
-                        <button key={w.id} type="button" role="radio" aria-checked={wrapId === w.id} tabIndex={wrapId === w.id ? 0 : -1} className="flora-option" onClick={() => setWrapId(w.id)} disabled={w.trackInventory && w.stock === 0}>
-                          <span className="flora-option__swatch" style={{ background: a.texture === 'cellophane' ? `linear-gradient(135deg, ${a.color}55, #ffffff)` : `linear-gradient(135deg, ${a.color}, ${a.edge})` }} />
-                          <span className="flora-option__name">{w.name}</span>
-                          <span className="flora-option__meta">
-                            {a.colorName} · {money(w.priceCents, settings.currency)}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                ) : null}
-                {tab === 'ribbon' ? (
-                  <div className="flora-options" role="radiogroup" aria-label="Listón" onKeyDown={(e) => arrowNav(e, '[role="radio"]')}>
-                    <button type="button" role="radio" aria-checked={ribbonId === null} tabIndex={ribbonId === null ? 0 : -1} className="flora-option" onClick={() => setRibbonId(null)}>
-                      <span className="flora-option__swatch" style={{ background: '#b59a6a' }} />
-                      <span className="flora-option__name">Solo cordel natural</span>
-                      <span className="flora-option__meta">Incluido</span>
+          <div className="flora-composer__panel">
+            {step === 'compose' ? (
+              <>
+                <div className="flora-tabs" role="tablist" aria-label="Elementos del ramo" onKeyDown={(e) => arrowNav(e, '[role="tab"]')}>
+                  {(
+                    [
+                      ['flowers', 'Flores'],
+                      ['greens', 'Follaje'],
+                      ['wrap', 'Envoltura'],
+                      ['ribbon', 'Listón'],
+                      ['card', 'Tarjeta'],
+                    ] as Array<[Tab, string]>
+                  ).map(([id, label]) => (
+                    <button key={id} type="button" role="tab" aria-selected={tab === id} aria-controls={`flora-${id}`} id={`flora-tab-${id}`} tabIndex={tab === id ? 0 : -1} className="flora-tab" onClick={() => setTab(id)}>
+                      {label}
                     </button>
-                    {ribbons.map((r) => {
-                      const a = r.attributes as FloraRibbonAttributes;
-                      return (
-                        <button key={r.id} type="button" role="radio" aria-checked={ribbonId === r.id} tabIndex={ribbonId === r.id ? 0 : -1} className="flora-option" onClick={() => setRibbonId(r.id)} disabled={r.trackInventory && r.stock === 0}>
-                          <span className="flora-option__swatch" style={{ background: a.color }} />
-                          <span className="flora-option__name">{r.name}</span>
-                          <span className="flora-option__meta">
-                            {a.colorName} · {money(r.priceCents, settings.currency)}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                ) : null}
-                {tab === 'card' ? (
-                  <div className="flora-card-form">
-                    <label className="shv-check">
-                      <input type="checkbox" checked={card !== null} onChange={(e) => setCard(e.target.checked ? { to: '', message: '', from: '' } : null)} />
-                      <span>
-                        Añadir tarjeta de dedicatoria {cardProduct ? `(${money(cardProduct.priceCents, settings.currency)})` : ''}
-                      </span>
-                    </label>
-                    {card ? (
-                      <>
-                        <Field label="Para">{(p) => <input {...p} className="shv-input" maxLength={60} value={card.to} onChange={(e) => setCard({ ...card, to: e.target.value })} />}</Field>
-                        <Field label="Mensaje" hint={`${card.message.length}/300`}>
-                          {(p) => <textarea {...p} className="shv-textarea" rows={4} maxLength={300} value={card.message} onChange={(e) => setCard({ ...card, message: e.target.value })} />}
-                        </Field>
-                        <Field label="De parte de">{(p) => <input {...p} className="shv-input" maxLength={60} value={card.from} onChange={(e) => setCard({ ...card, from: e.target.value })} />}</Field>
-                      </>
-                    ) : null}
-                  </div>
-                ) : null}
-              </div>
-            </>
-          ) : step === 'checkout' ? (
-            <Checkout
-              tenantSlug={tenantSlug}
-              settings={settings}
-              composition={composition}
-              subtotalCents={quote.subtotalCents}
-              onBack={() => go('compose')}
-              onDone={(r) => {
-                setResult(r);
-                go('done');
-                // reflect sold stock locally until the next page load
-                setCatalog((cat) => cat.map((c) => {
-                  const line = quote.lines.find((l) => l.productId === c.id);
-                  return line && c.trackInventory ? { ...c, stock: Math.max(0, c.stock - line.quantity) } : c;
-                }));
-              }}
-            />
-          ) : result ? (
-            <Confirmation
-              timeZone={settings.timeZone}
-              result={result}
-              currency={settings.currency}
-              onNew={() => {
-                setQty({});
-                setCard(null);
-                setShare(null);
-                setResult(null);
-                go('compose');
-                window.history.replaceState(null, '', embed ? '?embed=1' : window.location.pathname);
-              }}
-            />
+                  ))}
+                </div>
+                <div id={`flora-${tab}`} role="tabpanel" aria-labelledby={`flora-tab-${tab}`} className="flora-tabpanel">
+                  {tab === 'flowers' || tab === 'greens' ? (
+                    <ul className="flora-list">
+                      {(tab === 'flowers' ? flowers : greens).map((item) => productRow(item))}
+                    </ul>
+                  ) : null}
+                  {tab === 'wrap' ? (
+                    <div className="flora-options" role="radiogroup" aria-label="Envoltura" onKeyDown={(e) => arrowNav(e, '[role="radio"]')}>
+                      {wraps.map((w) => {
+                        const a = w.attributes as FloraWrapAttributes;
+                        return (
+                          <button key={w.id} type="button" role="radio" aria-checked={wrapId === w.id} tabIndex={wrapId === w.id ? 0 : -1} className="flora-option" onClick={() => setWrapId(w.id)} disabled={w.trackInventory && w.stock === 0}>
+                            <span className="flora-option__swatch" style={{ background: a.texture === 'cellophane' ? `linear-gradient(135deg, ${a.color}55, #ffffff)` : `linear-gradient(135deg, ${a.color}, ${a.edge})` }} />
+                            <span className="flora-option__name">{w.name}</span>
+                            <span className="flora-option__meta">
+                              {a.colorName} · {money(w.priceCents, settings.currency)}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                  {tab === 'ribbon' ? (
+                    <div className="flora-options" role="radiogroup" aria-label="Listón" onKeyDown={(e) => arrowNav(e, '[role="radio"]')}>
+                      <button type="button" role="radio" aria-checked={ribbonId === null} tabIndex={ribbonId === null ? 0 : -1} className="flora-option" onClick={() => setRibbonId(null)}>
+                        <span className="flora-option__swatch" style={{ background: '#b59a6a' }} />
+                        <span className="flora-option__name">Solo cordel natural</span>
+                        <span className="flora-option__meta">Incluido</span>
+                      </button>
+                      {ribbons.map((r) => {
+                        const a = r.attributes as FloraRibbonAttributes;
+                        return (
+                          <button key={r.id} type="button" role="radio" aria-checked={ribbonId === r.id} tabIndex={ribbonId === r.id ? 0 : -1} className="flora-option" onClick={() => setRibbonId(r.id)} disabled={r.trackInventory && r.stock === 0}>
+                            <span className="flora-option__swatch" style={{ background: a.color }} />
+                            <span className="flora-option__name">{r.name}</span>
+                            <span className="flora-option__meta">
+                              {a.colorName} · {money(r.priceCents, settings.currency)}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                  {tab === 'card' ? (
+                    <div className="flora-card-form">
+                      <label className="shv-check">
+                        <input type="checkbox" checked={card !== null} onChange={(e) => setCard(e.target.checked ? { to: '', message: '', from: '' } : null)} />
+                        <span>
+                          Añadir tarjeta de dedicatoria {cardProduct ? `(${money(cardProduct.priceCents, settings.currency)})` : ''}
+                        </span>
+                      </label>
+                      {card ? (
+                        <>
+                          <Field label="Para">{(p) => <input {...p} className="shv-input" maxLength={60} value={card.to} onChange={(e) => setCard({ ...card, to: e.target.value })} />}</Field>
+                          <Field label="Mensaje" hint={`${card.message.length}/300`}>
+                            {(p) => <textarea {...p} className="shv-textarea" rows={4} maxLength={300} value={card.message} onChange={(e) => setCard({ ...card, message: e.target.value })} />}
+                          </Field>
+                          <Field label="De parte de">{(p) => <input {...p} className="shv-input" maxLength={60} value={card.from} onChange={(e) => setCard({ ...card, from: e.target.value })} />}</Field>
+                        </>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </div>
+              </>
+            ) : step === 'checkout' ? (
+              <Checkout
+                tenantSlug={tenantSlug}
+                settings={settings}
+                composition={composition}
+                subtotalCents={quote.subtotalCents}
+                onBack={() => go('compose')}
+                onDone={(r) => {
+                  setResult(r);
+                  go('done');
+                  // reflect sold stock locally until the next page load
+                  setCatalog((cat) => cat.map((c) => {
+                    const line = quote.lines.find((l) => l.productId === c.id);
+                    return line && c.trackInventory ? { ...c, stock: Math.max(0, c.stock - line.quantity) } : c;
+                  }));
+                }}
+              />
+            ) : result ? (
+              <Confirmation
+                timeZone={settings.timeZone}
+                result={result}
+                currency={settings.currency}
+                onNew={() => {
+                  setQty({});
+                  setCard(null);
+                  setShare(null);
+                  setResult(null);
+                  go('compose');
+                  window.history.replaceState(null, '', embed ? '?embed=1' : window.location.pathname);
+                }}
+              />
+            ) : null}
+          </div>
+        </section>
+
+        {step === 'compose' ? (
+          <aside className="flora-summary" aria-label="Resumen del ramo">
+            <div className="flora-summary__lines">
+              <span>
+                {quote.stemCount} tallos<span className="flora-wide"> de {FLORA_LIMITS.maxStems} posibles</span>
+              </span>
+              <strong>{money(quote.subtotalCents, settings.currency)}</strong>
+              {quote.issues.length ? <span className="flora-summary__issue">{quote.issues[0]!.message}</span> : <span className="flora-summary__ok">Listo para pedir</span>}
+            </div>
+            <div className="flora-summary__actions">
+              <button type="button" className="flora-ghost" onClick={save} disabled={preview || saving || quote.stemCount === 0}>
+                {saving ? 'Guardando…' : (
+                  <>
+                    Guardar<span className="flora-wide"> diseño</span>
+                  </>
+                )}
+              </button>
+              <button type="button" className="flora-primary" disabled={preview || !quote.ok || !settings.acceptOrders} onClick={() => go('checkout')}>
+                {settings.acceptOrders ? (
+                  <>
+                    Continuar<span className="flora-wide"> al pedido</span>
+                  </>
+                ) : (
+                  'Pedidos pausados'
+                )}
+              </button>
+            </div>
+          </aside>
+        ) : null}
+
+        <div className="flora-notices" aria-live="polite">
+          {notice ? (
+            <div className="flora-notice">
+              <Notice tone={notice.tone}>{notice.text}</Notice>
+              <button type="button" className="flora-notice__close" aria-label="Cerrar aviso" onClick={() => setNotice(null)}>
+                ×
+              </button>
+            </div>
+          ) : null}
+          {share?.url && step === 'compose' ? (
+            <div className="flora-share">
+              <input className="shv-input" readOnly value={share.url} aria-label="Enlace del diseño" onFocus={(e) => e.currentTarget.select()} />
+              <Button
+                size="s"
+                variant="secondary"
+                onClick={() =>
+                  navigator.clipboard
+                    ?.writeText(share.url)
+                    .then(() => setNotice({ tone: 'success', text: 'Enlace copiado.' }))
+                    .catch(() => setNotice({ tone: 'warning', text: 'El navegador no permitió copiar; selecciona el enlace y cópialo.' }))
+                }
+              >
+                Copiar
+              </Button>
+            </div>
           ) : null}
         </div>
-      </section>
 
-      {step === 'compose' ? (
-        <aside className="flora-summary" aria-label="Resumen del ramo">
-          <div className="flora-summary__lines">
-            <span>
-              {quote.stemCount} tallos<span className="flora-wide"> de {FLORA_LIMITS.maxStems} posibles</span>
-            </span>
-            <strong>{money(quote.subtotalCents, settings.currency)}</strong>
-            {quote.issues.length ? <span className="flora-summary__issue">{quote.issues[0]!.message}</span> : <span className="flora-summary__ok">Listo para pedir</span>}
-          </div>
-          <div className="flora-summary__actions">
-            <button type="button" className="flora-ghost" onClick={save} disabled={preview || saving || quote.stemCount === 0}>
-              {saving ? 'Guardando…' : (
-                <>
-                  Guardar<span className="flora-wide"> diseño</span>
-                </>
-              )}
-            </button>
-            <button type="button" className="flora-primary" disabled={preview || !quote.ok || !settings.acceptOrders} onClick={() => go('checkout')}>
-              {settings.acceptOrders ? (
-                <>
-                  Continuar<span className="flora-wide"> al pedido</span>
-                </>
-              ) : (
-                'Pedidos pausados'
-              )}
-            </button>
-          </div>
-        </aside>
-      ) : null}
-
-      <div className="flora-notices" aria-live="polite">
-        {notice ? (
-          <div className="flora-notice">
-            <Notice tone={notice.tone}>{notice.text}</Notice>
-            <button type="button" className="flora-notice__close" aria-label="Cerrar aviso" onClick={() => setNotice(null)}>
-              ×
-            </button>
-          </div>
+        {!embed ? (
+          <>
+            <section id="como" className="flora-how" aria-labelledby="como-title">
+              <h2 id="como-title">Cómo funciona</h2>
+              <ol>
+                <li>
+                  <strong>Elige cada tallo.</strong> El ramo se arma frente a ti; el precio sale del inventario real de la tienda.
+                </li>
+                <li>
+                  <strong>Viste el ramo.</strong> Envoltura, listón y una tarjeta escrita a mano.
+                </li>
+                <li>
+                  <strong>Recoge o recibe.</strong> Programa la hora; el pedido aparece en el panel del negocio en segundos.
+                </li>
+              </ol>
+            </section>
+          </>
         ) : null}
-        {share?.url && step === 'compose' ? (
-          <div className="flora-share">
-            <input className="shv-input" readOnly value={share.url} aria-label="Enlace del diseño" onFocus={(e) => e.currentTarget.select()} />
-            <Button
-              size="s"
-              variant="secondary"
-              onClick={() =>
-                navigator.clipboard
-                  ?.writeText(share.url)
-                  .then(() => setNotice({ tone: 'success', text: 'Enlace copiado.' }))
-                  .catch(() => setNotice({ tone: 'warning', text: 'El navegador no permitió copiar; selecciona el enlace y cópialo.' }))
-              }
-            >
-              Copiar
-            </Button>
-          </div>
-        ) : null}
-      </div>
+      </main>
 
       {!embed ? (
         <>
-          <section id="como" className="flora-how" aria-labelledby="como-title">
-            <h2 id="como-title">Cómo funciona</h2>
-            <ol>
-              <li>
-                <strong>Elige cada tallo.</strong> El ramo se arma frente a ti; el precio sale del inventario real de la tienda.
-              </li>
-              <li>
-                <strong>Viste el ramo.</strong> Envoltura, listón y una tarjeta escrita a mano.
-              </li>
-              <li>
-                <strong>Recoge o recibe.</strong> Programa la hora; el pedido aparece en el panel del negocio en segundos.
-              </li>
-            </ol>
-          </section>
           <footer className="flora-footer">
             <p>{content.footerNote}</p>
             <p>

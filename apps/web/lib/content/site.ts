@@ -193,7 +193,7 @@ export function divisions(lang: Lang): Division[] {
 export interface SiteCopy {
   lang: Lang;
   meta: { title: string; description: string };
-  nav: { divisions: string; work: string; lab: string; plans: string; contact: string; control: string; skip: string; language: string; languageHref: string; languageLabel: string };
+  nav: { divisions: string; work: string; lab: string; plans: string; contact: string; control: string; skip: string; language: string; languageHref: string; languageLabel: string; menu: string };
   intro: { skip: string; replay: string; label: string };
   identity: { eyebrow: string; title: [string, string]; pillars: string; lede: string; ctas: Array<{ num: string; label: string; href: string; primary?: boolean }>; scroll: string };
   world: { index: string; title: string; lede: string; demo: string; status: string };
@@ -217,7 +217,7 @@ export const SITE: Record<Lang, SiteCopy> = {
       description:
         'Estudio de tecnología: experiencias digitales, plataforma multiempresa, pagos, administración y diseño con dirección de arte propia.',
     },
-    nav: { divisions: 'Divisiones', work: 'Trabajo', lab: 'Lab', plans: 'Planes', contact: 'Contacto', control: 'Control', skip: 'Saltar al contenido', language: 'English', languageHref: '/en', languageLabel: 'Ver en inglés' },
+    nav: { divisions: 'Divisiones', work: 'Trabajo', lab: 'Lab', plans: 'Planes', contact: 'Contacto', control: 'Control', skip: 'Saltar al contenido', language: 'English', languageHref: '/en', languageLabel: 'Ver en inglés', menu: 'Menú' },
     intro: { skip: 'Saltar intro', replay: 'Ver intro de nuevo', label: 'Introducción animada de SHINOVARE' },
     identity: {
       eyebrow: 'SHINOVARE GROUP',
@@ -296,7 +296,7 @@ export const SITE: Record<Lang, SiteCopy> = {
       title: 'SHINOVARE GROUP — Beyond the ordinary',
       description: 'Technology studio: digital experiences, multi-tenant platform, payments, administration and design with its own art direction.',
     },
-    nav: { divisions: 'Divisions', work: 'Work', lab: 'Lab', plans: 'Plans', contact: 'Contact', control: 'Control', skip: 'Skip to content', language: 'Español', languageHref: '/', languageLabel: 'View in Spanish' },
+    nav: { divisions: 'Divisions', work: 'Work', lab: 'Lab', plans: 'Plans', contact: 'Contact', control: 'Control', skip: 'Skip to content', language: 'Español', languageHref: '/', languageLabel: 'View in Spanish', menu: 'Menu' },
     intro: { skip: 'Skip intro', replay: 'Replay intro', label: 'SHINOVARE animated introduction' },
     identity: {
       eyebrow: 'SHINOVARE GROUP',

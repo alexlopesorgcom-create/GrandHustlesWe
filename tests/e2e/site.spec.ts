@@ -88,7 +88,9 @@ test('lab: solo Atelier Flora es un enlace; el resto muestra su estado', async (
   const tiles = page.locator('.site-lab > li');
   await expect(tiles).toHaveCount(8);
   await expect(page.locator('.site-lab a')).toHaveCount(1);
-  await expect(page.getByRole('link', { name: 'Abrir Atelier Flora' }).first()).toHaveAttribute('href', '/lab/flora');
+  const tile = page.locator('.site-lab a');
+  await expect(tile).toHaveAttribute('href', '/lab/flora');
+  await expect(tile).toHaveAccessibleName(/^Atelier Flora .*Abrir/);
   await expect(tiles.filter({ hasText: 'Luxury' })).toContainText('Planificado');
   // What is not available is said plainly.
   await expect(page.getByText('No está publicada en App Store ni en Google Play.')).toBeVisible();

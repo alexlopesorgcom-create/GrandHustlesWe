@@ -158,7 +158,8 @@ test('pedidos: un pedido de la tienda aparece y avanza de estado', async ({ page
   await page.reload();
   await expect(page.locator('.ctl-board__col', { hasText: 'En preparación' }).locator('.ctl-order', { hasText: who })).toBeVisible();
   // Detail drawer with the customer contact.
-  await page.locator('.ctl-order', { hasText: who }).getByRole('button', { name: /Ver detalle/ }).click();
+  // The card button is named by what it shows: number first, then the customer.
+  await page.getByRole('button', { name: new RegExp(`^Nº ${number} ${who}`) }).click();
   await expect(page.getByRole('dialog')).toContainText('cliente@example.com');
   await page.keyboard.press('Escape');
   w.expectNone();

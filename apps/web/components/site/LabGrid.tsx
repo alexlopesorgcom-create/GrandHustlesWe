@@ -30,6 +30,12 @@ export function LabGrid({ lang }: { lang: Lang }) {
             <div>
               <p className="site-lab__name">{v.name}</p>
               <p className="site-lab__line">{v.line}</p>
+              {v.href ? (
+                <p className="site-lab__open">
+                  {c.lab.open}
+                  <span aria-hidden="true"> →</span>
+                </p>
+              ) : null}
             </div>
             <div className="site-lab__foot">
               <span className="site-lab__swatch" aria-hidden="true">
@@ -44,7 +50,7 @@ export function LabGrid({ lang }: { lang: Lang }) {
         return (
           <li key={v.id} data-reveal style={style} data-theme={light ? 'porcelain' : 'obsidian'}>
             {v.href ? (
-              <a className="site-lab__tile" href={v.href} style={style} aria-label={`${c.lab.open} ${v.name}`}>
+              <a className="site-lab__tile" href={v.href} style={style}>
                 {inner}
               </a>
             ) : (
