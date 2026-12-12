@@ -1,0 +1,16 @@
+{
+  "name": "@shinovare/three-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
+  "dependencies": {
+    "@shinovare/motion-engine": "*",
+    "three": "^0.187.0"
+  }
+}

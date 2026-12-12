@@ -1,0 +1,37 @@
+{
+  "name": "shinovare",
+  "private": true,
+  "version": "0.1.0",
+  "description": "SHINOVARE GROUP — Project Genesis monorepo (web, design system, motion engine, core, integrations).",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "npm run dev -w @shinovare/web",
+    "build": "npm run build -w @shinovare/web",
+    "start": "npm run start -w @shinovare/web",
+    "typecheck": "tsc -p tsconfig.json --noEmit && npm run typecheck -w @shinovare/web",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test --trace off",
+    "tokens": "node scripts/build-tokens.mjs",
+    "record:vertical": "node scripts/record-vertical.mjs",
+    "audit:deps": "npm audit --omit=dev"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "type": "module"
+}
