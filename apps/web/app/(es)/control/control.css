@@ -82,6 +82,51 @@
   color: var(--ink);
   cursor: pointer;
 }
+/* Three lines that fold into a cross while the menu is open. */
+.ctl-menu > span[aria-hidden='true'],
+.ctl-menu > span[aria-hidden='true']::before,
+.ctl-menu > span[aria-hidden='true']::after {
+  display: block;
+  width: 18px;
+  height: 1.5px;
+  background: currentColor;
+}
+.ctl-menu > span[aria-hidden='true'] {
+  position: relative;
+  transition: background-color 160ms var(--shv-curve-glide);
+}
+.ctl-menu > span[aria-hidden='true']::before,
+.ctl-menu > span[aria-hidden='true']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  transition: transform 220ms var(--shv-curve-glide);
+}
+.ctl-menu > span[aria-hidden='true']::before {
+  top: -6px;
+}
+.ctl-menu > span[aria-hidden='true']::after {
+  top: 6px;
+}
+.ctl-menu[aria-expanded='true'] > span[aria-hidden='true'] {
+  background: transparent;
+}
+.ctl-menu[aria-expanded='true'] > span[aria-hidden='true']::before {
+  transform: translateY(6px) rotate(45deg);
+}
+.ctl-menu[aria-expanded='true'] > span[aria-hidden='true']::after {
+  transform: translateY(-6px) rotate(-45deg);
+}
+@media (forced-colors: active) {
+  .ctl-menu > span[aria-hidden='true'],
+  .ctl-menu > span[aria-hidden='true']::before,
+  .ctl-menu > span[aria-hidden='true']::after {
+    background: ButtonText;
+  }
+  .ctl-menu[aria-expanded='true'] > span[aria-hidden='true'] {
+    background: transparent;
+  }
+}
 
 .ctl-tenant {
   display: grid;

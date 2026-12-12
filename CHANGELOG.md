@@ -1,0 +1,115 @@
+# Registro de cambios
+
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
+semántico. Todo el trabajo está en la rama `claude/shinovare-project-genesis-ulsneq`; `main` no se
+ha tocado.
+
+## [0.1.0] — 2026-12-12 · Project Genesis
+
+Primera versión del monorepo. Estado detallado en [docs/STATUS.md](docs/STATUS.md).
+
+### Añadido
+
+- **Core multi-negocio** (`b4433c4`):
+  - adaptadores de PGlite y PostgreSQL;
+  - migraciones de solo adición;
+  - RLS forzada en cada tabla de negocio;
+  - claves foráneas compuestas;
+  - auditoría de solo inserción.
+  - Servicios:
+    - sesiones con CSRF, roles y permisos;
+    - catálogo e inventario;
+    - pedidos idempotentes con precios calculados en el servidor;
+    - máquina de estados de pago;
+    - borradores y versiones del editor;
+    - CRM de prospectos, reportes y exportación;
+    - planes, estimador y simulador de rentabilidad;
+    - política de IA (proveedor desactivado).
+  - 19 pruebas de aislamiento entre negocios.
+- **Seguridad** (`b4433c4`): scrypt, tokens opacos, AES-256-GCM, límites de frecuencia,
+  validación de imágenes por contenido, protección contra inyección CSV, CSP.
+- **Connect** (`8d0e5fd`):
+  - firmas de webhooks de Stripe y Square;
+  - rechazo de claves de producción en el código;
+  - checkout alojado idempotente y OAuth de Square;
+  - correo con Resend;
+  - registro de integraciones con su estado real.
+- **SHINOVARE SIGNATURE, MOTION ENGINE y motor 3D** (`a77e1eb`):
+  - tokens y temas con pruebas de contraste, materiales y componentes con chaflanes;
+  - motor de curvas y resortes con niveles de calidad;
+  - escena three.js con entorno de estudio, materiales PBR, isotipo extruido y partículas GLSL.
+- **Sitio corporativo** (`71cadd3`):
+  - ocho escenas en español e inglés;
+  - intro GENESIS que se salta;
+  - isotipo 3D persistente;
+  - once divisiones con demostraciones en vivo;
+  - Showcase con etiquetas honestas;
+  - estimador;
+  - formulario que informa del resultado real.
+- **Atelier Flora** (`32daefd`):
+  - compositor de ramos tallo a tallo con arte SVG procedimental, giro con arrastre o flechas;
+  - envoltura, listón y tarjeta;
+  - diseños guardados y compartibles;
+  - recogida o entrega por zonas;
+  - pedido idempotente;
+  - comprobante protegido.
+- **SHINOVARE Control** (`c5dc223`):
+  - acceso con límites de frecuencia y selector de negocio;
+  - tablero de pedidos;
+  - productos e inventario con fotos;
+  - editor visual con autoguardado, vista previa, conflictos, historial y restauración;
+  - reportes con CSV, integraciones, equipo y sucursales, ajustes, auditoría;
+  - CRM con generador de propuestas;
+  - simulador.
+  - Zona horaria por tienda.
+- **Guía viva `/signature`, índice `/lab` y cobertura E2E ampliada** (`ee826bf`).
+- **Suites de accesibilidad (axe-core) y de teléfono (Pixel 7)** (`3e71115`).
+- **Script de medición de rendimiento y resultados de laboratorio** (`55f0b83`).
+- **Scripts de evidencia:**
+  - `scripts/capture-screenshots.mjs`: 22 capturas de escritorio y 8 de teléfono;
+  - `scripts/record-vertical.mjs`: video 9:16 de 1080×1920.
+- **Prueba E2E de «Agotar»:** un producto agotado en Control deja de poder añadirse en la tienda.
+- **Documentación completa** en `docs/`: auditoría, arquitectura, decisiones, sistema de diseño,
+  movimiento, seguridad, integraciones, modelo de negocio con estimación de costos, móvil,
+  rendimiento, pruebas, estado y hoja de ruta.
+
+### Cambiado
+
+- El equipo SHINOVARE entra primero a su propio espacio (prospectos y simulador) y llega a los
+  negocios de clientes mediante el selector «Negocio». Antes entraba al negocio más antiguo
+  (`ee826bf`).
+- Sin 3D en tiempo real cuando WebGL se ejecuta por software (`55f0b83`):
+  - la portada usa la versión estática;
+  - el TBT de la portada bajó de 1 232 a 30 ms en escritorio y de 1 941 a 383 ms en el teléfono
+    emulado (mediciones de laboratorio).
+- `@playwright/test` y `playwright-core` quedan fijados en 1.63.0.
+
+### Corregido
+
+- **Accesibilidad** (`3e71115`):
+  - nombres accesibles que no coincidían con el texto visible;
+  - `aria-label` no permitido en la marca;
+  - contraste de los textos secundarios de Flora;
+  - tablero de pedidos desplazable sin foco;
+  - menú sin Escape.
+- **Teléfono** (`3e71115`):
+  - la portada medía 801 px de ancho por pistas `1fr` y un marco de portátil fijo;
+  - Control se ensanchaba por textos ocultos que escapaban de su contenedor;
+  - Flora no tenía `<main>`.
+- **Control en el teléfono:** el botón de menú mostraba un cuadro vacío; ahora dibuja el icono y se
+  transforma en una X al abrirse.
+- **Subida de fotos:** el selector ofrecía GIF, que el servidor rechaza; ahora ofrece JPEG, PNG,
+  WebP y AVIF, los mismos formatos que acepta el servidor.
+- **Integraciones:** el registro pedía variables distintas de las que leen las rutas, así que el
+  estado mostrado no coincidía con el funcionamiento real:
+  - Resend ahora pide `SHINOVARE_LEADS_EMAIL`;
+  - Square ahora pide `SQUARE_WEBHOOK_URL`.
+  - Una prueba lo protege.
+- **Pruebas que daban falsos positivos:** la de desbordamiento en el teléfono comparaba contra
+  `innerWidth`, que crece cuando la página desborda; ahora compara contra el ancho del dispositivo.
+
+### Seguridad
+
+- La auditoría de **GrandHustlesApp** (solo lectura) encontró una confirmación de pago falsa y
+  claves de administración en el historial público. No se modificó: requiere autorización. Ver
+  [docs/AUDIT.md](docs/AUDIT.md).

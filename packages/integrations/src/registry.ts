@@ -28,14 +28,15 @@ export const PROVIDERS: ProviderDefinition[] = [
   {
     id: 'square', name: 'Square', category: 'pos', phase: 'implemented',
     description: 'OAuth por comerciante, enlaces de pago alojados, webhooks firmados. Catálogo, inventario y reservas en fases siguientes.',
-    env: ['SQUARE_APPLICATION_ID', 'SQUARE_APPLICATION_SECRET', 'SQUARE_WEBHOOK_SIGNATURE_KEY'],
+    env: ['SQUARE_APPLICATION_ID', 'SQUARE_APPLICATION_SECRET', 'SQUARE_WEBHOOK_SIGNATURE_KEY', 'SQUARE_WEBHOOK_URL'],
     capabilities: ['OAuth por comerciante', 'Payment Links', 'Webhooks firmados', 'Catalog/Inventory (planificado)', 'Bookings (planificado)'],
     docs: 'https://developer.squareup.com/docs/oauth-api/overview',
   },
   {
     id: 'resend', name: 'Resend', category: 'email', phase: 'implemented',
     description: 'Notificaciones por correo de nuevas solicitudes y pedidos.',
-    env: ['RESEND_API_KEY', 'LEADS_NOTIFY_TO'],
+    // The same variables apps/web/app/api/leads/route.ts reads (SHINOVARE_EMAIL_FROM is optional).
+    env: ['RESEND_API_KEY', 'SHINOVARE_LEADS_EMAIL'],
     capabilities: ['Aviso de nuevas solicitudes'],
     docs: 'https://resend.com/docs',
   },

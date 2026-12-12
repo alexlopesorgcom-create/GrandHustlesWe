@@ -1,0 +1,237 @@
+# Estado del proyecto — funciones reales, pendientes y bloqueos
+
+Fecha: 2026-12-12 · Rama: `claude/shinovare-project-genesis-ulsneq`
+
+## Estados
+
+Se usan solo los cinco de la directiva, sin mezclarlos:
+
+| Estado | Significado en este documento |
+|---|---|
+| **IMPLEMENTADO Y PROBADO** | El código existe y una prueba automática (unitaria o E2E) verifica el comportamiento. En los scripts de evidencia: se ejecutaron de principio a fin y se revisó el resultado |
+| **IMPLEMENTADO, PENDIENTE DE PRUEBAS** | El código existe y funciona en uso manual, pero ninguna prueba automática lo cubre o falta probarlo en dispositivos reales |
+| **EN DESARROLLO** | Hay piezas hechas, pero la función no está completa de extremo a extremo |
+| **PENDIENTE DE CREDENCIALES** | El código está listo y no puede funcionar de verdad sin claves o cuentas de terceros |
+| **PLANIFICADO** | Diseñado o descrito; sin código funcional |
+
+## 05 · Página corporativa (`/`, `/en`)
+
+| Función | Estado |
+|---|---|
+| GENESIS: intro con isotipo de partículas, que se salta (botón o Escape), no aparece con movimiento reducido y como máximo una vez al día | IMPLEMENTADO Y PROBADO |
+| IDENTITY: «BEYOND THE ORDINARY.» / «INTELLIGENCE · INNOVATION · EVOLUTION» | IMPLEMENTADO Y PROBADO |
+| DIGITAL WORLD: once divisiones, cada una con su demostración y su estado real, manejables con teclado | IMPLEMENTADO Y PROBADO |
+| SHOWCASE: etiquetas Proyecto real, Prototipo y Concepto; **ningún cliente, testimonio ni cifra inventados** | IMPLEMENTADO Y PROBADO |
+| EXPERIENCE LAB e índice `/lab` | IMPLEMENTADO Y PROBADO |
+| BUSINESS: planes con límites y estimador de proyecto | IMPLEMENTADO Y PROBADO |
+| CONNECTION: formulario que guarda la solicitud y dice exactamente qué pasó (aviso por correo enviado, no configurado o fallido) | IMPLEMENTADO Y PROBADO |
+| EVOLUTION | IMPLEMENTADO Y PROBADO |
+| Versión en inglés completa | IMPLEMENTADO Y PROBADO |
+| Escena 3D en GPU reales | IMPLEMENTADO, PENDIENTE DE PRUEBAS (ver [PERFORMANCE.md](PERFORMANCE.md)) |
+
+Estados de las divisiones, tal como los muestra el sitio:
+
+| División | Estado | Por qué |
+|---|---|---|
+| Studio (SIGNATURE) | IMPLEMENTADO Y PROBADO | Tokens, contraste y geometría con pruebas |
+| Control | IMPLEMENTADO Y PROBADO | Panel funcional con E2E |
+| Connect | PENDIENTE DE CREDENCIALES | Adaptadores probados; sin claves de prueba |
+| Tap | IMPLEMENTADO, PENDIENTE DE PRUEBAS | Generador de QR funcional; la escritura NFC está planificada |
+| Local | EN DESARROLLO | Generador de datos estructurados (JSON-LD) en curso |
+| Dashboard | IMPLEMENTADO Y PROBADO | Reportes y exportación |
+| Intelligence | PENDIENTE DE CREDENCIALES | Guardas probadas; ningún modelo conectado |
+| Digital Experiences | IMPLEMENTADO Y PROBADO | Atelier Flora; las demás verticales, planificadas |
+| Commerce | IMPLEMENTADO Y PROBADO | Pedidos idempotentes y máquina de estados; sin cobros reales |
+| Infrastructure | IMPLEMENTADO Y PROBADO | Aislamiento verificado con pruebas y con una sonda en vivo |
+| Security | IMPLEMENTADO Y PROBADO | Controles probados, sin certificaciones declaradas |
+
+## 04 y 06 · SIGNATURE y MOTION ENGINE
+
+| Función | Estado |
+|---|---|
+| Tokens (fuente única, de la que se genera el CSS), dos temas y roles semánticos | IMPLEMENTADO Y PROBADO |
+| Contraste AA calculado para cada combinación de texto y fondo | IMPLEMENTADO Y PROBADO |
+| Componentes React accesibles y guía viva `/signature` | IMPLEMENTADO Y PROBADO |
+| Materiales: titanio, cerámica, cristal óptico, carbono, cepillado, mate (CSS y 3D) | IMPLEMENTADO, PENDIENTE DE PRUEBAS (la apariencia 3D en GPU reales) |
+| Motor de movimiento: curvas, resortes, ticker, scroll, niveles de calidad | IMPLEMENTADO Y PROBADO |
+| Detección de WebGL por software y versión estática | IMPLEMENTADO Y PROBADO |
+| Variantes por industria (Automotive, Horology, Beverage, Food, Fashion, Beauty, Architecture) | PLANIFICADO (solo existen sus tokens) |
+
+## 07 · Digital Experiences
+
+| Función | Estado |
+|---|---|
+| **Atelier Flora**: compositor tallo a tallo con dibujo y precio en vivo, giro, envoltura, listón, tarjeta | IMPLEMENTADO Y PROBADO |
+| Flora: guardar y compartir un diseño por enlace (en la base de datos, no en `localStorage`) | IMPLEMENTADO Y PROBADO |
+| Flora: pedido con recogida o entrega por zonas, horario de la tienda, inventario y comprobante protegido | IMPLEMENTADO Y PROBADO |
+| Flora: flujo completo en el teléfono | IMPLEMENTADO Y PROBADO (Pixel 7 emulado) |
+| Flora: pago en línea | PENDIENTE DE CREDENCIALES (no se cobra ni se finge cobrar) |
+| Automotive, Luxury (vista explosionada), Beverage, Food | PLANIFICADO |
+
+## 08 · Móvil
+
+| Función | Estado |
+|---|---|
+| Web adaptada a teléfonos, sin desplazamiento lateral | IMPLEMENTADO Y PROBADO |
+| Apps iOS y Android con Expo ([MOBILE.md](MOBILE.md)) | PLANIFICADO. **Ninguna app publicada** |
+
+## 09 · SHINOVARE CORE
+
+| Entidad o capacidad | Estado |
+|---|---|
+| Empresas (multi-tenant con RLS forzada) y pruebas de aislamiento (leer, modificar, borrar) | IMPLEMENTADO Y PROBADO |
+| Usuarios, membresías, roles y permisos en el servidor | IMPLEMENTADO Y PROBADO |
+| Sucursales (crear y listar) | IMPLEMENTADO Y PROBADO |
+| Productos, fotografías e inventario con movimientos | IMPLEMENTADO Y PROBADO |
+| Categorías | EN DESARROLLO (el servicio existe; falta la interfaz en Control) |
+| Pedidos e idempotencia | IMPLEMENTADO Y PROBADO |
+| Pagos: máquina de estados, conciliación, webhooks únicos | IMPLEMENTADO Y PROBADO; cobro real PENDIENTE DE CREDENCIALES |
+| Configuraciones de la tienda | IMPLEMENTADO Y PROBADO |
+| Registro de auditoría de solo inserción | IMPLEMENTADO Y PROBADO |
+| Notificaciones por correo (nuevas solicitudes) | PENDIENTE DE CREDENCIALES |
+| Notificaciones de pedidos | PLANIFICADO |
+| Reservaciones | PLANIFICADO |
+| Facturación | PLANIFICADO |
+
+## 10 · SHINOVARE CONTROL
+
+| Función | Estado |
+|---|---|
+| Agregar productos (aparecen en la tienda) | IMPLEMENTADO Y PROBADO |
+| Importar imágenes (validadas por contenido) | IMPLEMENTADO Y PROBADO |
+| Tomar fotografías con el teléfono (el selector del sistema ofrece la cámara) | IMPLEMENTADO, PENDIENTE DE PRUEBAS en dispositivo real |
+| Cambiar precios; actualizar inventario | IMPLEMENTADO Y PROBADO |
+| Marcar productos agotados | IMPLEMENTADO Y PROBADO |
+| Crear categorías | EN DESARROLLO |
+| Editar textos, cambiar colores (con aviso de contraste) y personalizar la página de la tienda | IMPLEMENTADO Y PROBADO |
+| Administrar pedidos (tablero por estado y detalle) | IMPLEMENTADO Y PROBADO |
+| Gestionar empleados: ver el equipo y cambiar roles | IMPLEMENTADO Y PROBADO |
+| Invitar empleados nuevos | PLANIFICADO (requiere correo) |
+| Recogida y entrega local por zonas en el pedido (tarifa, dirección y horario validados en el servidor) | IMPLEMENTADO Y PROBADO |
+| Editar zonas, horario de recogida y tarifas desde Ajustes | IMPLEMENTADO, PENDIENTE DE PRUEBAS (sin E2E propia) |
+| Envíos con paquetería | PLANIFICADO |
+| Activar o desactivar: aceptar pedidos (bloquea la tienda y el servidor) | IMPLEMENTADO Y PROBADO |
+| Activar o desactivar: recogida, entrega, mostrar existencias | IMPLEMENTADO, PENDIENTE DE PRUEBAS |
+| Reportes y exportación CSV (auditada) | IMPLEMENTADO Y PROBADO |
+| Sucursales: crear | IMPLEMENTADO Y PROBADO |
+| Sucursales: editar o archivar | PLANIFICADO |
+| Permisos: matriz por rol | IMPLEMENTADO Y PROBADO |
+| Permisos personalizados por persona | PLANIFICADO |
+| **Editor visual**: vista previa instantánea, autoguardado, borradores, publicación controlada, historial y restauración | IMPLEMENTADO Y PROBADO |
+| Editor en el teléfono | IMPLEMENTADO Y PROBADO (sin desplazamiento lateral; menú) |
+| Conflictos entre dispositivos (concurrencia optimista) | IMPLEMENTADO Y PROBADO |
+| Sincronización en vivo entre dispositivos | PLANIFICADO |
+| Control en inglés | PLANIFICADO |
+
+## 11 · SHINOVARE CONNECT
+
+Detalle en [INTEGRATIONS.md](INTEGRATIONS.md).
+
+| Integración | Estado |
+|---|---|
+| Stripe Checkout, webhooks firmados, idempotencia, conciliación y reembolsos (adaptador) | IMPLEMENTADO Y PROBADO |
+| Stripe con claves de prueba reales | PENDIENTE DE CREDENCIALES |
+| Stripe Connect, suscripciones y facturación | PLANIFICADO |
+| Square: OAuth (URL e intercambio), Payment Links, webhooks firmados (adaptador) | IMPLEMENTADO Y PROBADO |
+| Square: conectar un comercio desde Control | EN DESARROLLO (falta la ruta de retorno de OAuth) |
+| Square con sandbox real | PENDIENTE DE CREDENCIALES |
+| Square: Orders, Catalog, Inventory, Locations, Bookings y punto de venta | PLANIFICADO |
+| Resend | PENDIENTE DE CREDENCIALES |
+| Shopify, Google Business Profile, WhatsApp | En evaluación (PLANIFICADO) |
+| Google Maps, Analytics | PLANIFICADO |
+
+## 12 · SHINOVARE INTELLIGENCE
+
+| Función | Estado |
+|---|---|
+| Política de acciones (automática, con confirmación o denegada) y presupuestos por negocio | IMPLEMENTADO Y PROBADO |
+| Funciones de IA | PENDIENTE DE CREDENCIALES; **desactivadas**, no se simulan |
+
+## 13 · SHINOVARE SECURITY
+
+Detalle en [SECURITY.md](SECURITY.md).
+
+| Función | Estado |
+|---|---|
+| Contraseñas con scrypt, sesiones opacas, CSRF, bloqueo, cabeceras y CSP, validación, archivos, cifrado en reposo, webhooks | IMPLEMENTADO Y PROBADO |
+| Límites de frecuencia compartidos entre instancias | PENDIENTE DE CREDENCIALES (almacén compartido) |
+| CSP sin `'unsafe-inline'` | PLANIFICADO |
+| MFA y restablecimiento de contraseña | PLANIFICADO |
+| Certificaciones (PCI DSS, SOC 2, ADA) | **No se declaran**; requieren auditoría externa |
+
+## 14 · Modelo de negocio
+
+| Función | Estado |
+|---|---|
+| Planes con límites explícitos (nada ilimitado) | IMPLEMENTADO Y PROBADO |
+| Simulador de rentabilidad (todos los factores de la directiva) | IMPLEMENTADO Y PROBADO |
+| Estimador de proyectos | IMPLEMENTADO Y PROBADO |
+| Estimación de costos de operación | Documentada en [BUSINESS-MODEL.md](BUSINESS-MODEL.md) |
+
+## 15 · SHINOVARE GROWTH
+
+| Función | Estado |
+|---|---|
+| Portafolio interactivo (Showcase y Lab) | IMPLEMENTADO Y PROBADO |
+| Configurador de proyectos (estimador público) | IMPLEMENTADO Y PROBADO |
+| Demostraciones por industria | Atelier Flora IMPLEMENTADO Y PROBADO; el resto PLANIFICADO |
+| Generador de propuestas (bilingüe, copiar o imprimir en PDF) | IMPLEMENTADO Y PROBADO |
+| CRM de prospectos, seguimiento de solicitudes y etapas de oportunidad | IMPLEMENTADO Y PROBADO |
+| Presentación bilingüe | IMPLEMENTADO Y PROBADO |
+| Grabación de demostraciones verticales 9:16 (`npm run record:vertical`) | IMPLEMENTADO Y PROBADO: se ejecutó y produjo un MP4 de 1080×1920 |
+| SEO local (datos estructurados por negocio) | EN DESARROLLO |
+| Encuestas de satisfacción, sistema de referidos, materiales para redes | PLANIFICADO |
+
+## 16–18 · Tecnología, rendimiento y organización
+
+| Función | Estado |
+|---|---|
+| Decisiones documentadas ([DECISIONS.md](DECISIONS.md)) | Hecho |
+| LCP, INP y CLS dentro del objetivo en el laboratorio ([PERFORMANCE.md](PERFORMANCE.md)) | Medido en laboratorio; datos de campo y GPU reales PENDIENTES DE PRUEBAS |
+| Monorepo con apps y paquetes | IMPLEMENTADO Y PROBADO |
+
+## 22 · Entregables
+
+| Entregable | Dónde | Estado |
+|---|---|---|
+| Código funcional | Este repositorio | Ver arriba |
+| Rama de desarrollo | `claude/shinovare-project-genesis-ulsneq` | **Bloqueo**: el envío a GitHub responde 403 (ver abajo); se entrega además un *bundle* de Git |
+| Sistema de diseño | `packages/design-system`, `/signature`, [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) | IMPLEMENTADO Y PROBADO |
+| Biblioteca de animaciones | `packages/motion-engine`, `packages/three-engine` | IMPLEMENTADO Y PROBADO |
+| Página corporativa renovada | `/`, `/en` | IMPLEMENTADO Y PROBADO |
+| Aplicación insignia | `/lab/flora` | IMPLEMENTADO Y PROBADO |
+| Infraestructura empresarial por fases | `packages/core`, `packages/database`, `/control` | IMPLEMENTADO Y PROBADO |
+| Integraciones verificadas | Adaptadores verificados con pruebas | Conexión real PENDIENTE DE CREDENCIALES |
+| Pruebas automatizadas | [TESTING.md](TESTING.md) | 119 unitarias y 77 E2E |
+| Capturas | `evidence/screenshots/` (22 de escritorio y 8 de teléfono) | Hecho |
+| Video vertical 9:16 | `evidence/videos/` (se genera con `npm run record:vertical`) | Hecho localmente; no se versiona en Git |
+| Documentación técnica | `docs/` | Hecho |
+| Registro de cambios | [CHANGELOG.md](../CHANGELOG.md) | Hecho |
+| Estimación de costos | [BUSINESS-MODEL.md §4](BUSINESS-MODEL.md#4-estimación-de-costos-de-operación) | Hecho |
+| Enlace de demostración | — | **Bloqueo**: publicar requiere autorización y una cuenta de alojamiento. Se ejecuta en local con `npm run build && npm start` |
+
+## Bloqueos
+
+| # | Bloqueo | Efecto | Cómo se resuelve |
+|---|---|---|---|
+| B1 | **Envío a GitHub rechazado (403)**: «Claude doesn't have GitHub access» para GrandHustlesWe | La rama solo existe en este entorno y en el *bundle* entregado | Instalar la aplicación de GitHub de Claude en el repositorio o volver a conectar GitHub; después reenviar la rama |
+| B2 | URL de Vercel bloqueada por el proxy; sin acceso al proyecto `shinovare-group` | No se pudo auditar la versión anterior | Dar acceso al código fuente o al proyecto de Vercel |
+| B3 | Videos de referencia no adjuntos | No se analizaron | Adjuntarlos ([REFERENCES.md](REFERENCES.md)) |
+| B4 | Sin credenciales de prueba de Stripe, Square o Resend | Sin cobro de prueba ni correos | [INTEGRATIONS.md](INTEGRATIONS.md) |
+| B5 | Sin base de datos persistente | La demo se reinicia con el proceso | `DATABASE_URL` (Supabase u otro PostgreSQL ≥ 15) |
+
+## Autorizaciones que se solicitan
+
+Sección 21 de la directiva. **Nada de esto se ha hecho.**
+
+1. **GrandHustlesApp** (otro proyecto): retirar el mensaje «¡Pago procesado con éxito en Stripe!»,
+   que aparece sin que exista cobro, o sustituir el flujo por pago alojado. Ver [AUDIT.md](AUDIT.md).
+2. **Credenciales sensibles**: rotar las claves de administración y de Stripe expuestas en el
+   historial público de GrandHustlesApp, y confirmar qué despliegue lo sirve.
+3. **Eliminación irreversible**: reescribir el historial de GrandHustlesApp. Es opcional, y no
+   sustituye a la rotación.
+4. **Contratación y gastos**: alojamiento (Vercel), base de datos (Supabase), almacén de límites
+   de frecuencia (Upstash) y correo (Resend). Estimación al lanzar: unos $45–70 al mes más el uso.
+5. **Credenciales de prueba**: claves de Stripe (modo de prueba) y de Square (*sandbox*).
+6. **Publicación**: desplegar un enlace de demostración. Al ser público, requiere autorización.
+7. **Pagos reales**: no se solicitan ahora. Requieren cambio de código y aprobación explícita.

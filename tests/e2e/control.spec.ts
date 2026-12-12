@@ -20,7 +20,7 @@ test('resumen: datos reales, integraciones con su estado real', async ({ page })
   w.expectNone();
 });
 
-test('productos: precio, inventario, foto y flor nueva llegan a la tienda', async ({ page, context }) => {
+test('productos: precio, inventario, foto, flor nueva y agotado llegan a la tienda', async ({ page, context }) => {
   const w = watchErrors(page, [/status of 400/]); // the fake image below is rejected on purpose
   await page.goto('/control/productos');
   const target = 'Rosa Carmesí';
@@ -76,6 +76,16 @@ test('productos: precio, inventario, foto y flor nueva llegan a la tienda', asyn
   await shop.getByRole('button', { name: `Añadir una ${name}` }).click();
   await expect(counter).not.toHaveText(stemsBefore ?? '');
   await shop.close();
+
+  // Sold out — one click in Control, and the storefront stops offering the stem.
+  const newRow = page.getByRole('row', { name: new RegExp(name) });
+  await newRow.getByRole('button', { name: 'Agotar' }).click();
+  await expect(page.getByText(`${name} marcado como agotado.`)).toBeVisible();
+  await expect(newRow.getByText('Agotado')).toBeVisible();
+  const shopAfter = await context.newPage();
+  await shopAfter.goto('/lab/flora');
+  await expect(shopAfter.getByRole('button', { name: `Añadir una ${name}` })).toBeDisabled();
+  await shopAfter.close();
   w.expectNone();
 });
 

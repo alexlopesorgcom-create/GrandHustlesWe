@@ -136,7 +136,7 @@ export function ProductsTable({ initial, tenantSlug, perms }: { initial: AdminPr
         />
       ) : null}
       {!perms.prices ? <p className="ctl-muted">Tu rol puede ajustar inventario y disponibilidad; los precios los cambia un gerente o la propietaria.</p> : null}
-      <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+      <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
       <div className="ctl-table-wrap">
         <table className="shv-table ctl-products">
           <thead>

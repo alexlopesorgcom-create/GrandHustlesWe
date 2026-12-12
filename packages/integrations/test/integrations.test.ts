@@ -107,6 +107,16 @@ describe('registry reports real status', () => {
     expect(platformStatus(stripe, { STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: 'whsec' })).toBe('configured');
     expect(platformStatus(stripe, { STRIPE_SECRET_KEY: 'sk_live_x', STRIPE_WEBHOOK_SECRET: 'whsec' })).toBe('blocked_live_key');
   });
+  it('lists the variables the routes actually read', () => {
+    // Square's webhook route signs over SQUARE_WEBHOOK_URL; the leads route mails SHINOVARE_LEADS_EMAIL.
+    const square = PROVIDERS.find((p) => p.id === 'square')!;
+    const resend = PROVIDERS.find((p) => p.id === 'resend')!;
+    const squareEnv = { SQUARE_APPLICATION_ID: 'a', SQUARE_APPLICATION_SECRET: 'b', SQUARE_WEBHOOK_SIGNATURE_KEY: 'c' };
+    expect(platformStatus(square, squareEnv)).toBe('not_configured');
+    expect(platformStatus(square, { ...squareEnv, SQUARE_WEBHOOK_URL: 'https://example.test/api/webhooks/square' })).toBe('configured');
+    expect(platformStatus(resend, { RESEND_API_KEY: 're_x' })).toBe('not_configured');
+    expect(platformStatus(resend, { RESEND_API_KEY: 're_x', SHINOVARE_LEADS_EMAIL: 'team@example.test' })).toBe('configured');
+  });
   it('email reports not sent when unconfigured', async () => {
     expect(await sendEmail({ apiKey: undefined, from: 'a', to: 'b', subject: 's', text: 't' })).toEqual({ sent: false, error: 'not_configured' });
   });
