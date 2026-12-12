@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@shinovare/motion-engine": "*",
+    "@shinovare/design-system": "*",
     "three": "^0.187.0"
   }
 }

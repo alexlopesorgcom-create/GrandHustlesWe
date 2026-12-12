@@ -7,7 +7,12 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./react": "./src/react/index.tsx",
+    "./css/*": "./src/css/*",
     "./*": "./src/*"
   },
-  "dependencies": {}
+  "dependencies": {},
+  "peerDependencies": {
+    "react": ">=19"
+  }
 }

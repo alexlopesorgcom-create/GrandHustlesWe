@@ -1,0 +1,68 @@
+/*
+ * SHINOVARE SIGNATURE — 2D materials.
+ * Principle: CSS approximates materials only where subtlety works (edges, plates, panels).
+ * Hero metals, glass and paint are rendered physically in WebGL (packages/three-engine).
+ */
+
+/* Brushed metal: anisotropic streaks from stretched fractal noise + a soft studio sheen. */
+.shv-mat-brushed {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='120'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.003 0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 38%, rgba(0, 0, 0, 0.25)),
+    linear-gradient(100deg, #2b3038 0%, #3d434d 30%, #262a31 55%, #353b44 80%, #23272d 100%);
+}
+
+/* Polished titanium: banded reflections of a softbox studio. Use on edges and small plates. */
+.shv-mat-polished {
+  background: linear-gradient(118deg, #1b1e23 0%, #5c636e 16%, #e9ecef 22%, #9aa1ab 28%, #2b2f36 50%, #c3c8cf 70%, #f6f7f8 74%, #6b727c 82%, #1d2025 100%);
+}
+
+/* Optical glass: frosted body, bright top edge, faint dispersion at the rim. */
+.shv-mat-glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.02));
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    inset 1px 0 0 rgba(163, 184, 255, 0.06);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .shv-mat-glass { background: rgba(20, 23, 28, 0.92); }
+}
+
+/* Carbon fibre: 2×2 twill weave with a diagonal sheen. */
+.shv-mat-carbon {
+  background:
+    linear-gradient(125deg, rgba(255, 255, 255, 0.07), transparent 40%, rgba(255, 255, 255, 0.04) 60%, transparent),
+    conic-gradient(from 45deg at 50% 50%, #121418 0 25%, #1e2126 0 50%, #121418 0 75%, #1e2126 0) 0 0 / 7px 7px;
+}
+
+/* Ceramic: porcelain with a broad soft highlight. */
+.shv-mat-ceramic {
+  background:
+    radial-gradient(120% 90% at 30% 10%, rgba(255, 255, 255, 0.9), transparent 55%),
+    linear-gradient(160deg, #f6f4f0, #e4e0d8);
+  color: #16181c;
+}
+
+/* Matte graphite: fine tooth, no reflections. */
+.shv-mat-matte {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E"),
+    #16191e;
+}
+
+/* Hairline technical grid (architectural drawings). */
+.shv-grid-lines {
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: var(--grid, 96px) var(--grid, 96px);
+}
+
+/* Contact shadow for objects resting on a surface. */
+.shv-contact-shadow {
+  background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.18) 45%, transparent 72%);
+  filter: blur(6px);
+}
