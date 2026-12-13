@@ -21,7 +21,7 @@
     "tokens": "node scripts/build-tokens.mjs",
     "record:vertical": "node scripts/record-vertical.mjs",
     "audit:deps": "npm audit --omit=dev",
-    "skills:verify": "node scripts/verify-skills.mjs"
+    "skills:verify": "node scripts/verify-skills.mjs && node scripts/verify-skills.mjs --dir claude-skills/skills --lock claude-skills/skills.lock.json"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

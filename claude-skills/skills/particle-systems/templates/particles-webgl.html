@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Particles WebGL2</title>
+<style>
+  :root {
+    /* Map these to the project's design tokens. */
+    --pw-bg: #07080b;
+    --pw-slow: #4d5f8c;
+    --pw-fast: #f0d28e;
+    --pw-ink: #f1ece3;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--pw-bg); color: var(--pw-ink); font: 1rem/1.5 system-ui, sans-serif; }
+  .dust { position: relative; height: 100svh; min-height: 26rem; display: grid; place-items: center; overflow: hidden; }
+  .dust canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .dust h1 { position: relative; margin: 0; padding: 0 6vw; max-width: 15ch; text-align: center; font-size: clamp(2.2rem, 6vw, 5rem); line-height: 1.04;
+    text-shadow: 0 1px 24px rgb(0 0 0 / 0.6); }
+  .after { min-height: 120svh; padding: 10svh 6vw; }
+</style>
+</head>
+<body>
+  <section class="dust">
+    <canvas aria-hidden="true"></canvas>
+    <h1>Forty thousand grains of light</h1>
+  </section>
+  <section class="after"><p>Scroll here and the simulation stops.</p></section>
+
+<script type="module">
+const VERT = `#version 300 es
+precision highp float;
+in vec4 aData;                 // x, y (CSS px), fade 0..1, speed 0..1
+uniform vec2 uResolution;      // CSS px
+uniform float uDpr;
+uniform vec3 uSlow, uFast;
+out vec3 vColor;
+void main() {
+  vec2 clip = (aData.xy / uResolution) * 2.0 - 1.0;
+  gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+  gl_PointSize = mix(1.6, 3.2, aData.w) * uDpr;
+  vColor = mix(uSlow, uFast, aData.w) * aData.z;
+}`;
+const FRAG = `#version 300 es
+precision highp float;
+in vec3 vColor;
+out vec4 o;
+void main() {
+  float d = length(gl_PointCoord - 0.5);
+  float a = smoothstep(0.5, 0.05, d);   // soft round point
+  o = vec4(vColor * a, a);
+}`;
+
+const hexToRgb = (hex) => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  const n = m ? parseInt(m[1], 16) : 0;
+  return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255];
+};
+function rng(seed) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function mountDust(canvas) {
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false });
+  if (!gl) return null; // keep the CSS background
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const ac = new AbortController();
+  const { signal } = ac;
+  const tokens = getComputedStyle(document.documentElement);
+  const bg = hexToRgb(tokens.getPropertyValue('--pw-bg'));
+  const slow = hexToRgb(tokens.getPropertyValue('--pw-slow'));
+  const fast = hexToRgb(tokens.getPropertyValue('--pw-fast'));
+  const random = rng(3);
+
+  // ---- CPU state: structure of arrays + one interleaved upload buffer --------------------------
+  const CAPACITY = 40000;
+  const px = new Float32Array(CAPACITY);
+  const py = new Float32Array(CAPACITY);
+  const vx = new Float32Array(CAPACITY);
+  const vy = new Float32Array(CAPACITY);
+  const life = new Float32Array(CAPACITY);
+  const maxLife = new Float32Array(CAPACITY);
+  const upload = new Float32Array(CAPACITY * 4);
+  let active = 0;
+  let target = 0;
+  let w = 1;
+  let h = 1;
+  let dpr = 1;
+  let time = 0;
+  const pointer = { x: -1e4, y: -1e4, on: false };
+
+  const S = 1 / 300;
+  const SPEED = 60;
+  const flowOut = new Float32Array(2);
+  function flow(x, y, t) {
+    const a = x * S + t * 0.12, b = y * S * 1.3 - t * 0.09;
+    const c = (x * 0.7 - y * 1.1) * S * 1.7 + t * 0.07;
+    const dpx = S * Math.cos(a) * Math.cos(b) + 0.6 * Math.cos(c) * 0.7 * S * 1.7;
+    const dpy = -S * 1.3 * Math.sin(a) * Math.sin(b) - 0.6 * Math.cos(c) * 1.1 * S * 1.7;
+    flowOut[0] = (dpy / S) * SPEED;
+    flowOut[1] = (-dpx / S) * SPEED;
+  }
+  function spawn(i) {
+    px[i] = random() * w;
+    py[i] = random() * h;
+    vx[i] = 0;
+    vy[i] = 0;
+    maxLife[i] = 3 + random() * 5;
+    life[i] = maxLife[i] * (0.2 + random() * 0.8); // stagger deaths
+  }
+  function setCount(n) {
+    n = Math.max(2000, Math.min(CAPACITY, Math.round(n)));
+    for (let i = active; i < n; i++) spawn(i);
+    active = n;
+  }
+
+  function step(dt) {
+    const R = Math.max(100, Math.min(w, h) * 0.18);
+    const follow = 1 - Math.exp(-dt * 2);
+    for (let i = 0; i < active; i++) {
+      life[i] -= dt;
+      if (life[i] <= 0 || px[i] < -10 || py[i] < -10 || px[i] > w + 10 || py[i] > h + 10) spawn(i);
+      flow(px[i], py[i], time);
+      vx[i] += (flowOut[0] - vx[i]) * follow;
+      vy[i] += (flowOut[1] - vy[i]) * follow;
+      if (pointer.on) {
+        const dx = px[i] - pointer.x;
+        const dy = py[i] - pointer.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < R * R) {
+          const d = Math.sqrt(d2) + 1e-3;
+          const push = (1 - d / R) * 1100 * dt;
+          vx[i] += (dx / d) * push;
+          vy[i] += (dy / d) * push;
+        }
+      }
+      px[i] += vx[i] * dt;
+      py[i] += vy[i] * dt;
+    }
+  }
+
+  // ---- GPU resources ----------------------------------------------------------------------------
+  let prog;
+  let loc;
+  let buffer;
+  function build() {
+    const compile = (type, src) => {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || 'compile error');
+      return s;
+    };
+    prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) || 'link error');
+    loc = {
+      data: gl.getAttribLocation(prog, 'aData'),
+      res: gl.getUniformLocation(prog, 'uResolution'),
+      dpr: gl.getUniformLocation(prog, 'uDpr'),
+      slow: gl.getUniformLocation(prog, 'uSlow'),
+      fast: gl.getUniformLocation(prog, 'uFast'),
+    };
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, upload.byteLength, gl.DYNAMIC_DRAW); // allocated once
+    gl.enableVertexAttribArray(loc.data);
+    gl.vertexAttribPointer(loc.data, 4, gl.FLOAT, false, 16, 0);
+    gl.useProgram(prog);
+    gl.uniform3fv(loc.slow, slow);
+    gl.uniform3fv(loc.fast, fast);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE); // additive light: no sorting needed
+    gl.clearColor(bg[0], bg[1], bg[2], 1);
+  }
+
+  function render() {
+    for (let i = 0, j = 0; i < active; i++, j += 4) {
+      const age = life[i] / maxLife[i];
+      upload[j] = px[i];
+      upload[j + 1] = py[i];
+      upload[j + 2] = Math.min(1, age * 3, (1 - age) * 3) * 0.55;
+      upload[j + 3] = Math.min(1, Math.hypot(vx[i], vy[i]) / 140);
+    }
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(loc.res, w, h);
+    gl.uniform1f(loc.dpr, dpr);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, upload, 0, active * 4); // one upload per frame
+    gl.drawArrays(gl.POINTS, 0, active);                          // one draw call
+  }
+
+  // Reduced motion: let the field settle off-screen once, then show that single frame.
+  function stillFrame() {
+    for (let i = 0; i < 90; i++) { time += 1 / 60; step(1 / 60); }
+    render();
+  }
+
+  // ---- Loop, size, adaptation ------------------------------------------------------------------
+  let raf = 0;
+  let last = 0;
+  let inView = false;
+  let lost = false;
+  let avg = 1 / 60;
+  let slowFor = 0;
+  function frame(now) {
+    raf = 0;
+    const dt = Math.min(Math.max((now - last) / 1000, 0), 1 / 30);
+    last = now;
+    time += dt;
+    step(dt);
+    render();
+    avg += (dt - avg) * 0.05;
+    slowFor = avg > 1 / 50 ? slowFor + dt : 0;
+    if (slowFor > 1) { setCount(active * 0.8); slowFor = 0; }
+    if (running()) raf = requestAnimationFrame(frame);
+  }
+  const running = () => inView && !document.hidden && !reduce.matches && !lost;
+  function update() {
+    if (running()) {
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    } else if (raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+  }
+  function resize(cssW, cssH) {
+    w = Math.max(1, cssW);
+    h = Math.max(1, cssH);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    target = Math.min(CAPACITY, (w * h) / (w < 600 ? 28 : 24));
+    for (let i = 0; i < active; i++) spawn(i);
+    setCount(target);
+    if (lost) return;
+    if (reduce.matches) stillFrame();
+    else render();
+  }
+
+  window.addEventListener('pointermove', (e) => {
+    const r = canvas.getBoundingClientRect();
+    pointer.x = e.clientX - r.left;
+    pointer.y = e.clientY - r.top;
+    pointer.on = e.pointerType === 'mouse';
+  }, { passive: true, signal });
+  document.documentElement.addEventListener('pointerleave', () => { pointer.on = false; }, { signal });
+  const ro = new ResizeObserver(([entry]) => {
+    const box = entry.contentBoxSize?.[0];
+    resize(box ? box.inlineSize : entry.contentRect.width, box ? box.blockSize : entry.contentRect.height);
+  });
+  const io = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; update(); });
+  document.addEventListener('visibilitychange', update, { signal });
+  reduce.addEventListener('change', () => { update(); if (reduce.matches) stillFrame(); }, { signal });
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; update(); }, { signal });
+  canvas.addEventListener('webglcontextrestored', () => { lost = false; build(); render(); update(); }, { signal });
+
+  try {
+    build();
+  } catch (err) {
+    console.warn('Particles unavailable:', err.message);
+    ac.abort();
+    return null;
+  }
+  ro.observe(canvas);
+  io.observe(canvas);
+
+  return {
+    destroy() {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      io.disconnect();
+      ac.abort();
+      gl.deleteBuffer(buffer);
+      gl.deleteProgram(prog);
+    },
+    get count() { return active; },
+  };
+}
+
+const dust = mountDust(document.querySelector('.dust canvas'));
+// In an SPA call dust?.destroy() when the view unmounts.
+void dust;
+</script>
+</body>
+</html>

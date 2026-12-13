@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scroll story - cinematic motion template</title>
+<script>
+  // Runs before the first paint. Hidden reveal states and the scroll-timeline rules hang off these
+  // classes, so without JavaScript the page is complete, visible and still.
+  document.documentElement.classList.add('js');
+  if (window.CSS && CSS.supports('animation-timeline: view()') && CSS.supports('animation-range: cover')) {
+    document.documentElement.classList.add('sda');
+  }
+</script>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0e0f12;
+    --bg-raised: #16181d;
+    --ink: #ece7dc;
+    --ink-dim: #a39d8f;
+    --accent: #d1a35b;
+    --cool: #6f86d6;
+    --line: rgb(236 231 220 / 0.14);
+    --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --dur-reveal: 700ms;
+    --cut: 12px;
+    --chamfer: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+  h1, h2, .band-line { font-family: ui-serif, Georgia, "Times New Roman", serif; font-weight: 500; letter-spacing: -0.015em; }
+  h2 { font-size: clamp(2rem, 4.6vw, 3.6rem); line-height: 1.05; margin: 0 0 2.5rem; text-wrap: balance; }
+  h3 { margin: 0 0 0.4rem; font-size: 1.25rem; }
+  a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+  .progress { position: fixed; inset: 0 0 auto; z-index: 10; height: 3px; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); pointer-events: none; }
+
+  /* Hero: the title is painted at first paint; motion only settles it. */
+  .hero { position: relative; isolation: isolate; overflow: clip; display: grid; place-items: center; min-height: min(100svh, 56rem); padding: 6rem 6vw; text-align: center; }
+  .hero-glow { position: absolute; inset: -25% -15% -10%; z-index: -1; background:
+    radial-gradient(closest-side at 50% 58%, rgb(209 163 91 / 0.28), rgb(111 134 214 / 0.1) 58%, transparent 78%); }
+  .hero-inner { max-width: 56rem; }
+  h1 { margin: 0; font-size: clamp(2.7rem, 7.6vw, 6.3rem); line-height: 1.02; text-wrap: balance; }
+  .rule { display: block; width: min(16rem, 50%); height: 1px; margin: 2.1rem auto; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .lede { max-width: 38rem; margin: 0 auto 2.3rem; color: var(--ink-dim); font-size: 1.125rem; text-wrap: pretty; }
+  .cta { display: inline-flex; align-items: center; min-height: 48px; padding: 0 1.6rem; background: var(--accent); color: #17130c; font-weight: 650; text-decoration: none; clip-path: var(--chamfer); }
+  .cta:focus-visible { outline: 2px solid transparent; box-shadow: inset 0 0 0 3px var(--bg), inset 0 0 0 5px var(--ink); }
+  @media (forced-colors: active) { .cta { clip-path: none; } }
+
+  /* Sticky scene. Base styles are the final composed state: that is what reduced motion and
+     no-JavaScript visitors see. The animations below start from earlier states. */
+  .scene { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 5vw; padding: 0 6vw; view-timeline: --story block; }
+  .steps { grid-area: 1 / 1; margin: 0; padding: 0; list-style: none; }
+  .step { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 90svh; max-width: 30rem; padding-left: 1.6rem; view-timeline: --step block; }
+  .step::before { content: ""; position: absolute; left: 0; top: calc(50% - 3.5rem); width: 2px; height: 7rem; background: var(--accent); transform: scaleY(0); }
+  .step-num { margin: 0 0 0.8rem; color: var(--accent); font: 600 0.8rem/1 system-ui, sans-serif; letter-spacing: 0.2em; }
+  .step p:last-child { margin: 0; color: var(--ink-dim); }
+  .stage { grid-area: 1 / 2; align-self: start; position: sticky; top: 0; height: 100svh; display: grid; place-items: center; perspective: 1100px; }
+  .stack, .floor { grid-area: 1 / 1; }
+  .stack { position: relative; width: min(19rem, 32vw); aspect-ratio: 1; transform-style: preserve-3d; transform: rotateX(58deg) rotateZ(-62deg); }
+  .plate { position: absolute; inset: 0; display: grid; align-content: end; padding: 1.1rem 1.3rem; clip-path: var(--chamfer); transform: translateZ(calc(var(--i) * 54px)); --cut: 22px; }
+  .plate span { color: rgb(255 248 236 / 0.78); font: 650 0.8rem/1 system-ui, sans-serif; letter-spacing: 0.04em; }
+  .plate::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, rgb(255 240 214 / 0.5), rgb(255 240 214 / 0.08) 55%, transparent); opacity: 0; }
+  .plate-clay { --i: 0; background: linear-gradient(135deg, #9a6141, #5b3725); }
+  .plate-wheel { --i: 1; background: repeating-radial-gradient(circle at 50% 50%, #70747d 0 7px, #5a5e66 7px 14px); }
+  .plate-kiln { --i: 2; background: radial-gradient(circle at 50% 62%, #f2a64c, #b8481f 44%, #3e1a11 86%); }
+  .plate-glaze { --i: 3; background: linear-gradient(135deg, #47a39b, #23577a 58%, #2b3a6b); }
+  .floor { width: min(24rem, 40vw); aspect-ratio: 2.2; margin-top: 14rem; background: radial-gradient(closest-side, rgb(0 0 0 / 0.65), transparent); }
+
+  /* Parallax band: decorative layers only; the sentence itself never drifts. */
+  .band { position: relative; overflow: clip; display: grid; place-items: center; min-height: 80svh; padding: 8rem 6vw; view-timeline: --band block; }
+  .layer { position: absolute; inset: -14% -4%; pointer-events: none; }
+  .layer-far { --depth: 1; background: radial-gradient(40% 45% at 22% 40%, rgb(111 134 214 / 0.22), transparent 70%), radial-gradient(35% 40% at 80% 62%, rgb(209 163 91 / 0.18), transparent 70%); }
+  .layer-mid { --depth: 2; background: radial-gradient(circle, rgb(236 231 220 / 0.16) 1px, transparent 1.6px) 0 0 / 28px 28px;
+    mask-image: radial-gradient(60% 55% at 50% 50%, #000, transparent); }
+  .layer-near { --depth: 3.5; background: repeating-linear-gradient(180deg, transparent 0 150px, rgb(209 163 91 / 0.35) 150px 151px);
+    mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); }
+  .band-line { position: relative; max-width: 22ch; margin: 0; font-size: clamp(1.9rem, 4.4vw, 3.4rem); line-height: 1.15; text-align: center; text-wrap: balance; }
+
+  .chapter, .closing { padding: 9rem 6vw; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.25rem; }
+  .card { padding: 1.6rem; background: var(--bg-raised); clip-path: var(--chamfer); }
+  .card p { margin: 0; color: var(--ink-dim); }
+  .closing { max-width: 48rem; margin: 0 auto; text-align: center; }
+  .closing p { color: var(--ink-dim); margin: 0 0 2.2rem; }
+  footer { padding: 3rem 6vw; border-top: 1px solid var(--line); color: var(--ink-dim); font-size: 0.9rem; }
+
+  /* Split headings: one word per clipping box. */
+  .w { display: inline-block; overflow: clip; padding-bottom: 0.14em; margin-bottom: -0.14em; vertical-align: top; }
+  .wi { display: inline-block; }
+
+  @media (max-width: 760px) {
+    .scene { grid-template-columns: minmax(0, 1fr); padding: 0 5vw; }
+    .stage { grid-area: 1 / 1; z-index: 1; height: 48svh; background: linear-gradient(var(--bg) 84%, rgb(14 15 18 / 0)); }
+    .steps { padding-top: 48svh; }
+    .step { min-height: 70svh; }
+    .stack { width: min(12.5rem, 50vw); }
+    .floor { width: min(16rem, 64vw); margin-top: 9rem; }
+  }
+
+  /* ---- Motion: only for people who have not asked for less. ---- */
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+
+    .hero-glow { animation: glow-up 1.2s var(--ease-out-expo) both; }
+    .hero-inner { animation: settle 1.4s var(--ease-out-expo) both; }
+    .lede, .hero .cta { animation: rise 0.6s var(--ease-out-quart) both; }
+    .lede { animation-delay: 0.15s; }
+    .hero .cta { animation-delay: 0.25s; }
+    .rule { animation: draw 0.9s var(--ease-out-expo) 0.3s both; }
+
+    .js .reveal { transition: opacity var(--dur-reveal) var(--ease-out-quart), transform var(--dur-reveal) var(--ease-out-quart); transition-delay: calc(var(--i, 0) * 70ms); }
+    .js .reveal:not(.is-in) { opacity: 0; transform: translateY(24px); }
+    .js [data-split] .wi { transition: transform 0.8s var(--ease-out-expo); transition-delay: calc(var(--i, 0) * 60ms); }
+    .js [data-split]:not(.is-in) .wi { transform: translateY(110%); }
+
+    /* Scrubbed animations, declared once with a 1s duration for both drivers. */
+    .js .stack { animation: stack-turn 1s linear both; }
+    .js .plate-wheel { animation: land-1 1s linear both; }
+    .js .plate-kiln { animation: land-2 1s linear both; }
+    .js .plate-glaze { animation: land-3 1s linear both; }
+    .js .plate-clay::after { animation: lit-0 1s linear both; }
+    .js .plate-wheel::after { animation: lit-1 1s linear both; }
+    .js .plate-kiln::after { animation: lit-2 1s linear both; }
+    .js .plate-glaze::after { animation: lit-3 1s linear both; }
+    .js .floor { animation: floor-spread 1s linear both; }
+    /* The step in focus gets a bar. Its text is never dimmed: dimmed text fails contrast. */
+    .js .step::before { animation: step-bar 1s linear both; }
+    .js .layer { animation: drift 1s linear both; }
+    @media (max-width: 760px) {
+      /* On phones the steps are read below the sticky stage, so their focus peaks lower down. */
+      .js .step::before { animation-name: step-bar-low; }
+    }
+  }
+  .js .progress { animation: grow 1s linear both; }
+
+  /* Driver 1: CSS scroll timelines (declared after the shorthands, which reset them). */
+  .sda .stack, .sda .plate, .sda .plate::after, .sda .floor { animation-timeline: --story; animation-range: contain; }
+  .sda .step::before { animation-timeline: --step; animation-range: cover; }
+  .sda .layer { animation-timeline: --band; animation-range: cover; }
+  .sda .progress { animation-timeline: scroll(root block); }
+
+  /* Driver 2: no scroll timelines. The same animations stay paused and a negative delay scrubs
+     them to --p, which one scroll handler writes on each [data-scrub] element. */
+  .js:not(.sda) .stack, .js:not(.sda) .plate, .js:not(.sda) .plate::after, .js:not(.sda) .floor,
+  .js:not(.sda) .step::before, .js:not(.sda) .layer, .js:not(.sda) .progress {
+    /* (Pseudo-elements are not allowed inside :is(), hence the long list.) */
+    animation-play-state: paused;
+    animation-delay: calc(var(--p, 0) * -1s);
+  }
+
+  @keyframes glow-up { from { opacity: 0; transform: scale(0.85); } }
+  @keyframes settle { from { transform: scale(1.04); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes draw { from { transform: scaleX(0); } }
+  @keyframes grow { to { transform: scaleX(1); } }
+  /* The scene builds the stack one layer per step: a plate lands as its step reaches the middle
+     of the viewport, glows briefly, and the camera orbits slowly the whole time. */
+  @keyframes stack-turn {
+    from { transform: rotateX(58deg) rotateZ(-34deg) scale(0.94); }
+    to { transform: rotateX(58deg) rotateZ(-62deg) scale(1); }
+  }
+  @keyframes land-1 {
+    0%, 18% { opacity: 0; transform: translateZ(calc(var(--i) * 54px + 150px)); animation-timing-function: var(--ease-out-quart); }
+    33%, 100% { opacity: 1; transform: translateZ(calc(var(--i) * 54px)); }
+  }
+  @keyframes land-2 {
+    0%, 51% { opacity: 0; transform: translateZ(calc(var(--i) * 54px + 150px)); animation-timing-function: var(--ease-out-quart); }
+    66%, 100% { opacity: 1; transform: translateZ(calc(var(--i) * 54px)); }
+  }
+  @keyframes land-3 {
+    0%, 82% { opacity: 0; transform: translateZ(calc(var(--i) * 54px + 150px)); animation-timing-function: var(--ease-out-quart); }
+    96%, 100% { opacity: 1; transform: translateZ(calc(var(--i) * 54px)); }
+  }
+  @keyframes lit-0 { 0%, 8% { opacity: 0.9; } 22%, 100% { opacity: 0; } }
+  @keyframes lit-1 { 0%, 26% { opacity: 0; } 33% { opacity: 1; } 46%, 100% { opacity: 0; } }
+  @keyframes lit-2 { 0%, 59% { opacity: 0; } 66% { opacity: 1; } 79%, 100% { opacity: 0; } }
+  @keyframes lit-3 { 0%, 89% { opacity: 0; } 96%, 100% { opacity: 1; } }
+  @keyframes floor-spread { from { opacity: 0.6; transform: scale(0.75); } to { opacity: 1; transform: scale(1); } }
+  @keyframes step-bar { 0%, 24% { transform: scaleY(0); } 42%, 58% { transform: scaleY(1); } 76%, 100% { transform: scaleY(0); } }
+  @keyframes step-bar-low { 0%, 18% { transform: scaleY(0); } 31%, 41% { transform: scaleY(1); } 54%, 100% { transform: scaleY(0); } }
+  @keyframes drift {
+    from { transform: translateY(calc(var(--depth) * 36px)); }
+    to { transform: translateY(calc(var(--depth) * -36px)); }
+  }
+
+  @media print {
+    .reveal, [data-split] .wi { opacity: 1 !important; transform: none !important; }
+    .progress { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" data-scrub="page" aria-hidden="true"></div>
+
+<header class="hero" id="top">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <h1>Every vessel passes through fire</h1>
+    <span class="rule" aria-hidden="true"></span>
+    <p class="lede">An entrance that never hides the title, reveals that play once, and a scene driven by the scroll bar. With reduced motion, all of it holds still.</p>
+    <a class="cta" href="#story">Follow the process</a>
+  </div>
+</header>
+
+<main>
+  <section class="scene" id="story" data-scrub="contain" aria-labelledby="story-title">
+    <h2 id="story-title" class="visually-hidden">The process in four steps</h2>
+    <div class="stage" aria-hidden="true">
+      <div class="stack">
+        <div class="plate plate-clay"><span>Clay</span></div>
+        <div class="plate plate-wheel"><span>Wheel</span></div>
+        <div class="plate plate-kiln"><span>Kiln</span></div>
+        <div class="plate plate-glaze"><span>Glaze</span></div>
+      </div>
+      <div class="floor"></div>
+    </div>
+    <ol class="steps">
+      <li class="step" data-scrub="cover"><p class="step-num">01</p><h3>Clay</h3><p>Wedged by hand until no air is left inside, so nothing bursts in the kiln.</p></li>
+      <li class="step" data-scrub="cover"><p class="step-num">02</p><h3>Wheel</h3><p>Centered, opened and pulled up into walls of even thickness.</p></li>
+      <li class="step" data-scrub="cover"><p class="step-num">03</p><h3>Kiln</h3><p>Fired once to harden it, then again to melt the glaze into glass.</p></li>
+      <li class="step" data-scrub="cover"><p class="step-num">04</p><h3>Glaze</h3><p>The final color is only decided in the fire.</p></li>
+    </ol>
+  </section>
+
+  <section class="chapter" aria-labelledby="chapter-title">
+    <h2 id="chapter-title" data-split>What moves, and why</h2>
+    <div class="cards" data-stagger>
+      <article class="card reveal"><h3>Entrance</h3><p>The title is painted at first paint and only settles. The lines around it arrive in sequence.</p></article>
+      <article class="card reveal"><h3>Reveals</h3><p>Blocks rise once as they enter, with transform and opacity, so the layout never shifts.</p></article>
+      <article class="card reveal"><h3>Scenes</h3><p>Scroll timelines drive the sticky scene. Without them, one scroll handler scrubs the same keyframes.</p></article>
+    </div>
+  </section>
+
+  <section class="band" data-scrub="cover" aria-label="Interlude">
+    <div class="layer layer-far" aria-hidden="true"></div>
+    <div class="layer layer-mid" aria-hidden="true"></div>
+    <div class="layer layer-near" aria-hidden="true"></div>
+    <p class="band-line reveal">Heat is the last tool, and the only one you cannot hold.</p>
+  </section>
+
+  <section class="closing" aria-labelledby="closing-title" data-stagger>
+    <h2 id="closing-title" class="reveal">Make the motion explain the work</h2>
+    <p class="reveal">Swap the vessel for your product and keep the rules: one focal sequence, calm everywhere else, and a still version for people who ask for less motion.</p>
+    <a class="cta reveal" href="#top">Back to the top</a>
+  </section>
+</main>
+<footer>Template. No external resources, no libraries.</footer>
+
+<script>
+(() => {
+  const root = document.documentElement;
+
+  // Stagger inside each group, capped so a long group never takes seconds.
+  for (const group of document.querySelectorAll('[data-stagger]')) {
+    group.querySelectorAll('.reveal').forEach((el, i) => el.style.setProperty('--i', String(Math.min(i, 5))));
+  }
+
+  // Split headings by word. Assistive technology and page translators get the sentence in one
+  // piece; the animated copy is hidden from them.
+  for (const heading of document.querySelectorAll('[data-split]')) {
+    const text = heading.textContent.trim().replace(/\s+/g, ' ');
+    const spoken = document.createElement('span');
+    spoken.className = 'visually-hidden';
+    spoken.textContent = text;
+    const visual = document.createElement('span');
+    visual.setAttribute('aria-hidden', 'true');
+    text.split(' ').forEach((word, i) => {
+      if (i) visual.append(' ');
+      const clip = document.createElement('span');
+      clip.className = 'w';
+      const inner = document.createElement('span');
+      inner.className = 'wi';
+      inner.style.setProperty('--i', String(Math.min(i, 8)));
+      inner.textContent = word;
+      clip.append(inner);
+      visual.append(clip);
+    });
+    heading.replaceChildren(spoken, visual);
+  }
+
+  // Reveal once, when a block reaches the lower part of the viewport. Blocks already in view are
+  // reported straight away.
+  const io = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('is-in');
+      io.unobserve(entry.target);
+    }
+  }, { rootMargin: '0px 0px -12% 0px' });
+  document.querySelectorAll('.reveal, [data-split]').forEach((el) => io.observe(el));
+
+  // Without CSS scroll timelines, write each [data-scrub] element's progress to --p.
+  if (root.classList.contains('sda')) return;
+  const items = [...document.querySelectorAll('[data-scrub]')];
+  let queued = false;
+  function update() {
+    queued = false;
+    const vh = window.innerHeight;
+    const values = items.map((el) => {
+      if (el.dataset.scrub === 'page') {
+        const max = root.scrollHeight - vh;
+        return max > 0 ? window.scrollY / max : 0;
+      }
+      const r = el.getBoundingClientRect();
+      // Where the element's top edge sits in the viewport when the range starts and ends.
+      const [start, end] = el.dataset.scrub === 'contain'
+        ? (r.height >= vh ? [0, vh - r.height] : [vh - r.height, 0])
+        : [vh, -r.height];
+      return Math.min(1, Math.max(0, (start - r.top) / (start - end || 1)));
+    });
+    items.forEach((el, i) => el.style.setProperty('--p', values[i].toFixed(4)));
+  }
+  const request = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  };
+  addEventListener('scroll', request, { passive: true });
+  addEventListener('resize', request);
+  update();
+})();
+</script>
+</body>
+</html>

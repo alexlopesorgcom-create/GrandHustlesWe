@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid</title>
+<style>
+  :root {
+    /* Map these to the project's design tokens: background and three ink colors. */
+    --liquid-bg: #0b0d10;
+    --liquid-a: #c8a45c;
+    --liquid-b: #6c4bd6;
+    --liquid-c: #1f9e8f;
+    --liquid-ink: #f1ece3;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--liquid-bg); color: var(--liquid-ink); font: 1rem/1.5 system-ui, sans-serif; }
+  .liquid { position: relative; height: 100svh; min-height: 26rem; display: grid; place-items: center; overflow: hidden;
+    background: radial-gradient(50% 45% at 35% 45%, color-mix(in srgb, var(--liquid-b) 35%, transparent), transparent),
+                radial-gradient(45% 40% at 70% 60%, color-mix(in srgb, var(--liquid-a) 30%, transparent), transparent), var(--liquid-bg); }
+  .liquid canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 700ms ease-out; }
+  .liquid canvas.is-ready { opacity: 1; }
+  .liquid h1 { position: relative; margin: 0; padding: 0 6vw; max-width: 15ch; font-size: clamp(2.2rem, 6vw, 5.5rem); line-height: 1.02; text-align: center; pointer-events: none;
+    text-shadow: 0 1px 28px rgb(0 0 0 / 0.5); }
+  .liquid button { position: absolute; right: 1.5rem; bottom: 1.5rem; min-height: 44px; padding: 0.6rem 1rem; border: 1px solid currentColor; background: rgb(0 0 0 / 0.35); color: inherit; font: inherit; cursor: pointer; }
+  .liquid button:focus-visible { outline: 2px solid var(--liquid-a); outline-offset: 3px; }
+  .liquid button[hidden] { display: none; }
+  .after { min-height: 120svh; padding: 10svh 6vw; }
+  @media (prefers-reduced-motion: reduce) { .liquid canvas { transition: none; } }
+</style>
+</head>
+<body>
+  <section class="liquid">
+    <canvas aria-hidden="true"></canvas>
+    <h1>Ink that moves like water</h1>
+    <!-- Only shown under reduced motion: motion is opt-in there. -->
+    <button type="button" hidden aria-pressed="false">Play the liquid</button>
+  </section>
+  <section class="after"><p>Scroll here and the simulation stops.</p></section>
+
+<script type="module">
+// Stable fluids (Jos Stam, 1999; GPU formulation: GPU Gems, chapter 38), written from scratch.
+// Per frame: curl -> vorticity confinement -> divergence -> pressure (Jacobi) -> subtract gradient
+// -> advect velocity -> advect dye -> display.
+
+const CONFIG = {
+  simRes: 128,             // velocity grid, short side
+  dyeRes: 640,             // dye texture, short side (480 on small screens)
+  pressureIterations: 20,
+  pressureDecay: 0.8,      // warm start: keep part of last frame's pressure
+  velocityDissipation: 0.3,
+  dyeDissipation: 0.35,
+  curl: 22,
+  splatRadius: 0.0035,
+  splatForce: 5200,
+  maxDpr: 1.5,
+};
+
+const VERT = `#version 300 es
+precision highp float;
+uniform vec2 uTexel;
+out vec2 vUv, vL, vR, vT, vB;
+void main() {
+  vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+  vUv = p;
+  vL = vUv - vec2(uTexel.x, 0.0); vR = vUv + vec2(uTexel.x, 0.0);
+  vT = vUv + vec2(0.0, uTexel.y); vB = vUv - vec2(0.0, uTexel.y);
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`;
+
+const HEAD = `#version 300 es
+precision highp float;
+precision highp sampler2D;
+in vec2 vUv, vL, vR, vT, vB;
+out vec4 o;
+`;
+
+const FRAG = {
+  splat: `${HEAD}
+uniform sampler2D uTarget; uniform float uAspect, uRadius; uniform vec3 uColor; uniform vec2 uPoint;
+void main() {
+  vec2 p = vUv - uPoint; p.x *= uAspect;
+  o = vec4(texture(uTarget, vUv).xyz + exp(-dot(p, p) / uRadius) * uColor, 1.0);
+}`,
+  advect: `${HEAD}
+uniform sampler2D uVelocity, uSource; uniform vec2 uVelTexel; uniform float uDt, uDissipation;
+void main() {
+  vec2 coord = vUv - uDt * texture(uVelocity, vUv).xy * uVelTexel;
+  o = texture(uSource, coord) / (1.0 + uDissipation * uDt);
+}`,
+  curl: `${HEAD}
+uniform sampler2D uVelocity;
+void main() {
+  float L = texture(uVelocity, vL).y, R = texture(uVelocity, vR).y;
+  float T = texture(uVelocity, vT).x, B = texture(uVelocity, vB).x;
+  o = vec4(0.5 * (R - L - T + B), 0.0, 0.0, 1.0);
+}`,
+  vorticity: `${HEAD}
+uniform sampler2D uVelocity, uCurl; uniform float uCurlStrength, uDt;
+void main() {
+  float L = texture(uCurl, vL).x, R = texture(uCurl, vR).x, T = texture(uCurl, vT).x, B = texture(uCurl, vB).x;
+  float C = texture(uCurl, vUv).x;
+  vec2 force = 0.5 * vec2(abs(T) - abs(B), abs(R) - abs(L));
+  force /= length(force) + 1e-4;
+  force *= uCurlStrength * C;
+  force.y *= -1.0;
+  vec2 v = texture(uVelocity, vUv).xy + force * uDt;
+  o = vec4(clamp(v, -1000.0, 1000.0), 0.0, 1.0);
+}`,
+  divergence: `${HEAD}
+uniform sampler2D uVelocity;
+void main() {
+  vec2 C = texture(uVelocity, vUv).xy;
+  float L = vL.x < 0.0 ? -C.x : texture(uVelocity, vL).x;   // walls reflect
+  float R = vR.x > 1.0 ? -C.x : texture(uVelocity, vR).x;
+  float T = vT.y > 1.0 ? -C.y : texture(uVelocity, vT).y;
+  float B = vB.y < 0.0 ? -C.y : texture(uVelocity, vB).y;
+  o = vec4(0.5 * (R - L + T - B), 0.0, 0.0, 1.0);
+}`,
+  scale: `${HEAD}
+uniform sampler2D uTarget; uniform float uValue;
+void main() { o = uValue * texture(uTarget, vUv); }`,
+  pressure: `${HEAD}
+uniform sampler2D uPressure, uDivergence;
+void main() {
+  float L = texture(uPressure, vL).x, R = texture(uPressure, vR).x;
+  float T = texture(uPressure, vT).x, B = texture(uPressure, vB).x;
+  o = vec4(0.25 * (L + R + T + B - texture(uDivergence, vUv).x), 0.0, 0.0, 1.0);
+}`,
+  gradient: `${HEAD}
+uniform sampler2D uPressure, uVelocity;
+void main() {
+  float L = texture(uPressure, vL).x, R = texture(uPressure, vR).x;
+  float T = texture(uPressure, vT).x, B = texture(uPressure, vB).x;
+  o = vec4(texture(uVelocity, vUv).xy - vec2(R - L, T - B), 0.0, 1.0);
+}`,
+  display: `${HEAD}
+uniform sampler2D uDye; uniform vec3 uBackground;
+float hash(vec2 p) { p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
+void main() {
+  vec3 c = texture(uDye, vUv).rgb;
+  // Shade the dye like a liquid surface: its density gradient acts as a normal.
+  float l = length(texture(uDye, vL).rgb), r = length(texture(uDye, vR).rgb);
+  float t = length(texture(uDye, vT).rgb), b = length(texture(uDye, vB).rgb);
+  vec3 n = normalize(vec3(l - r, b - t, 0.35));
+  float light = clamp(dot(n, normalize(vec3(-0.4, 0.5, 0.8))), 0.0, 1.0);
+  vec3 col = uBackground + c * (0.55 + 0.6 * light);
+  col += pow(light, 18.0) * 0.18 * smoothstep(0.02, 0.3, length(c)); // wet highlight
+  col = col / (1.0 + col * 0.25);                                     // soft shoulder, no clipping
+  col += (hash(gl_FragCoord.xy) - 0.5) / 255.0;                       // dither
+  o = vec4(col, 1.0);
+}`,
+};
+
+const hexToRgb = (hex) => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  const n = m ? parseInt(m[1], 16) : 0;
+  return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255];
+};
+
+// Deterministic randomness, so the still frame is the same composition every time.
+function rng(seed) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function mountLiquid(canvas, playButton) {
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });
+  if (!gl) return null; // the CSS gradient stays
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const ac = new AbortController();
+  const { signal } = ac;
+  const tokens = getComputedStyle(document.documentElement);
+  const background = hexToRgb(tokens.getPropertyValue('--liquid-bg'));
+  const inks = ['--liquid-a', '--liquid-b', '--liquid-c'].map((name) => hexToRgb(tokens.getPropertyValue(name)));
+
+  let programs = {};
+  let formats = null;
+  let velocity, dye, pressure, divergence, curl;
+  let cssW = canvas.clientWidth;
+  let cssH = canvas.clientHeight;
+
+  // ---- GL resources (rebuilt after a context loss) ----------------------------------------------
+  function compile(type, source) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader) || 'compile error');
+    return shader;
+  }
+  function program(fragSource) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compile(gl.VERTEX_SHADER, VERT));
+    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fragSource));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'link error');
+    const uniforms = {};
+    const count = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < count; i++) {
+      const name = gl.getActiveUniform(p, i).name;
+      uniforms[name] = gl.getUniformLocation(p, name);
+    }
+    return { p, u: uniforms };
+  }
+
+  function renderable(internalFormat, format) {
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, 4, 4, 0, format, gl.HALF_FLOAT, null);
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.deleteFramebuffer(fbo);
+    gl.deleteTexture(tex);
+    return ok;
+  }
+  // Half-float formats, falling back to RGBA16F where a GPU cannot render RG16F or R16F.
+  function pickFormats() {
+    if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) return null;
+    const rgba = { internal: gl.RGBA16F, format: gl.RGBA };
+    if (!renderable(rgba.internal, rgba.format)) return null;
+    const rg = renderable(gl.RG16F, gl.RG) ? { internal: gl.RG16F, format: gl.RG } : rgba;
+    const r = renderable(gl.R16F, gl.RED) ? { internal: gl.R16F, format: gl.RED } : rg;
+    return { rgba, rg, r };
+  }
+
+  function target(w, h, fmt) {
+    const texture = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, fmt.internal, w, h, 0, fmt.format, gl.HALF_FLOAT, null);
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+    gl.viewport(0, 0, w, h);
+    gl.clearColor(0, 0, 0, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    return {
+      texture, fbo, w, h, texel: [1 / w, 1 / h],
+      bind(unit) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, texture); return unit; },
+      free() { gl.deleteTexture(texture); gl.deleteFramebuffer(fbo); },
+    };
+  }
+  function pingPong(w, h, fmt) {
+    let read = target(w, h, fmt);
+    let write = target(w, h, fmt);
+    return {
+      get read() { return read; },
+      get write() { return write; },
+      swap() { [read, write] = [write, read]; },
+      free() { read.free(); write.free(); },
+    };
+  }
+
+  function gridSize(shortSide) {
+    const aspect = cssW / Math.max(1, cssH);
+    const long = Math.round(shortSide * Math.max(aspect, 1 / aspect));
+    return aspect >= 1 ? [long, shortSide] : [shortSide, long];
+  }
+
+  function allocate() {
+    for (const t of [velocity, dye, pressure, divergence, curl]) t?.free();
+    const [sw, sh] = gridSize(CONFIG.simRes);
+    const [dw, dh] = gridSize(Math.min(window.innerWidth, window.innerHeight) < 600 ? 480 : CONFIG.dyeRes);
+    velocity = pingPong(sw, sh, formats.rg);
+    dye = pingPong(dw, dh, formats.rgba);
+    pressure = pingPong(sw, sh, formats.r);
+    divergence = target(sw, sh, formats.r);
+    curl = target(sw, sh, formats.r);
+  }
+
+  function build() {
+    formats = pickFormats();
+    if (!formats) throw new Error('No renderable half-float textures');
+    programs = Object.fromEntries(Object.entries(FRAG).map(([name, src]) => [name, program(src)]));
+    gl.bindVertexArray(gl.createVertexArray());
+    gl.disable(gl.BLEND);
+    allocate();
+  }
+
+  // ---- Passes ----------------------------------------------------------------------------------
+  function run(prog, dest, texel, setUniforms) {
+    gl.useProgram(prog.p);
+    gl.uniform2f(prog.u.uTexel, texel[0], texel[1]);
+    setUniforms(prog.u);
+    if (dest) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, dest.fbo);
+      gl.viewport(0, 0, dest.w, dest.h);
+    } else {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+    }
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  function splat(x, y, dx, dy, color) {
+    const aspect = cssW / Math.max(1, cssH);
+    const radius = CONFIG.splatRadius * (aspect > 1 ? aspect : 1);
+    run(programs.splat, velocity.write, velocity.read.texel, (u) => {
+      gl.uniform1i(u.uTarget, velocity.read.bind(0));
+      gl.uniform1f(u.uAspect, aspect);
+      gl.uniform1f(u.uRadius, radius);
+      gl.uniform2f(u.uPoint, x, y);
+      gl.uniform3f(u.uColor, dx, dy, 0);
+    });
+    velocity.swap();
+    run(programs.splat, dye.write, dye.read.texel, (u) => {
+      gl.uniform1i(u.uTarget, dye.read.bind(0));
+      gl.uniform1f(u.uAspect, aspect);
+      gl.uniform1f(u.uRadius, radius);
+      gl.uniform2f(u.uPoint, x, y);
+      gl.uniform3f(u.uColor, color[0], color[1], color[2]);
+    });
+    dye.swap();
+  }
+
+  function step(dt) {
+    const vt = velocity.read.texel;
+    run(programs.curl, curl, vt, (u) => gl.uniform1i(u.uVelocity, velocity.read.bind(0)));
+    run(programs.vorticity, velocity.write, vt, (u) => {
+      gl.uniform1i(u.uVelocity, velocity.read.bind(0));
+      gl.uniform1i(u.uCurl, curl.bind(1));
+      gl.uniform1f(u.uCurlStrength, CONFIG.curl);
+      gl.uniform1f(u.uDt, dt);
+    });
+    velocity.swap();
+    run(programs.divergence, divergence, vt, (u) => gl.uniform1i(u.uVelocity, velocity.read.bind(0)));
+    run(programs.scale, pressure.write, vt, (u) => {
+      gl.uniform1i(u.uTarget, pressure.read.bind(0));
+      gl.uniform1f(u.uValue, CONFIG.pressureDecay);
+    });
+    pressure.swap();
+    for (let i = 0; i < CONFIG.pressureIterations; i++) {
+      run(programs.pressure, pressure.write, vt, (u) => {
+        gl.uniform1i(u.uPressure, pressure.read.bind(0));
+        gl.uniform1i(u.uDivergence, divergence.bind(1));
+      });
+      pressure.swap();
+    }
+    run(programs.gradient, velocity.write, vt, (u) => {
+      gl.uniform1i(u.uPressure, pressure.read.bind(0));
+      gl.uniform1i(u.uVelocity, velocity.read.bind(1));
+    });
+    velocity.swap();
+    run(programs.advect, velocity.write, vt, (u) => {
+      gl.uniform1i(u.uVelocity, velocity.read.bind(0));
+      gl.uniform1i(u.uSource, velocity.read.bind(0));
+      gl.uniform2f(u.uVelTexel, vt[0], vt[1]);
+      gl.uniform1f(u.uDt, dt);
+      gl.uniform1f(u.uDissipation, CONFIG.velocityDissipation);
+    });
+    velocity.swap();
+    run(programs.advect, dye.write, dye.read.texel, (u) => {
+      gl.uniform1i(u.uVelocity, velocity.read.bind(0));
+      gl.uniform1i(u.uSource, dye.read.bind(1));
+      gl.uniform2f(u.uVelTexel, vt[0], vt[1]);
+      gl.uniform1f(u.uDt, dt);
+      gl.uniform1f(u.uDissipation, CONFIG.dyeDissipation);
+    });
+    dye.swap();
+  }
+
+  function display() {
+    run(programs.display, null, dye.read.texel, (u) => {
+      gl.uniform1i(u.uDye, dye.read.bind(0));
+      gl.uniform3f(u.uBackground, background[0], background[1], background[2]);
+    });
+  }
+
+  // ---- Composition: seeded splats, ambient motion, pointer --------------------------------------
+  const ink = (i, strength) => inks[i % inks.length].map((c) => c * strength);
+  function seed() {
+    const random = rng(7);
+    for (let i = 0; i < 7; i++) {
+      const angle = random() * Math.PI * 2;
+      splat(0.15 + random() * 0.7, 0.2 + random() * 0.6, Math.cos(angle) * 900, Math.sin(angle) * 900, ink(i, 1.6));
+    }
+  }
+  function stillFrame() {
+    seed();
+    for (let i = 0; i < 70; i++) step(1 / 60); // let the seeded ink curl into shapes
+    display();
+  }
+
+  const random = rng(42);
+  let ambientTimer = 0;
+  let inkIndex = 0;
+  function ambient(dt) {
+    ambientTimer -= dt;
+    if (ambientTimer > 0) return;
+    ambientTimer = 1.2 + random() * 1.4;
+    const angle = random() * Math.PI * 2;
+    splat(0.2 + random() * 0.6, 0.25 + random() * 0.5, Math.cos(angle) * 700, Math.sin(angle) * 700, ink(inkIndex++, 0.9));
+  }
+
+  const pointer = { x: 0, y: 0, moved: false, dx: 0, dy: 0 };
+  canvas.parentElement.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return; // on touch, a move is a scroll
+    const r = canvas.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = 1 - (e.clientY - r.top) / r.height;
+    if (pointer.moved || pointer.x || pointer.y) {
+      pointer.dx += x - pointer.x;
+      pointer.dy += y - pointer.y;
+    }
+    pointer.x = x;
+    pointer.y = y;
+    pointer.moved = true;
+  }, { passive: true, signal });
+  canvas.parentElement.addEventListener('pointerdown', (e) => {
+    if (e.target === playButton) return;
+    const r = canvas.getBoundingClientRect();
+    splat((e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height, 0, 600, ink(inkIndex++, 0.8));
+    if (!raf) display(); // paused (reduced motion): show the drop without starting motion
+  }, { signal });
+
+  // ---- Loop and lifecycle ----------------------------------------------------------------------
+  let raf = 0;
+  let last = 0;
+  let inView = false;
+  let lost = false;
+  let optIn = false; // reduced motion: plays only after the button is pressed
+
+  function frame(now) {
+    raf = 0;
+    const dt = Math.min(Math.max((now - last) / 1000, 0), 1 / 30);
+    last = now;
+    if (pointer.moved && (pointer.dx || pointer.dy)) {
+      splat(pointer.x, pointer.y, pointer.dx * CONFIG.splatForce, pointer.dy * CONFIG.splatForce, ink(inkIndex, 0.25));
+      pointer.dx = 0;
+      pointer.dy = 0;
+      pointer.moved = false;
+    }
+    ambient(dt);
+    step(dt);
+    display();
+    if (running()) raf = requestAnimationFrame(frame);
+  }
+  const running = () => inView && !document.hidden && !lost && (!reduce.matches || optIn);
+  function update() {
+    if (running()) {
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    } else if (raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+  }
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, CONFIG.maxDpr);
+    canvas.width = Math.max(1, Math.round(cssW * dpr));
+    canvas.height = Math.max(1, Math.round(cssH * dpr));
+    allocate();
+    stillFrame();
+  }
+
+  function syncButton() {
+    playButton.hidden = !reduce.matches;
+    playButton.setAttribute('aria-pressed', String(optIn));
+    playButton.textContent = optIn ? 'Pause the liquid' : 'Play the liquid';
+  }
+  playButton.addEventListener('click', () => { optIn = !optIn; syncButton(); update(); }, { signal });
+
+  let sized = false;
+  const ro = new ResizeObserver(([entry]) => {
+    const box = entry.contentBoxSize?.[0];
+    const w = box ? box.inlineSize : entry.contentRect.width;
+    const h = box ? box.blockSize : entry.contentRect.height;
+    if (sized && Math.abs(w - cssW) < 1 && Math.abs(h - cssH) < 1) return;
+    cssW = w;
+    cssH = h;
+    sized = true;
+    resize();
+  });
+  const io = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; update(); });
+  document.addEventListener('visibilitychange', update, { signal });
+  reduce.addEventListener('change', () => { optIn = false; syncButton(); update(); }, { signal });
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; canvas.classList.remove('is-ready'); update(); }, { signal });
+  canvas.addEventListener('webglcontextrestored', () => {
+    lost = false;
+    velocity = dye = pressure = divergence = curl = undefined; // gone with the old context
+    build();
+    stillFrame();
+    canvas.classList.add('is-ready');
+    update();
+  }, { signal });
+
+  try {
+    build();
+  } catch (err) {
+    console.warn('Liquid effect unavailable:', err.message); // the gradient fallback stays
+    ac.abort();
+    return null;
+  }
+  ro.observe(canvas);
+  io.observe(canvas);
+  syncButton();
+  canvas.classList.add('is-ready');
+
+  return {
+    destroy() {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      io.disconnect();
+      ac.abort();
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+    },
+  };
+}
+
+const liquid = mountLiquid(document.querySelector('.liquid canvas'), document.querySelector('.liquid button'));
+// In an SPA call liquid?.destroy() when the view unmounts.
+void liquid;
+</script>
+</body>
+</html>

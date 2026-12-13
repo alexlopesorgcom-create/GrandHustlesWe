@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three.js studio</title>
+<!-- Self-hosted three (no CDN): copy node_modules/three/build/ and the addons you import to
+     ./vendor/three/. In a bundled app, `import * as THREE from 'three'` replaces this import map. -->
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }
+</script>
+<style>
+  :root {
+    /* Map these to the project's design tokens. */
+    --studio-bg: #101215;
+    --studio-ink: #ece6da;
+    --studio-accent: #a46f28; /* lacquer reads lighter than its swatch under strong light */
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--studio-bg); color: var(--studio-ink); font: 1rem/1.5 system-ui, sans-serif; }
+  .studio { position: relative; height: 100svh; min-height: 28rem; display: grid; align-items: end; overflow: hidden; }
+  .studio .poster, .studio canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* In production the poster is a real <img> rendered from the same camera: it is the LCP element. */
+  .studio .poster { background: radial-gradient(55% 50% at 50% 58%, #2b2722 0%, var(--studio-bg) 72%); }
+  .studio canvas { display: block; opacity: 0; transition: opacity 600ms ease-out; }
+  .studio canvas.is-ready { opacity: 1; }
+  .studio .copy { position: relative; padding: 0 6vw 9svh; pointer-events: none; }
+  .studio h1 { margin: 0 0 0.5rem; max-width: 12ch; font-size: clamp(2rem, 5vw, 4rem); line-height: 1.05; }
+  .studio p { margin: 0; max-width: 36ch; opacity: 0.8; }
+  .after { min-height: 120svh; padding: 10svh 6vw; }
+  @media (prefers-reduced-motion: reduce) { .studio canvas { transition: none; } }
+</style>
+</head>
+<body>
+  <section class="studio">
+    <div class="poster" aria-hidden="true"></div>
+    <canvas role="img" aria-label="A lacquered gold sphere, a polished metal ring and a glass capsule on a stone plinth.">
+      A lacquered gold sphere, a polished metal ring and a glass capsule on a stone plinth.
+    </canvas>
+    <div class="copy">
+      <h1>Light does the work</h1>
+      <p>Environment light, one soft shadow, honest materials.</p>
+    </div>
+  </section>
+  <section class="after"><p>Scroll here and the scene stops rendering.</p></section>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const canvas = document.querySelector('.studio canvas');
+
+function webgl2Available() {
+  try { return Boolean(document.createElement('canvas').getContext('webgl2')); } catch { return false; }
+}
+
+// No WebGL: the poster and the copy stay; never a blank box.
+const studio = webgl2Available() ? mountStudio(canvas) : (canvas.remove(), null);
+// In an SPA call studio?.destroy() when the view unmounts.
+void studio;
+
+function mountStudio(canvas) {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const ac = new AbortController();
+  const { signal } = ac;
+  const tokens = getComputedStyle(document.documentElement);
+  const token = (name, fallback) => tokens.getPropertyValue(name).trim() || fallback;
+
+  // ---- Renderer --------------------------------------------------------------------------------
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.toneMapping = THREE.AgXToneMapping; // Neutral for exact product color, ACES for punch
+  renderer.toneMappingExposure = 0.95;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap; // soft through shadow.radius (PCFSoft was removed)
+
+  const scene = new THREE.Scene();
+  // A soft backdrop gradient instead of flat black: glass refracts what is behind it, and a
+  // black void makes glass read as black plastic.
+  const backdrop = document.createElement('canvas');
+  backdrop.width = backdrop.height = 256;
+  const bctx = backdrop.getContext('2d');
+  const glow = bctx.createRadialGradient(128, 118, 8, 128, 128, 150);
+  glow.addColorStop(0, '#4a443b');
+  glow.addColorStop(1, token('--studio-bg', '#101215'));
+  bctx.fillStyle = glow;
+  bctx.fillRect(0, 0, 256, 256);
+  const backdropTexture = new THREE.CanvasTexture(backdrop);
+  backdropTexture.colorSpace = THREE.SRGBColorSpace;
+  scene.background = backdropTexture;
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
+  const target = new THREE.Vector3(-0.3, 0.42, 0);
+  const home = new THREE.Vector3(-0.3, 1.25, 5.3);
+  camera.position.copy(home);
+
+  // ---- Environment light: procedural studio, no download ---------------------------------------
+  let pmrem = new THREE.PMREMGenerator(renderer);
+  let envRT = null;
+  const buildEnvironment = ({ afterContextLoss = false } = {}) => {
+    if (afterContextLoss) {
+      // The lost context already freed these GPU objects: replace them, do not delete them again.
+      pmrem = new THREE.PMREMGenerator(renderer);
+      envRT = null;
+    }
+    envRT?.dispose();
+    const room = new RoomEnvironment();
+    envRT = pmrem.fromScene(room, 0.04);
+    room.dispose();
+    scene.environment = envRT.texture;
+  };
+  buildEnvironment();
+  scene.environmentIntensity = 0.85;
+
+  // ---- Objects ---------------------------------------------------------------------------------
+  const plinth = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.55, 1.62, 0.36, 96),
+    new THREE.MeshPhysicalMaterial({ color: 0x1f1d1b, roughness: 0.85, diffuseRoughness: 0.6 }),
+  );
+  plinth.position.y = -0.18;
+  plinth.receiveShadow = true;
+  scene.add(plinth);
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  const lacquer = new THREE.Mesh(
+    new THREE.SphereGeometry(0.55, 96, 64),
+    new THREE.MeshPhysicalMaterial({ color: token('--studio-accent', '#c8a45c'), roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.05 }),
+  );
+  lacquer.position.set(-0.8, 0.55, -0.15);
+
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(0.46, 0.11, 48, 160),
+    new THREE.MeshStandardMaterial({ color: 0xdadbdd, metalness: 1, roughness: 0.14 }),
+  );
+  ring.position.set(0.82, 0.6, -0.2);
+  ring.rotation.set(0.1, -0.5, 0);
+
+  // Glass: transmission renders the opaque scene again every frame. Keep glass small on screen.
+  const glass = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.24, 0.62, 12, 48),
+    new THREE.MeshPhysicalMaterial({ roughness: 0.03, transmission: 1, thickness: 0.5, ior: 1.5, dispersion: 0.2 }),
+  );
+  glass.position.set(0.02, 0.55, 0.82);
+
+  for (const mesh of [lacquer, ring, glass]) {
+    mesh.castShadow = true;
+    group.add(mesh);
+  }
+
+  // ---- One key light with a soft shadow; the environment is the fill ---------------------------
+  const key = new THREE.DirectionalLight(0xfff3e2, 2.4);
+  key.position.set(3, 5, 2.5);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.radius = 5;
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.02;
+  Object.assign(key.shadow.camera, { left: -2.2, right: 2.2, top: 2.2, bottom: -2.2, near: 1, far: 12 });
+  key.shadow.camera.updateProjectionMatrix(); // bounds changed: the projection must be rebuilt
+  scene.add(key);
+
+  const rim = new THREE.DirectionalLight(0xc9d8ff, 0.9); // separates the objects from the dark background
+  rim.position.set(-3, 2.5, -4);
+  scene.add(rim);
+
+  // ---- Size, pixel ratio and an adaptive quality step --------------------------------------------
+  let cssW = canvas.clientWidth;
+  let cssH = canvas.clientHeight;
+  let maxDpr = Math.min(window.devicePixelRatio || 1, 2);
+  let dpr = maxDpr;
+
+  function resize() {
+    maxDpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(dpr, maxDpr);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(cssW, cssH, false); // false: CSS owns the canvas size
+    camera.aspect = cssW / Math.max(1, cssH);
+    camera.fov = camera.aspect < 0.8 ? 46 : 32; // portrait: widen so the group stays framed
+    camera.updateProjectionMatrix();
+    render();
+  }
+
+  let sampleTime = 0;
+  let sampleFrames = 0;
+  function adaptQuality(dt) {
+    sampleTime += dt;
+    sampleFrames += 1;
+    if (sampleFrames < 90) return;
+    const avg = sampleTime / sampleFrames;
+    sampleTime = 0;
+    sampleFrames = 0;
+    if (avg > 1 / 45 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); resize(); }
+    else if (avg < 1 / 58 && dpr < maxDpr) { dpr = Math.min(maxDpr, dpr + 0.25); resize(); }
+  }
+
+  // ---- Loop ------------------------------------------------------------------------------------
+  const timer = new THREE.Timer();
+  timer.connect(document);
+  const pointer = new THREE.Vector2();
+  const eased = new THREE.Vector2();
+  let running = false;
+  let inView = false;
+  let lost = false;
+
+  function render() {
+    camera.position.set(home.x + eased.x * 0.6, home.y + eased.y * 0.3, home.z);
+    camera.lookAt(target);
+    renderer.render(scene, camera);
+  }
+
+  function frame(time) {
+    timer.update(time);
+    const dt = Math.min(Math.max(timer.getDelta(), 0), 1 / 20);
+    group.rotation.y += dt * 0.22; // slow turntable
+    eased.lerp(pointer, 1 - Math.exp(-dt * 4)); // frame-rate independent easing
+    render();
+    adaptQuality(dt);
+  }
+
+  function update() {
+    const shouldRun = inView && !document.hidden && !reduce.matches && !lost;
+    if (shouldRun && !running) {
+      running = true;
+      timer.reset();
+      renderer.setAnimationLoop(frame);
+    } else if (!shouldRun && running) {
+      running = false;
+      renderer.setAnimationLoop(null);
+    }
+  }
+
+  // Parallax only for a real mouse: touch moves are scrolls, and parallax would fight them.
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    pointer.set((e.clientX / window.innerWidth) * 2 - 1, -((e.clientY / window.innerHeight) * 2 - 1));
+  }, { passive: true, signal });
+
+  const ro = new ResizeObserver(([entry]) => {
+    const box = entry.contentBoxSize?.[0];
+    cssW = box ? box.inlineSize : entry.contentRect.width;
+    cssH = box ? box.blockSize : entry.contentRect.height;
+    resize();
+  });
+  ro.observe(canvas);
+
+  const watchDpr = () => {
+    matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener('change', () => { dpr = 2; resize(); watchDpr(); }, { once: true, signal });
+  };
+  watchDpr();
+
+  const io = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; update(); });
+  io.observe(canvas);
+  document.addEventListener('visibilitychange', update, { signal });
+  reduce.addEventListener('change', () => { update(); render(); }, { signal });
+
+  // ---- Context loss: stop, show the poster, rebuild GPU-only content on restore -----------------
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault(); // allows the browser to restore the context
+    lost = true;
+    canvas.classList.remove('is-ready');
+    update();
+  }, { signal });
+  canvas.addEventListener('webglcontextrestored', () => {
+    lost = false;
+    buildEnvironment({ afterContextLoss: true }); // the PMREM result lived only on the GPU
+    render();
+    canvas.classList.add('is-ready');
+    update();
+  }, { signal });
+
+  // Compile shaders before the first visible frame, then fade in over the poster.
+  renderer.compileAsync(scene, camera).then(() => {
+    render();
+    canvas.classList.add('is-ready');
+  });
+
+  return {
+    destroy() {
+      renderer.setAnimationLoop(null);
+      ro.disconnect();
+      io.disconnect();
+      ac.abort();
+      timer.dispose();
+      scene.traverse((object) => {
+        if (!object.isMesh) return;
+        object.geometry.dispose();
+        for (const material of [object.material].flat()) {
+          for (const value of Object.values(material)) if (value?.isTexture) value.dispose();
+          material.dispose();
+        }
+      });
+      backdropTexture.dispose();
+      envRT?.dispose();
+      pmrem.dispose();
+      renderer.dispose();
+    },
+  };
+}
+</script>
+</body>
+</html>

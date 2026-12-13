@@ -1,3 +1,8 @@
 # Vendored Claude Code skills (docs/SKILLS.md): keep the exact bytes upstream ships, with no
 # end-of-line conversion on any platform. The SHA-256 lock and the sh launcher depend on it.
 .claude/skills/** -text linguist-vendored
+
+# Personal skills bundle (claude-skills/README.md): same reason, the installer checks every file
+# against claude-skills/skills.lock.json. The installer itself must keep Unix line endings for bash.
+claude-skills/skills/** -text linguist-vendored
+claude-skills/install.sh text eol=lf

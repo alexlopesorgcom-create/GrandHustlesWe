@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canvas 2D starter</title>
+<style>
+  :root {
+    /* Map these to the project's design tokens. */
+    --stage-bg: #0d0f12;
+    --stage-ink: #e9e4d8;
+    --stage-accent: #c8a45c;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--stage-bg); color: var(--stage-ink); font: 1rem/1.5 system-ui, sans-serif; }
+  /* The box is reserved by CSS, so the canvas never shifts the layout. */
+  .stage { position: relative; height: 100svh; min-height: 26rem; overflow: hidden; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .stage h1 { position: relative; margin: 0; padding: 14svh 6vw 0; max-width: 14ch; font-size: clamp(2.2rem, 6vw, 5rem); line-height: 1.05; }
+  .after { min-height: 120svh; padding: 10svh 6vw; max-width: 60ch; }
+</style>
+</head>
+<body>
+  <section class="stage">
+    <!-- Decorative: hidden from assistive technology. A meaningful canvas gets role="img" and an aria-label. -->
+    <canvas aria-hidden="true"></canvas>
+    <h1>Lines that part where you look</h1>
+  </section>
+  <section class="after">
+    <p>Scroll here and the canvas above stops drawing until it is back in view.</p>
+  </section>
+
+<script type="module">
+/**
+ * mountCanvas - the floor every canvas needs (see SKILL.md):
+ * CSS-sized HiDPI backing store, one clamped rAF loop, pause offscreen and in hidden tabs,
+ * a still frame under prefers-reduced-motion, no allocation per frame, full cleanup.
+ * draw(ctx, state) paints one frame in CSS pixels.
+ */
+function mountCanvas(canvas, draw, { maxDpr = 2 } = {}) {
+  const ctx = canvas.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const ac = new AbortController();
+  const { signal } = ac;
+  const state = { width: 0, height: 0, time: 0, dt: 0, pointer: { x: 0, y: 0, active: false } };
+  let raf = 0;
+  let last = 0;
+  let inView = false;
+  let cssW = canvas.clientWidth;
+  let cssH = canvas.clientHeight;
+
+  const paint = (dt) => {
+    state.dt = dt;
+    state.time += dt;
+    draw(ctx, state);
+  };
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+    const w = Math.max(1, Math.round(cssW * dpr));
+    const h = Math.max(1, Math.round(cssH * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w; // resets the context state, so the transform is set again below
+      canvas.height = h;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    state.width = cssW;
+    state.height = cssH;
+    paint(0); // repaint now: a resized canvas is blank until the next draw
+  }
+
+  const running = () => inView && !document.hidden && !reduce.matches;
+
+  function frame(now) {
+    raf = 0;
+    const dt = Math.min(Math.max((now - last) / 1000, 0), 1 / 20);
+    last = now;
+    paint(dt);
+    if (running()) raf = requestAnimationFrame(frame);
+  }
+
+  function update() {
+    if (running()) {
+      if (!raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
+    } else if (raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+  }
+
+  const ro = new ResizeObserver(([entry]) => {
+    const box = entry.contentBoxSize?.[0];
+    cssW = box ? box.inlineSize : entry.contentRect.width;
+    cssH = box ? box.blockSize : entry.contentRect.height;
+    resize();
+  });
+  ro.observe(canvas);
+
+  // devicePixelRatio changes when the window moves to another screen or the page is zoomed.
+  const watchDpr = () => {
+    matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener(
+      'change',
+      () => { resize(); watchDpr(); },
+      { once: true, signal },
+    );
+  };
+  watchDpr();
+
+  const io = new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    update();
+  });
+  io.observe(canvas);
+
+  document.addEventListener('visibilitychange', update, { signal });
+  reduce.addEventListener('change', () => { update(); paint(0); }, { signal });
+
+  window.addEventListener('pointermove', (e) => {
+    const r = canvas.getBoundingClientRect();
+    state.pointer.x = e.clientX - r.left;
+    state.pointer.y = e.clientY - r.top;
+    state.pointer.active = true;
+  }, { passive: true, signal });
+  document.documentElement.addEventListener('pointerleave', () => { state.pointer.active = false; }, { signal });
+
+  resize();
+  return {
+    destroy() {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      ro.disconnect();
+      io.disconnect();
+      ac.abort();
+    },
+  };
+}
+
+// ---- The drawing: contour lines that part around the pointer ---------------------------------
+
+const tokens = getComputedStyle(document.documentElement);
+const INK = tokens.getPropertyValue('--stage-ink').trim() || '#e9e4d8';
+const ACCENT = tokens.getPropertyValue('--stage-accent').trim() || '#c8a45c';
+const LINES = 34;
+const STEP = 8; // CSS px between samples along a line
+let px = 0;
+let py = 0;
+let strength = 0;
+
+function lineY(x, y0, i, t, radius) {
+  const wave = Math.sin(x * 0.006 + t * 0.35 + i * 0.45) * 9 + Math.sin(x * 0.013 - t * 0.22 + i * 0.9) * 5;
+  const dx = x - px;
+  const dy = y0 - py;
+  const falloff = Math.exp(-(dx * dx + dy * dy) / (2 * radius * radius));
+  // Smooth sign of dy, so lines above move up and lines below move down without a seam.
+  return y0 + wave + strength * falloff * radius * 0.35 * (dy / (Math.abs(dy) + 24));
+}
+
+function tracePass(ctx, w, gap, t, radius, accentPass) {
+  ctx.beginPath(); // one path per style: two strokes per frame, however many lines
+  for (let i = 1; i <= LINES; i++) {
+    if ((i % 7 === 0) !== accentPass) continue;
+    const y0 = i * gap;
+    ctx.moveTo(0, lineY(0, y0, i, t, radius));
+    for (let x = STEP; x <= w + STEP; x += STEP) ctx.lineTo(x, lineY(x, y0, i, t, radius));
+  }
+  ctx.stroke();
+}
+
+function draw(ctx, s) {
+  const { width: w, height: h, time: t, dt, pointer: p } = s;
+  // Frame-rate independent easing toward the pointer.
+  const k = 1 - Math.exp(-dt * 6);
+  px += (p.x - px) * k;
+  py += (p.y - py) * k;
+  strength += ((p.active ? 1 : 0) - strength) * k;
+
+  ctx.clearRect(0, 0, w, h);
+  const gap = h / (LINES + 1);
+  const radius = Math.max(60, Math.min(w, h) * 0.22);
+  ctx.lineWidth = 1;
+  ctx.lineJoin = 'round';
+
+  ctx.globalAlpha = 0.28;
+  ctx.strokeStyle = INK;
+  tracePass(ctx, w, gap, t, radius, false);
+
+  ctx.globalAlpha = 0.9;
+  ctx.strokeStyle = ACCENT;
+  tracePass(ctx, w, gap, t, radius, true);
+  ctx.globalAlpha = 1;
+}
+
+const stage = mountCanvas(document.querySelector('.stage canvas'), draw);
+// In an SPA, call stage.destroy() when the view unmounts. Not on pagehide: the page may come
+// back from the back/forward cache and must still be running.
+void stage;
+</script>
+</body>
+</html>

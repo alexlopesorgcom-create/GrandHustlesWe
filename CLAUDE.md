@@ -75,3 +75,16 @@ esa tarea necesite. Nunca cargues los `REFERENCE.md` completos de Vercel.
 - `fix-layout-shift`: Playwright 1.63 y Chromium ya están instalados. No instales navegadores,
   `playwright-core` ni ffmpeg, y no uses `channel: "chrome"`.
 - `pick-ui-library` solo propone librerías. Instalar una requiere autorización.
+
+**Skills personales** (`claude-skills/`; se instalan con `bash claude-skills/install.sh`, ver
+`claude-skills/README.md`)
+
+- Para crear o rediseñar una página, empieza por `shinovare-design-engine`. Dirige las fases y usa una
+  sola Skill en cada una.
+- Gráficos: `canvas-2d`, `threejs-webgl`, `glsl-shaders` y `particle-systems`. Movimiento:
+  `cinematic-motion`. Táctil: `touch-interactions`.
+- Sus plantillas son ejemplos: aquí se usan los tokens de `packages/design-system` y chaflanes.
+- Las Skills de GSAP no autorizan a añadir GSAP. GSAP, PixiJS, p5.js, Lenis o cualquier librería
+  nueva necesitan autorización, como toda dependencia.
+- Las copias de terceros de `claude-skills/skills/` tampoco se editan. Las propias se pueden cambiar;
+  después hay que registrar sus huellas como indica el README.

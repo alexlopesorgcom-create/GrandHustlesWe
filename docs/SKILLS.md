@@ -180,6 +180,17 @@ No se ejecutó código de ninguno de los repositorios: no se usó `npx impeccabl
 `claude plugin validate` se pasó sobre un paquete de prueba temporal, fuera del repositorio, porque
 el validador solo lee las Skills dentro de un *plugin*.
 
+## Skills personales (`claude-skills/`)
+
+Además de las del proyecto, `claude-skills/` contiene 22 Skills para instalar a nivel personal
+(`~/.claude/skills/`), de modo que estén en todos los repositorios: 15 oficiales (Anthropic, GSAP y
+las 3 de Vercel de arriba), 6 gráficas propias y `shinovare-design-engine`, que dirige el diseño de
+una web por fases. Instalación, licencias, seguridad y pruebas:
+[claude-skills/README.md](../claude-skills/README.md).
+
+En este repositorio, las tres de Vercel aparecen dos veces (proyecto y personal). Son idénticas y
+Claude Code da preferencia a la del proyecto.
+
 ## Actualizar una Skill
 
 1. Clona el repositorio de origen en el nuevo commit.

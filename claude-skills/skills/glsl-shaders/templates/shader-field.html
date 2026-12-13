@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shader field</title>
+<style>
+  :root {
+    /* Map these to the project's design tokens: deep, mid and highlight. */
+    --field-deep: #0e1013;
+    --field-mid: #3a2f4f;
+    --field-light: #d9b779;
+    --field-ink: #f1ece3;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--field-deep); color: var(--field-ink); font: 1rem/1.5 system-ui, sans-serif; }
+  .field { position: relative; height: 100svh; min-height: 26rem; display: grid; place-items: center; overflow: hidden;
+    /* The fallback and the first paint: the canvas fades in over it. */
+    background: radial-gradient(70% 60% at 60% 40%, var(--field-mid), var(--field-deep)); }
+  .field canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 700ms ease-out; }
+  .field canvas.is-ready { opacity: 1; }
+  .field h1 { position: relative; margin: 0; padding: 0 6vw; font-size: clamp(2.2rem, 6vw, 5.5rem); line-height: 1.02; text-align: center; max-width: 16ch;
+    text-shadow: 0 1px 28px rgb(0 0 0 / 0.5); /* keeps the heading legible over bright folds */ }
+  .after { min-height: 120svh; padding: 10svh 6vw; }
+  @media (prefers-reduced-motion: reduce) { .field canvas { transition: none; } }
+</style>
+</head>
+<body>
+  <section class="field">
+    <canvas aria-hidden="true"></canvas>
+    <h1>Silk that follows the light</h1>
+  </section>
+  <section class="after"><p>Scroll here and the shader stops running.</p></section>
+
+<script type="module">
+const VERT = `#version 300 es
+void main() {
+  vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`;
+
+// Original shader: domain-warped value-noise fbm, shaded like folded silk.
+const FRAG = `#version 300 es
+precision highp float;
+uniform vec2 uResolution;
+uniform float uTime;
+uniform vec3 uPointer;           // xy in pixels, z = strength 0..1
+uniform vec3 uDeep, uMid, uLight;
+out vec4 outColor;
+
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
+}
+float fbm(vec2 p) {
+  float v = 0.0, a = 0.5;
+  mat2 r = mat2(0.8, -0.6, 0.6, 0.8);
+  for (int i = 0; i < 4; i++) { v += a * noise(p); p = r * p * 2.03 + 11.7; a *= 0.5; }
+  return v;
+}
+float silk(vec2 p, float t) {
+  vec2 q = vec2(fbm(p + vec2(0.0, t * 0.05)), fbm(p + vec2(5.2, 1.3) - t * 0.04));
+  float h = fbm(p + 1.3 * q + vec2(t * 0.02, 0.0));
+  return 0.5 + 0.5 * sin(h * 11.0 + t * 0.12); // ridges along the warped field read as folds
+}
+void main() {
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uResolution) / uResolution.y;
+  // Pointer lens: a soft swirl around the pointer.
+  vec2 pp = (uPointer.xy - 0.5 * uResolution) / uResolution.y;
+  vec2 d = uv - pp;
+  float lens = uPointer.z * exp(-dot(d, d) * 9.0);
+  uv += vec2(-d.y, d.x) * lens * 0.35;
+
+  float t = uTime;
+  vec2 p = uv * 1.15 + vec2(0.0, 0.3);
+  float h = silk(p, t);
+  // Light from the height gradient: folds catch the light like fabric.
+  float e = 0.006;
+  vec2 g = vec2(silk(p + vec2(e, 0.0), t) - h, silk(p + vec2(0.0, e), t) - h) / e;
+  vec3 n = normalize(vec3(-g * 0.12, 1.0));
+  float diffuse = clamp(dot(n, normalize(vec3(-0.45, 0.55, 0.7))), 0.0, 1.0);
+  float sheen = pow(clamp(dot(reflect(-normalize(vec3(0.35, 0.25, 1.0)), n), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 10.0);
+
+  vec3 col = mix(uDeep, uMid, smoothstep(0.1, 0.9, h));
+  col *= 0.35 + 0.9 * diffuse;
+  col += uLight * sheen * 0.5;
+  col *= 1.0 - 0.35 * dot(uv * 0.7, uv * 0.7);            // vignette
+  col += (hash(gl_FragCoord.xy + fract(t)) - 0.5) / 255.0; // dither against banding
+  outColor = vec4(col, 1.0);
+}`;
+
+function hexToRgb(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  const n = m ? parseInt(m[1], 16) : 0;
+  return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255];
+}
+
+function mountField(canvas, { scale = 0.75, maxDpr = 1.5 } = {}) {
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+  if (!gl) return null; // the CSS gradient stays
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const ac = new AbortController();
+  const { signal } = ac;
+  const tokens = getComputedStyle(document.documentElement);
+  const colors = ['--field-deep', '--field-mid', '--field-light'].map((name) => hexToRgb(tokens.getPropertyValue(name)));
+
+  let program = null;
+  let loc = {};
+  function build() {
+    const compile = (type, src) => {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || 'shader error');
+      return s;
+    };
+    program = gl.createProgram();
+    gl.attachShader(program, compile(gl.VERTEX_SHADER, VERT));
+    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAG));
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || 'link error');
+    loc = Object.fromEntries(['uResolution', 'uTime', 'uPointer', 'uDeep', 'uMid', 'uLight'].map((n) => [n, gl.getUniformLocation(program, n)]));
+    gl.bindVertexArray(gl.createVertexArray());
+    gl.useProgram(program);
+    gl.uniform3fv(loc.uDeep, colors[0]);
+    gl.uniform3fv(loc.uMid, colors[1]);
+    gl.uniform3fv(loc.uLight, colors[2]);
+  }
+
+  let time = 12; // a composed still frame for reduced motion starts here
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0, z: 0, tz: 0 };
+  let cssW = canvas.clientWidth;
+  let cssH = canvas.clientHeight;
+  let quality = 1; // lowered when frames run long
+  let raf = 0;
+  let last = 0;
+  let inView = false;
+  let lost = false;
+
+  function resize() {
+    const k = Math.min(window.devicePixelRatio || 1, maxDpr) * scale * quality;
+    canvas.width = Math.max(1, Math.round(cssW * k));
+    canvas.height = Math.max(1, Math.round(cssH * k));
+    draw();
+  }
+
+  function draw() {
+    if (lost) return;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(loc.uResolution, canvas.width, canvas.height);
+    gl.uniform1f(loc.uTime, time % 3600);
+    const k = canvas.width / Math.max(1, cssW);
+    gl.uniform3f(loc.uPointer, pointer.x * k, canvas.height - pointer.y * k, pointer.z);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  let slow = 0;
+  function frame(now) {
+    raf = 0;
+    const dt = Math.min(Math.max((now - last) / 1000, 0), 1 / 20);
+    last = now;
+    time += dt;
+    const k = 1 - Math.exp(-dt * 5);
+    pointer.x += (pointer.tx - pointer.x) * k;
+    pointer.y += (pointer.ty - pointer.y) * k;
+    pointer.z += (pointer.tz - pointer.z) * k;
+    draw();
+    // Adaptive resolution: three slow seconds in a row lower the render scale one step.
+    slow = dt > 1 / 40 ? slow + dt : Math.max(0, slow - dt);
+    if (slow > 3 && quality > 0.5) { quality -= 0.25; slow = 0; resize(); }
+    if (running()) raf = requestAnimationFrame(frame);
+  }
+
+  const running = () => inView && !document.hidden && !reduce.matches && !lost;
+  function update() {
+    if (running()) {
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    } else if (raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+  }
+
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return; // touch moves are scrolls
+    const r = canvas.getBoundingClientRect();
+    pointer.tx = e.clientX - r.left;
+    pointer.ty = e.clientY - r.top;
+    pointer.tz = 1;
+  }, { passive: true, signal });
+  document.documentElement.addEventListener('pointerleave', () => { pointer.tz = 0; }, { signal });
+
+  const ro = new ResizeObserver(([entry]) => {
+    const box = entry.contentBoxSize?.[0];
+    cssW = box ? box.inlineSize : entry.contentRect.width;
+    cssH = box ? box.blockSize : entry.contentRect.height;
+    resize();
+  });
+  ro.observe(canvas);
+  const io = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; update(); });
+  io.observe(canvas);
+  document.addEventListener('visibilitychange', update, { signal });
+  reduce.addEventListener('change', () => { update(); draw(); }, { signal });
+
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; canvas.classList.remove('is-ready'); update(); }, { signal });
+  canvas.addEventListener('webglcontextrestored', () => {
+    lost = false;
+    build(); // programs and buffers of the lost context are gone
+    resize();
+    canvas.classList.add('is-ready');
+    update();
+  }, { signal });
+
+  try {
+    build();
+  } catch (err) {
+    console.error(err); // development aid; the gradient fallback stays visible
+    ac.abort();
+    ro.disconnect();
+    io.disconnect();
+    return null;
+  }
+  resize();
+  canvas.classList.add('is-ready');
+
+  return {
+    destroy() {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      io.disconnect();
+      ac.abort();
+      gl.getExtension('WEBGL_lose_context')?.loseContext(); // frees the GPU context now
+    },
+  };
+}
+
+const field = mountField(document.querySelector('.field canvas'));
+// In an SPA call field?.destroy() when the view unmounts.
+void field;
+</script>
+</body>
+</html>

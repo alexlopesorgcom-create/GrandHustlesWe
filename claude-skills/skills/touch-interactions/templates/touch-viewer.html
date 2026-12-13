@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Touch viewer - touch interactions template</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0f1013;
+    --panel: #17191e;
+    --ink: #ebe6da;
+    --ink-dim: #a29c8e;
+    --accent: #cf9f55;
+    --map-bg: #13161a;
+    --map-line: #c9c1ae;
+    --map-major: #cf9f55;
+    --map-grid: rgb(235 230 218 / 0.07);
+    --cut: 14px;
+    --chamfer: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
+  .intro, .notes { max-width: 60rem; margin: 0 auto; padding: 3.5rem 5vw 2rem; }
+  h1 { margin: 0 0 0.8rem; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.08; letter-spacing: -0.02em; }
+  .intro p:last-child, .notes li { color: var(--ink-dim); }
+  .stage { max-width: 72rem; margin: 0 auto; padding: 0 5vw; }
+
+  /* The only element that takes over touch gestures. The page around it scrolls normally. */
+  .viewer {
+    position: relative; overflow: clip; height: min(68svh, 40rem); background: var(--map-bg);
+    clip-path: var(--chamfer);
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent; cursor: grab;
+  }
+  .viewer.is-dragging { cursor: grabbing; }
+  .viewer:focus-visible { outline: 2px solid transparent; box-shadow: inset 0 0 0 2px var(--bg), inset 0 0 0 4px var(--ink); }
+  @media (forced-colors: active) { .viewer { clip-path: none; border: 1px solid CanvasText; } }
+  .content { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .content .bg { fill: var(--map-bg); }
+  .content .grid { stroke: var(--map-grid); stroke-width: 1; fill: none; }
+  .content .contour { stroke: var(--map-line); stroke-opacity: 0.5; stroke-width: 0.9; fill: none; stroke-linecap: round; }
+  .content .major { stroke: var(--map-major); stroke-opacity: 0.85; stroke-width: 1.5; }
+  .content .trail { stroke: var(--ink); stroke-opacity: 0.55; stroke-width: 1.2; stroke-dasharray: 5 6; fill: none; }
+  .content .mark { fill: var(--accent); }
+  .content text { fill: var(--ink); font: 600 11px system-ui, sans-serif; letter-spacing: 0.08em; }
+  .content .tiny { fill: var(--ink-dim); font-size: 7px; font-weight: 500; }
+
+  .hint { position: absolute; left: 50%; bottom: 1rem; translate: -50% 0; padding: 0.5rem 0.9rem; background: rgb(15 16 19 / 0.86);
+    color: var(--ink); font-size: 0.9rem; pointer-events: none; opacity: 0; clip-path: var(--chamfer); --cut: 8px; }
+  .hint.is-visible { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) { .hint { transition: opacity 0.2s ease-out; } }
+
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.9rem 0 0.4rem; }
+  .controls button { display: inline-grid; place-items: center; min-width: 48px; min-height: 48px; padding: 0 0.9rem; border: 0;
+    background: var(--panel); color: var(--ink); font: 600 0.95rem/1 system-ui, sans-serif; cursor: pointer;
+    clip-path: var(--chamfer); --cut: 8px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .controls button:active { background: #23262d; }
+  .controls button:focus-visible { outline: 2px solid transparent; box-shadow: inset 0 0 0 2px var(--accent); }
+  @media (hover: hover) and (pointer: fine) { .controls button:hover { background: #1f2228; } }
+  .controls svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; }
+  .level { margin-left: auto; min-width: 4.5ch; color: var(--ink-dim); font-variant-numeric: tabular-nums; text-align: right; }
+  .help { margin: 0; color: var(--ink-dim); font-size: 0.9rem; }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .notes { padding-bottom: 5rem; }
+  .notes ul { padding-left: 1.2rem; }
+</style>
+</head>
+<body>
+<header class="intro">
+  <h1>Explore the survey</h1>
+  <p>Drag to move, pinch or press Ctrl while scrolling to zoom, twist two fingers to rotate, double-tap to zoom in. Every gesture also has a button and a key.</p>
+</header>
+
+<main class="stage">
+  <div class="viewer" id="viewer" tabindex="0" role="group" aria-roledescription="zoomable map"
+       aria-label="Contour survey of four hills" aria-describedby="viewer-help">
+    <svg class="content" aria-hidden="true" focusable="false"></svg>
+    <p class="hint" aria-hidden="true">Press Ctrl while scrolling, or pinch, to zoom</p>
+  </div>
+  <div class="controls" role="group" aria-label="Map controls">
+    <button type="button" data-action="in" aria-label="Zoom in" aria-controls="viewer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>
+    <button type="button" data-action="out" aria-label="Zoom out" aria-controls="viewer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button>
+    <button type="button" data-action="rotate" aria-label="Rotate 15 degrees" aria-controls="viewer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 6.5A6.5 6.5 0 1 0 16.5 11"/><path d="M16 2.5v4.5h-4.5"/></svg></button>
+    <button type="button" data-action="reset" aria-controls="viewer">Reset</button>
+    <span class="level" aria-hidden="true">100%</span>
+  </div>
+  <p class="help" id="viewer-help">Keyboard: arrow keys move, plus and minus zoom, R rotates, 0 resets.</p>
+  <p class="visually-hidden" aria-live="polite" data-status></p>
+</main>
+
+<section class="notes" aria-label="How it works">
+  <ul>
+    <li>Only the map takes over touch gestures (<code>touch-action: none</code>); swiping anywhere else scrolls the page.</li>
+    <li>One pointer pans with inertia, two pointers pan, zoom and rotate together around their midpoint.</li>
+    <li>With reduced motion there is no glide and button zooms are instant.</li>
+  </ul>
+</section>
+
+<script>
+(() => {
+  const viewer = document.getElementById('viewer');
+  const content = viewer.querySelector('.content');
+  const hint = viewer.querySelector('.hint');
+  const level = document.querySelector('.level');
+  const status = document.querySelector('[data-status]');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const W = 1200, H = 800; // content size in CSS px at scale 1
+
+  drawSurvey(content);
+
+  // View state: screen point = (x, y) + s * R(a) * content point.
+  const view = { x: 0, y: 0, s: 1, a: 0 };
+  let box = viewer.getBoundingClientRect();
+  let fit = 1;
+  const minScale = () => fit * 0.6;
+  const maxScale = () => fit * 8;
+  const clampScale = (s) => Math.min(maxScale(), Math.max(minScale(), s));
+  const rot = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+  const toContent = (px, py) => rot((px - view.x) / view.s, (py - view.y) / view.s, -view.a);
+  const toScreen = (cx, cy) => { const [x, y] = rot(cx * view.s, cy * view.s, view.a); return [view.x + x, view.y + y]; };
+  // Move the view so that content point (cx, cy) sits at screen point (px, py).
+  function pin(px, py, cx, cy) {
+    const [x, y] = rot(cx * view.s, cy * view.s, view.a);
+    view.x = px - x;
+    view.y = py - y;
+  }
+  // Keep the middle of the map inside the viewer so it can never be lost. Returns the clamped axes.
+  function clampView() {
+    const [sx, sy] = toScreen(W / 2, H / 2);
+    const nx = Math.min(box.width, Math.max(0, sx));
+    const ny = Math.min(box.height, Math.max(0, sy));
+    view.x += nx - sx;
+    view.y += ny - sy;
+    return { x: nx !== sx, y: ny !== sy };
+  }
+
+  let frame = 0;
+  function render() {
+    frame = 0;
+    content.style.transform = `translate(${view.x}px, ${view.y}px) rotate(${view.a}rad) scale(${view.s})`;
+    level.textContent = `${Math.round((view.s / fit) * 100)}%`;
+  }
+  const schedule = () => { if (!frame) frame = requestAnimationFrame(render); };
+
+  // Announce zoom and rotation once they settle, never on every frame.
+  let announceTimer = 0;
+  function announce() {
+    clearTimeout(announceTimer);
+    announceTimer = setTimeout(() => {
+      const deg = Math.round((((view.a * 180) / Math.PI) % 360 + 360) % 360);
+      const text = `Zoom ${Math.round((view.s / fit) * 100)} percent${deg ? `, rotated ${deg} degrees` : ''}`;
+      if (status.textContent !== text) status.textContent = text;
+    }, 450);
+  }
+
+  // ---- Animated changes (buttons, keys, double tap). Interruptible; instant with reduced motion.
+  let tween = 0, glide = 0, goal = null;
+  function stopMotion() {
+    cancelAnimationFrame(tween);
+    cancelAnimationFrame(glide);
+    tween = glide = 0;
+    goal = null;
+  }
+  // Animate to scale s and angle a while content point (cx, cy) travels to screen point (tx, ty).
+  function animateTo(s, a, cx, cy, tx, ty) {
+    stopMotion();
+    goal = { s, a };
+    const [fx, fy] = toScreen(cx, cy);
+    const s0 = view.s, a0 = view.a, start = performance.now();
+    const duration = reduce.matches ? 0 : 260;
+    const step = (now) => {
+      const k = duration ? Math.min(1, (now - start) / duration) : 1;
+      const e = 1 - (1 - k) ** 4;
+      view.s = s0 * (s / s0) ** e; // even steps in log space
+      view.a = a0 + (a - a0) * e;
+      pin(fx + (tx - fx) * e, fy + (ty - fy) * e, cx, cy);
+      clampView();
+      render();
+      if (k < 1) tween = requestAnimationFrame(step);
+      else { tween = 0; goal = null; announce(); }
+    };
+    if (duration) tween = requestAnimationFrame(step);
+    else step(start);
+  }
+  function zoomAt(factor, px, py) {
+    const base = goal ? goal : view; // repeated presses build on the target, not the halfway state
+    const [cx, cy] = toContent(px, py);
+    animateTo(clampScale(base.s * factor), base.a, cx, cy, px, py);
+  }
+  function rotateAt(delta, px, py) {
+    const base = goal ? goal : view;
+    const [cx, cy] = toContent(px, py);
+    animateTo(base.s, base.a + delta, cx, cy, px, py);
+  }
+  function reset() {
+    const turns = Math.round(view.a / (2 * Math.PI)); // unwind the short way
+    animateTo(fit, turns * 2 * Math.PI, W / 2, H / 2, box.width / 2, box.height / 2);
+  }
+
+  // ---- Pointers: one pans with inertia, two pan, pinch and rotate around their midpoint.
+  const pointers = new Map();
+  let gesture = null;
+  let samples = [];
+  let press = null;   // the first pointer of a gesture, for tap detection
+  let lastTap = null;
+  const local = (e) => [e.clientX - box.left, e.clientY - box.top];
+  const wrap = (d) => Math.atan2(Math.sin(d), Math.cos(d));
+
+  // Restart the gesture from the pointers that are down now, so a finger added or lifted never jumps.
+  function rebaseline(time) {
+    const pts = [...pointers.values()];
+    if (pts.length === 1) {
+      gesture = { kind: 'pan', x: pts[0].x, y: pts[0].y, vx: view.x, vy: view.y };
+      samples = [{ t: time, x: pts[0].x, y: pts[0].y }];
+    } else if (pts.length >= 2) {
+      const [p, q] = pts;
+      const [cx, cy] = toContent((p.x + q.x) / 2, (p.y + q.y) / 2);
+      const angle = Math.atan2(q.y - p.y, q.x - p.x);
+      gesture = { kind: 'pinch', d: Math.hypot(q.x - p.x, q.y - p.y) || 1, angle, turned: 0, s: view.s, a: view.a, cx, cy };
+    } else gesture = null;
+  }
+
+  viewer.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    stopMotion();
+    box = viewer.getBoundingClientRect();
+    viewer.setPointerCapture(e.pointerId);
+    const [x, y] = local(e);
+    pointers.set(e.pointerId, { x, y });
+    if (pointers.size === 1) {
+      press = { id: e.pointerId, t: e.timeStamp, x, y, moved: false, type: e.pointerType };
+      content.style.willChange = 'transform'; // only while a gesture runs, see SKILL.md
+      viewer.classList.add('is-dragging');
+    } else if (press) press.moved = true; // a second finger: not a tap
+    rebaseline(e.timeStamp);
+  });
+
+  viewer.addEventListener('pointermove', (e) => {
+    const p = pointers.get(e.pointerId);
+    if (!p) return;
+    [p.x, p.y] = local(e);
+    if (press && press.id === e.pointerId && !press.moved
+      && Math.hypot(p.x - press.x, p.y - press.y) > (e.pointerType === 'mouse' ? 4 : 10)) press.moved = true;
+    if (!gesture) return;
+    if (gesture.kind === 'pan') {
+      view.x = gesture.vx + p.x - gesture.x;
+      view.y = gesture.vy + p.y - gesture.y;
+      samples.push({ t: e.timeStamp, x: p.x, y: p.y });
+      while (samples.length > 2 && e.timeStamp - samples[0].t > 100) samples.shift();
+    } else {
+      const [a, b] = pointers.values();
+      const angle = Math.atan2(b.y - a.y, b.x - a.x);
+      gesture.turned += wrap(angle - gesture.angle); // small wrapped steps: no flip past 180 degrees
+      gesture.angle = angle;
+      view.s = clampScale(gesture.s * (Math.hypot(b.x - a.x, b.y - a.y) || 1) / gesture.d);
+      view.a = gesture.a + gesture.turned;
+      pin((a.x + b.x) / 2, (a.y + b.y) / 2, gesture.cx, gesture.cy);
+    }
+    clampView();
+    schedule();
+  });
+
+  function onEnd(e) {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    const wasPan = gesture && gesture.kind === 'pan';
+    if (pointers.size) { rebaseline(e.timeStamp); return; } // a pinch continues as a pan
+    gesture = null;
+    viewer.classList.remove('is-dragging');
+    content.style.willChange = '';
+    if (e.type === 'pointerup' && press && !press.moved && e.timeStamp - press.t < 300) onTap(press);
+    else if (e.type === 'pointerup' && wasPan) fling(e.timeStamp);
+    press = null;
+    announce();
+  }
+  viewer.addEventListener('pointerup', onEnd);
+  viewer.addEventListener('pointercancel', onEnd); // the browser took over: stop where we are
+  viewer.addEventListener('lostpointercapture', onEnd);
+
+  function onTap(tap) {
+    if (lastTap && tap.t - lastTap.t < 300 && Math.hypot(tap.x - lastTap.x, tap.y - lastTap.y) < 30) {
+      lastTap = null;
+      if (view.s < fit * 1.9) zoomAt(2.5, tap.x, tap.y);
+      else reset();
+    } else lastTap = tap;
+  }
+
+  function fling(upTime) {
+    if (reduce.matches || samples.length < 2) return;
+    const first = samples[0], last = samples[samples.length - 1];
+    const dt = (last.t - first.t) / 1000;
+    if (dt <= 0 || upTime - last.t > 60) return; // the finger rested before lifting
+    let vx = (last.x - first.x) / dt, vy = (last.y - first.y) / dt;
+    if (Math.hypot(vx, vy) < 80) return;
+    let prev = performance.now();
+    const step = (now) => {
+      const t = Math.min(0.05, (now - prev) / 1000);
+      prev = now;
+      view.x += vx * t;
+      view.y += vy * t;
+      const decay = Math.exp(-t / 0.3);
+      vx *= decay;
+      vy *= decay;
+      const hit = clampView();
+      if (hit.x) vx = 0;
+      if (hit.y) vy = 0;
+      render();
+      glide = Math.hypot(vx, vy) > 15 ? requestAnimationFrame(step) : 0;
+    };
+    glide = requestAnimationFrame(step);
+  }
+
+  // ---- Wheel: the page keeps scrolling; Ctrl + wheel (and trackpad pinch) zooms at the cursor.
+  let hintTimer = 0;
+  viewer.addEventListener('wheel', (e) => {
+    if (!e.ctrlKey) {
+      hint.classList.add('is-visible');
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(() => hint.classList.remove('is-visible'), 1400);
+      return;
+    }
+    e.preventDefault();
+    stopMotion();
+    box = viewer.getBoundingClientRect();
+    const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * box.height : e.deltaY;
+    const [x, y] = local(e);
+    const [cx, cy] = toContent(x, y);
+    view.s = clampScale(view.s * Math.exp(-Math.max(-50, Math.min(50, dy)) * 0.006));
+    pin(x, y, cx, cy);
+    clampView();
+    schedule();
+    announce();
+  }, { passive: false });
+
+  // ---- Safari on macOS reports trackpad pinch as GestureEvents. On iOS they also arrive during a
+  // touch pinch, which the pointer code already handles. Not covered by the Chromium tests: check
+  // on Safari.
+  if ('GestureEvent' in window) {
+    let g = null;
+    viewer.addEventListener('gesturestart', (e) => {
+      e.preventDefault();
+      if (pointers.size) return;
+      stopMotion();
+      box = viewer.getBoundingClientRect();
+      const [x, y] = local(e);
+      const [cx, cy] = toContent(x, y);
+      g = { s: view.s, a: view.a, x, y, cx, cy };
+    });
+    viewer.addEventListener('gesturechange', (e) => {
+      e.preventDefault();
+      if (!g || pointers.size) return;
+      view.s = clampScale(g.s * e.scale);
+      view.a = g.a + (e.rotation * Math.PI) / 180;
+      pin(g.x, g.y, g.cx, g.cy);
+      clampView();
+      schedule();
+    });
+    viewer.addEventListener('gestureend', (e) => { e.preventDefault(); g = null; announce(); });
+  }
+
+  // ---- Keyboard and buttons do everything the gestures do.
+  const center = () => [box.width / 2, box.height / 2];
+  function panBy(dx, dy) {
+    stopMotion();
+    view.x += dx;
+    view.y += dy;
+    clampView();
+    schedule();
+  }
+  viewer.addEventListener('keydown', (e) => {
+    if (e.altKey || e.metaKey || e.ctrlKey) return;
+    box = viewer.getBoundingClientRect();
+    const step = e.shiftKey ? 160 : 48;
+    switch (e.key) {
+      case 'ArrowLeft': panBy(step, 0); break;
+      case 'ArrowRight': panBy(-step, 0); break;
+      case 'ArrowUp': panBy(0, step); break;
+      case 'ArrowDown': panBy(0, -step); break;
+      case '+': case '=': zoomAt(1.4, ...center()); break;
+      case '-': case '_': zoomAt(1 / 1.4, ...center()); break;
+      case 'r': case 'R': rotateAt((e.shiftKey ? -15 : 15) * Math.PI / 180, ...center()); break;
+      case '0': reset(); break;
+      default: return;
+    }
+    e.preventDefault();
+  });
+  document.querySelector('.controls').addEventListener('click', (e) => {
+    const button = e.target.closest('button[data-action]');
+    if (!button) return;
+    box = viewer.getBoundingClientRect();
+    const action = button.dataset.action;
+    if (action === 'in') zoomAt(1.4, ...center());
+    else if (action === 'out') zoomAt(1 / 1.4, ...center());
+    else if (action === 'rotate') rotateAt(Math.PI / 12, ...center());
+    else reset();
+  });
+
+  // ---- Size: fit the map on first layout; afterwards keep what was in the middle in the middle.
+  let sized = false;
+  new ResizeObserver(() => {
+    const old = box;
+    box = viewer.getBoundingClientRect();
+    const oldFit = fit;
+    fit = Math.min(box.width / W, box.height / H) * 0.92;
+    if (!sized || !old.width) {
+      sized = true;
+      view.s = fit;
+      view.a = 0;
+      pin(box.width / 2, box.height / 2, W / 2, H / 2);
+    } else {
+      const [cx, cy] = toContent(old.width / 2, old.height / 2);
+      view.s = clampScale((view.s / oldFit) * fit);
+      pin(box.width / 2, box.height / 2, cx, cy);
+    }
+    clampView();
+    render();
+  }).observe(viewer);
+
+  // ---- The map: contour lines of a smooth height field (marching squares), so they never cross.
+  function drawSurvey(svg) {
+    const NS = 'http://www.w3.org/2000/svg';
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('width', String(W));
+    svg.setAttribute('height', String(H));
+    const add = (name, attrs) => {
+      const node = document.createElementNS(NS, name);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+      svg.append(node);
+      return node;
+    };
+    add('rect', { class: 'bg', width: W, height: H });
+    let grid = '';
+    for (let x = 100; x < W; x += 100) grid += `M${x} 0V${H}`;
+    for (let y = 100; y < H; y += 100) grid += `M0 ${y}H${W}`;
+    add('path', { class: 'grid', d: grid });
+
+    const hills = [[330, 320, 1, 150], [860, 480, 0.86, 170], [730, 165, 0.55, 90], [170, 660, 0.38, 110]];
+    const height = (x, y) => {
+      let h = 0.035 * Math.sin(x / 53) * Math.cos(y / 41);
+      for (const [hx, hy, peak, sigma] of hills) h += peak * Math.exp(-((x - hx) ** 2 + (y - hy) ** 2) / (2 * sigma * sigma));
+      return h;
+    };
+    const cell = 8, cols = W / cell, rows = H / cell;
+    const field = new Float32Array((cols + 1) * (rows + 1));
+    for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) field[j * (cols + 1) + i] = height(i * cell, j * cell);
+    const f = (i, j) => field[j * (cols + 1) + i];
+    for (let n = 1; n <= 14; n++) {
+      const iso = n * 0.07;
+      let d = '';
+      const lerp = (a, b, va, vb) => a + ((iso - va) / (vb - va)) * (b - a);
+      for (let j = 0; j < rows; j++) {
+        for (let i = 0; i < cols; i++) {
+          const a = f(i, j), b = f(i + 1, j), c = f(i + 1, j + 1), e = f(i, j + 1);
+          const idx = (a > iso ? 8 : 0) | (b > iso ? 4 : 0) | (c > iso ? 2 : 0) | (e > iso ? 1 : 0);
+          if (idx === 0 || idx === 15) continue;
+          const x0 = i * cell, y0 = j * cell, x1 = x0 + cell, y1 = y0 + cell;
+          const top = [lerp(x0, x1, a, b), y0], right = [x1, lerp(y0, y1, b, c)];
+          const bottom = [lerp(x0, x1, e, c), y1], left = [x0, lerp(y0, y1, a, e)];
+          const seg = (p, q) => { d += `M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}`; };
+          switch (idx) {
+            case 1: case 14: seg(left, bottom); break;
+            case 2: case 13: seg(bottom, right); break;
+            case 3: case 12: seg(left, right); break;
+            case 4: case 11: seg(top, right); break;
+            case 6: case 9: seg(top, bottom); break;
+            case 7: case 8: seg(left, top); break;
+            case 5: seg(left, top); seg(bottom, right); break;
+            case 10: seg(top, right); seg(left, bottom); break;
+          }
+        }
+      }
+      add('path', { class: n % 4 === 0 ? 'contour major' : 'contour', d });
+    }
+    add('path', { class: 'trail', d: 'M60 760C220 700 250 520 330 470S520 420 600 330 760 250 730 165' });
+    hills.forEach(([x, y], k) => {
+      add('circle', { class: 'mark', cx: x, cy: y, r: 3.5 });
+      add('text', { x: x + 9, y: y - 8 }).textContent = `HILL ${String.fromCharCode(65 + k)}`;
+      add('text', { class: 'tiny', x: x + 9, y: y + 6 }).textContent = `${x} / ${y}`;
+    });
+    for (let x = 100; x < W; x += 100) add('text', { class: 'tiny', x: x + 3, y: 12 }).textContent = String(x);
+    for (let y = 100; y < H; y += 100) add('text', { class: 'tiny', x: 4, y: y - 3 }).textContent = String(y);
+  }
+})();
+</script>
+</body>
+</html>

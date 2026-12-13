@@ -1,33 +1,62 @@
 /**
- * Checks the third-party Claude Code skills vendored in .claude/skills/ against
- * .claude/skills/skills.lock.json. Read-only unless --write is passed.
+ * Checks vendored Claude Code skills against a lock file. Read-only unless --write is passed.
  *
- *   node scripts/verify-skills.mjs          # verify (exit 1 on any problem)
- *   node scripts/verify-skills.mjs --write  # after an update: record the current file hashes
+ *   node scripts/verify-skills.mjs            # the project's skills: .claude/skills/ and its skills.lock.json
+ *   node scripts/verify-skills.mjs --write    # after an update: record the current file hashes
+ *   node scripts/verify-skills.mjs --dir claude-skills/skills --lock claude-skills/skills.lock.json
+ *   node scripts/verify-skills.mjs --dir ~/.claude/skills --lock claude-skills/skills.lock.json --allow-extra
  *
  * What it verifies, per skill listed in the lock:
  * - the folder holds exactly the files the lock lists (no symlinks), with the same SHA-256;
  * - SKILL.md frontmatter has a valid `name` equal to the folder name and a description;
- * - a LICENSE file sits next to it;
- * and, for the whole folder: no skill is installed that the lock does not list, none of the
- * excluded skills is present, the Impeccable launcher is executable and the Impeccable
- * project settings keep telemetry and the design hook off.
+ * - a third-party skill has its license file (LICENSE, LICENSE.txt or LICENSE.md) next to it;
+ * and, for the whole folder: no skill is installed that the lock does not list (with --allow-extra
+ * other folders are only reported, because a personal skills folder also holds the account's and
+ * the user's own skills), none of the excluded skills is present and, when the lock lists
+ * Impeccable, its launcher is executable and the project settings keep telemetry and the hook off.
  *
  * The skills are data: this script only reads and hashes them, it never runs their code.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { homedir } from 'node:os';
+import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const skillsDir = join(root, '.claude', 'skills');
-const lockPath = join(skillsDir, 'skills.lock.json');
-const write = process.argv.includes('--write');
+const argv = process.argv.slice(2);
+const usage = 'Usage: node scripts/verify-skills.mjs [--dir <skills folder>] [--lock <lock file>] [--allow-extra] [--write]';
+const option = (name) => {
+  const i = argv.indexOf(name);
+  if (i < 0) return undefined;
+  const value = argv[i + 1];
+  if (!value || value.startsWith('--')) {
+    console.error(`${name} needs a value.\n${usage}`);
+    process.exit(2);
+  }
+  return resolve(value === '~' || value.startsWith('~/') ? join(homedir(), value.slice(1)) : value);
+};
+for (let i = 0; i < argv.length; i++) {
+  if (['--dir', '--lock'].includes(argv[i])) i++;
+  else if (!['--allow-extra', '--write'].includes(argv[i])) {
+    console.error(`Unknown argument: ${argv[i]}\n${usage}`);
+    process.exit(2);
+  }
+}
+const skillsDir = option('--dir') ?? join(root, '.claude', 'skills');
+const lockPath = option('--lock') ?? join(skillsDir, 'skills.lock.json');
+const write = argv.includes('--write');
+const allowExtra = argv.includes('--allow-extra');
+const shown = (p) => (p.startsWith(root) ? relative(root, p) || '.' : p);
 
 const problems = [];
+const notes = [];
 const fail = (msg) => problems.push(msg);
 
+if (!existsSync(skillsDir) || !statSync(skillsDir).isDirectory()) {
+  console.error(`Skills folder not found: ${shown(skillsDir)}`);
+  process.exit(1);
+}
 const lock = JSON.parse(readFileSync(lockPath, 'utf8'));
 const sha256 = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 
@@ -38,7 +67,7 @@ function listFiles(dir) {
     for (const entry of readdirSync(d)) {
       const p = join(d, entry);
       const st = lstatSync(p);
-      if (st.isSymbolicLink()) fail(`${relative(root, p)}: symlinks are not allowed in vendored skills`);
+      if (st.isSymbolicLink()) fail(`${relative(skillsDir, p)}: symlinks are not allowed in vendored skills`);
       else if (st.isDirectory()) walk(p);
       else out.push(relative(dir, p).split(sep).join('/'));
     }
@@ -91,7 +120,8 @@ for (const [name, entry] of Object.entries(lock.skills)) {
   }
   for (const f of Object.keys(expected)) if (!files.includes(f)) fail(`${name}/${f}: missing`);
   for (const f of entry.added ?? []) if (!files.includes(f)) fail(`${name}/${f}: attribution file missing`);
-  if (!files.includes('LICENSE')) fail(`${name}: no LICENSE file`);
+  const custom = lock.sources[entry.source]?.custom === true; // written for this owner, no third-party licence to carry
+  if (!custom && !files.some((f) => /^LICEN[CS]E(\.(txt|md))?$/i.test(f))) fail(`${name}: no LICENSE file`);
 
   const fm = existsSync(join(dir, 'SKILL.md')) ? frontmatter(readFileSync(join(dir, 'SKILL.md'), 'utf8')) : null;
   if (!fm) {
@@ -110,8 +140,16 @@ for (const [name, entry] of Object.entries(lock.skills)) {
   });
 }
 
-for (const dir of installed) if (!lock.skills[dir]) fail(`${dir}: installed but not listed in the lock`);
-for (const dir of Object.keys(lock.excluded ?? {})) if (installed.includes(dir)) fail(`${dir}: excluded skill is installed`);
+for (const dir of installed) {
+  if (lock.skills[dir] || lock.excluded?.[dir]) continue; // excluded folders are handled below
+  if (allowExtra) notes.push(dir);
+  else fail(`${dir}: installed but not listed in the lock`);
+}
+for (const dir of Object.keys(lock.excluded ?? {})) {
+  if (!installed.includes(dir)) continue;
+  if (allowExtra) notes.push(`${dir} (left out of this lock on purpose; installed separately)`);
+  else fail(`${dir}: excluded skill is installed`);
+}
 
 const launcher = join(skillsDir, 'impeccable', 'scripts', 'impeccable');
 if (existsSync(launcher) && (statSync(launcher).mode & 0o111) === 0) fail('impeccable/scripts/impeccable: not executable');
@@ -129,8 +167,9 @@ if (lock.skills.impeccable) {
 
 if (write) writeFileSync(lockPath, `${JSON.stringify(lock, null, 2)}\n`);
 console.table(rows);
+if (notes.length) console.log(`Other folders in ${shown(skillsDir)}, not managed by this lock and left alone: ${[...new Set(notes)].join(', ')}`);
 if (problems.length) {
   console.error(`\n${problems.length} problem(s):\n- ${problems.join('\n- ')}`);
   process.exit(1);
 }
-console.log(`\n${rows.length} skills match ${relative(root, lockPath)}${write ? ' (hashes recorded)' : ''}.`);
+console.log(`\n${rows.length} skills in ${shown(skillsDir)} match ${shown(lockPath)}${write ? ' (hashes recorded)' : ''}.`);

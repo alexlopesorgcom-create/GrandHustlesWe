@@ -18,11 +18,25 @@ ha tocado.
 - `scripts/verify-skills.mjs` (`npm run skills:verify`): comprueba huellas SHA-256, metadatos,
   licencias y exclusiones frente a `.claude/skills/skills.lock.json`.
 - `.gitattributes` guarda las Skills sin convertir finales de línea.
+- **Skills personales** en `claude-skills/`, para todos los proyectos
+  ([claude-skills/README.md](claude-skills/README.md)):
+  - 15 oficiales sin modificar: `frontend-design`, `algorithmic-art`, `canvas-design` y
+    `webapp-testing` de Anthropic; las 8 de GSAP; las 3 de Vercel que ya usa el proyecto.
+  - 6 propias para gráficos y movimiento: `canvas-2d`, `threejs-webgl`, `glsl-shaders`,
+    `particle-systems`, `cinematic-motion` y `touch-interactions`, con plantillas probadas.
+  - `shinovare-design-engine`: dirige el diseño de una web por fases y comprueba el resultado en el
+    navegador con `scripts/visual-qa.mjs`.
+  - `install.sh` las instala en `~/.claude/skills/` tras comprobar cada huella del lock
+    `claude-skills/skills.lock.json`.
+- `scripts/verify-skills.mjs` acepta `--dir`, `--lock` y `--allow-extra`; `npm run skills:verify`
+  comprueba también `claude-skills/`.
 
 ### Cambiado
 
 - `.gitignore` excluye el estado local de Claude Code y de Impeccable.
-- `.vercelignore` no sube `.claude/`, `.impeccable/` ni `CLAUDE.md`.
+- `.vercelignore` no sube `.claude/`, `.impeccable/`, `claude-skills/` ni `CLAUDE.md`.
+- `CLAUDE.md`: las páginas nuevas o rediseñadas empiezan por `shinovare-design-engine`; las
+  librerías que recomiendan las Skills siguen necesitando autorización.
 
 ## [0.1.1] — 2026-12-13 · PostgreSQL real y Preview en Vercel
 
