@@ -407,16 +407,17 @@ export function FloraApp({
             <div className="flora-summary__actions">
               <button type="button" className="flora-ghost" onClick={save} disabled={preview || saving || quote.stemCount === 0}>
                 {saving ? 'Guardando…' : (
-                  <>
+                  // One inline box: as separate flex items, the space before "diseño" would collapse.
+                  <span>
                     Guardar<span className="flora-wide"> diseño</span>
-                  </>
+                  </span>
                 )}
               </button>
               <button type="button" className="flora-primary" disabled={preview || !quote.ok || !settings.acceptOrders} onClick={() => go('checkout')}>
                 {settings.acceptOrders ? (
-                  <>
+                  <span>
                     Continuar<span className="flora-wide"> al pedido</span>
-                  </>
+                  </span>
                 ) : (
                   'Pedidos pausados'
                 )}

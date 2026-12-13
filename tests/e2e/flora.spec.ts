@@ -43,6 +43,14 @@ test('componer: añadir una flor cambia el ramo dibujado, el precio y se puede g
   const price0 = await s.price();
   await expect(drawnStems(page)).toHaveCount(stems0);
 
+  // The labels read as written. innerText follows the rendering: if the words became separate
+  // flex items, it would hold "Guardar\ndiseño", and the screen showed "Guardardiseño".
+  const actions = s.box.locator('.flora-summary__actions button');
+  expect(await actions.evaluateAll((bs) => bs.map((b) => (b as HTMLElement).innerText))).toEqual([
+    'Guardar diseño',
+    'Continuar al pedido',
+  ]);
+
   const add = addableFlower(page);
   const flowerName = ((await add.getAttribute('aria-label')) ?? '').replace('Añadir una ', '');
   await add.click();
