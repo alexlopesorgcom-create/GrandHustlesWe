@@ -7,6 +7,18 @@ import { defineConfig, devices } from '@playwright/test';
  */
 const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:3000';
 
+/**
+ * Against a Vercel preview: keep the Vercel toolbar (a script from another origin) out of the
+ * measured pages, and pass a Protection Bypass for Automation secret when the preview is
+ * protected. The secret comes from the environment only; it is never written to the repository.
+ */
+const extraHTTPHeaders: Record<string, string> = {};
+if (process.env.E2E_BASE_URL) extraHTTPHeaders['x-vercel-skip-toolbar'] = '1';
+if (process.env.E2E_VERCEL_BYPASS) {
+  extraHTTPHeaders['x-vercel-protection-bypass'] = process.env.E2E_VERCEL_BYPASS;
+  extraHTTPHeaders['x-vercel-set-bypass-cookie'] = 'true';
+}
+
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: false,
@@ -21,6 +33,7 @@ export default defineConfig({
     timezoneId: 'America/Chicago',
     trace: 'off',
     screenshot: 'only-on-failure',
+    extraHTTPHeaders,
   },
   projects: [
     { name: 'setup', testMatch: /auth\.setup\.ts/ },

@@ -1,0 +1,26 @@
+# Files the Vercel CLI must not upload: only what the app needs to build and run goes up.
+# Mirrors .gitignore, plus repository material the deployment never reads.
+
+# Secrets and local state
+.env
+.env.*
+.data/
+.vercel
+
+# Build output and caches (Vercel builds from source)
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Tests, reports and Playwright session cookies
+tests/
+test-results/
+playwright-report/
+
+# Repository material: documentation, evidence (screenshots, videos) and helper scripts
+docs/
+evidence/
+scripts/
