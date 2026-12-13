@@ -113,20 +113,26 @@ script*). Este script descarga el paquete de un commit fijo de este repositorio 
 algo falla, avisa y deja arrancar la sesión:
 
 ```sh
-# Personal Claude Code skills from GrandHustlesWe/claude-skills, pinned to one commit.
-(
-  set -e
-  rev=<commit>
-  tmp=$(mktemp -d)
-  curl -fsSL --retry 3 "https://codeload.github.com/alexlopesorgcom-create/GrandHustlesWe/tar.gz/$rev" \
-    | tar -xz -C "$tmp" --strip-components=1 --wildcards '*/claude-skills/*' '*/scripts/verify-skills.mjs'
-  bash "$tmp/claude-skills/install.sh" --dest "${HOME:-/root}/.claude/skills" > /dev/null
+# Personal Claude Code skills for every repository (claude-skills/ in GrandHustlesWe), pinned to one commit.
+# On any failure it prints one line and lets the session start.
+claude_skills() {
+  local rev=<commit> tmp ok=1
+  tmp=$(mktemp -d) || return 1
+  curl -fsSL --retry 3 -o "$tmp/src.tgz" "https://codeload.github.com/alexlopesorgcom-create/GrandHustlesWe/tar.gz/$rev" \
+    && tar -xzf "$tmp/src.tgz" -C "$tmp" --strip-components=1 \
+    && bash "$tmp/claude-skills/install.sh" --dest "${HOME:-/root}/.claude/skills" > /dev/null \
+    && ok=0
   rm -rf "$tmp"
-  echo "claude-skills installed ($rev)"
-) || echo "claude-skills not installed; see claude-skills/README.md"
+  return $ok
+}
+claude_skills && echo "claude-skills installed" || echo "claude-skills not installed; see claude-skills/README.md"
 ```
 
-`<commit>` es el commit que se quiere instalar. Al actualizar el paquete, cambia ese valor.
+`<commit>` es el commit completo (40 caracteres) que se quiere instalar; al actualizar el paquete, se
+cambia ese valor. El script tarda uno o dos segundos. Si la descarga falla, la sesión arranca igual y
+las Skills se pueden instalar a mano con `bash claude-skills/install.sh`. Se probó en este entorno
+con una carpeta personal vacía y con un commit inexistente. Cada entorno de la nube tiene su propio
+script: añádelo a todos los entornos en los que trabajes.
 
 ## Cómo las usa Claude
 
