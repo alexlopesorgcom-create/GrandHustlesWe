@@ -18,3 +18,7 @@ next-env.d.ts
 # Playwright auth state (session cookies)
 tests/e2e/.auth/
 evidence/videos/*.mp4
+
+# Local state of Claude Code and Impeccable (permissions, hook consent, runtime files)
+.claude/settings.local.json
+.impeccable/config.local.json

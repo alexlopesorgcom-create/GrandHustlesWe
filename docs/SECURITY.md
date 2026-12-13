@@ -176,6 +176,7 @@ ya está probada:
 | Preview público con la demo sobre PostgreSQL ([DEPLOYMENT.md](DEPLOYMENT.md)) | Aceptado por el propietario | Cualquiera con el enlace puede entrar con la contraseña pública y cambiar los datos ficticios. No contiene datos reales ni claves de pago |
 | Dependencias | `npm audit --omit=dev`: 0 vulnerabilidades conocidas (2026-12-13) | Repetir en cada versión (`npm run audit:deps`) |
 | Auditoría externa | No realizada | Necesaria antes de cualquier declaración de cumplimiento |
+| Skills de Claude Code de terceros ([SKILLS.md](SKILLS.md)) | Revisadas; copias sin modificar fijadas en un commit; telemetría y *hook* de Impeccable desactivados; excluidas las de despliegue y tokens | El motor de Impeccable es un binario descargado de GitHub, verificado con SHA-256 pero no auditado: revisar cada actualización con `npm run skills:verify` y el diff de origen |
 
 ## Hallazgos en otros repositorios (solo lectura, sin cambios)
 

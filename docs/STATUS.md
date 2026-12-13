@@ -190,6 +190,7 @@ Detalle en [SECURITY.md](SECURITY.md).
 | Decisiones documentadas ([DECISIONS.md](DECISIONS.md)) | Hecho |
 | LCP, INP y CLS dentro del objetivo en el laboratorio ([PERFORMANCE.md](PERFORMANCE.md)) | Medido en laboratorio; datos de campo y GPU reales PENDIENTES DE PRUEBAS |
 | Monorepo con apps y paquetes | IMPLEMENTADO Y PROBADO |
+| Skills de Claude Code para diseño, movimiento, móvil y rendimiento ([SKILLS.md](SKILLS.md)) | IMPLEMENTADO, PENDIENTE DE PRUEBAS. La instalación está verificada; falta usarlas en una tarea real y ejecutar el motor de Impeccable |
 
 ## 22 · Entregables
 

@@ -64,6 +64,7 @@ pantalla de acceso: `demo-shinovare-2026`.
 | `node scripts/measure-performance.mjs` | Mide LCP, CLS, INP, TBT y FPS en `evidence/performance/` |
 | `node scripts/audit-ui.mjs [url]` | Revisa cada página en escritorio y teléfono: palabras pegadas, imágenes rotas, textos recortados y errores de consola |
 | `npm run audit:deps` | `npm audit` de las dependencias de producción |
+| `npm run skills:verify` | Comprueba las Skills de Claude Code de `.claude/skills/` frente a su lock ([SKILLS.md](docs/SKILLS.md)) |
 
 ## Variables de entorno
 
@@ -118,6 +119,7 @@ docs                     documentación técnica
 | [PERFORMANCE.md](docs/PERFORMANCE.md) | Objetivos frente a mediciones |
 | [TESTING.md](docs/TESTING.md) | Suites, cobertura y última ejecución |
 | [DEPLOYMENT.md](docs/DEPLOYMENT.md) | Preview en Vercel: qué se creó, verificación y límites |
+| [SKILLS.md](docs/SKILLS.md) | Skills de Claude Code: origen, licencias, revisión de seguridad y cómo activarlas |
 | [MOBILE.md](docs/MOBILE.md) | Arquitectura móvil (planificada) |
 | [REFERENCES.md](docs/REFERENCES.md) | Referencias visuales y originalidad |
 | [ROADMAP.md](docs/ROADMAP.md) | Las 10 fases y los próximos pasos |

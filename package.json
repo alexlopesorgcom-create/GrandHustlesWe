@@ -20,7 +20,8 @@
     "test:e2e": "playwright test --trace off",
     "tokens": "node scripts/build-tokens.mjs",
     "record:vertical": "node scripts/record-vertical.mjs",
-    "audit:deps": "npm audit --omit=dev"
+    "audit:deps": "npm audit --omit=dev",
+    "skills:verify": "node scripts/verify-skills.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

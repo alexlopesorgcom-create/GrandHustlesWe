@@ -24,3 +24,8 @@ playwright-report/
 docs/
 evidence/
 scripts/
+
+# Agent tooling: Claude Code skills and instructions, Impeccable settings
+.claude/
+.impeccable/
+CLAUDE.md

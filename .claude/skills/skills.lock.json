@@ -1,0 +1,371 @@
+{
+  "description": "Third-party Claude Code skills vendored as unmodified copies. Files listed under \"added\" are attribution files written here, not upstream content. Check with: node scripts/verify-skills.mjs",
+  "sources": {
+    "impeccable": {
+      "repo": "https://github.com/pbakaus/impeccable",
+      "commit": "6a5c946804d4429fbc04662917b5f1d1cd276be9",
+      "license": "Apache-2.0",
+      "skillVersion": "4.13.8",
+      "engineVersion": "0.1.42"
+    },
+    "emil": {
+      "repo": "https://github.com/emilkowalski/skills",
+      "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+      "license": "MIT"
+    },
+    "vercel": {
+      "repo": "https://github.com/vercel-labs/agent-skills",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "license": "MIT (declared in README.md; no LICENSE file upstream)"
+    }
+  },
+  "skills": {
+    "impeccable": {
+      "source": "impeccable",
+      "upstream": ".claude/skills/impeccable",
+      "added": [
+        "LICENSE",
+        "NOTICE.md"
+      ],
+      "files": {
+        "LICENSE": "02bb8c3b4e70190e3986c0404ad2fd8d639b4f534252d82379cc1b502b6d1812",
+        "NOTICE.md": "8c71f64b2cfcfedcb927ae7e3ef2220279f5c516611d3f5487b291add8cc1308",
+        "SKILL.md": "3f44b2b16f252a44909002a9d75c2007bc3046ad0cd29edaefaa558214b87dfd",
+        "reference/adapt.md": "ea9dfb9576f5f6566d488e3f2b9b3770e974e2b4b05d6e69724898f1e16845dd",
+        "reference/adapt.native.md": "acbeecbcbf6558d438ed4aec6b85027d72587bf181b8ae12d4dfbe8dce62e9a5",
+        "reference/android.md": "43780abcf10ac12a569d98001ae38af2b337727a0f7ce66268246ac1d54b5d34",
+        "reference/animate.md": "bd1e64ee59375a1d5c0529bc35fd02987d0dbc1418b9da97337ca09fd199a3a4",
+        "reference/audit.md": "e51a0fb4fceadfb4286020a9ef61a07fe6c6ec91bec08ec58dbd8aac496967fb",
+        "reference/audit.native.md": "4104fa0fb99352eb0a0768622b1eeffe970e10435ae72bcaef13cf783534b14d",
+        "reference/bolder.md": "7c8a1bc801a49c2c2e51765bb663d5b8bc5b3cd0021876844a5ded9e07c780cc",
+        "reference/clarify.md": "6c382f8283756e8a693d832b750f7e4cbff1ca5bdcc3825b2b4ef4da9f21876a",
+        "reference/colorize.md": "d1fbd55074abb2251bdaa03749d34acc42c38e46e47549f18f5848df57d43c42",
+        "reference/component-review.md": "6996198844d6459392b816e7bfb7d256f07b6884614e88069ffab5544b4886df",
+        "reference/craft-floor.md": "a4d75df8d960659913eb7ff665c319bfdc3afa19623e5403454560002fed90ab",
+        "reference/craft.md": "9205e222bc6565b37fb504ceec93233c2d2a456802b69d16e6b1c44723907c4c",
+        "reference/critique-rubric.md": "ba070404e3f61c62b40c25a5d096b803825408de12a0fbb559b1587c89692866",
+        "reference/critique.md": "b44f5876ae50b6714a553d1343c249082981c40d1851f8d898bbdb406472fb8b",
+        "reference/degraded/asset-producer.md": "153936d4487fd9bf495f50b96c0c4fee258144583192d7f040310fc08384a02d",
+        "reference/degraded/documenter.md": "5a175082e1357b20cbf25c965e18b520700aa441d9fdb76757cc43fc590b9305",
+        "reference/degraded/finish-reviewer.md": "905e318d3664baae7ac01afa8d52446e8e9aff92ed549a582cd71f6569411ae9",
+        "reference/degraded/manual-edit-applier.md": "b154f8c87b6b9fb824ccb37691acf2e08f8aab5e554317736d11089b169fe179",
+        "reference/degraded/motion-reviewer.md": "363003cd992724abdec08c30d54e79e33829d1938b5f875a7770be98d15e043f",
+        "reference/delight.md": "56500b1f9d2fcec8324d7f448d813048b5831a46d3feeb1055bd3eb17ec3660f",
+        "reference/distill.md": "a5702d46b5a17a38c555044439c2e76585848ee8c5a74b8470fa5de06aaa03f8",
+        "reference/doctor.md": "90d7ece9c5b92251aa743b4870cd63cff8f7d53b7afdebd2c3041b250b9f0fd1",
+        "reference/document.md": "128e9c4aa7fe727d0472c9911a55caea70f0d31419fd6a6d33f4558abef62992",
+        "reference/extract.md": "29044a3df6598786b2f9023af89aa6683b9745b7cd9a0c89386da2d0e50e0166",
+        "reference/generate.md": "c3b8edd1a54085ac5618a1901d1b99f91b834b5af912cbbe8e4af02fd0cf03b0",
+        "reference/harden.md": "98244db22d907a134cac0c94ffb829ba480ba61cfac67ae155ac2f46444da7c9",
+        "reference/hooks.md": "6cb747217b71272eccd292ed2723192d9d9d94c56901ca0773bc23f69bef9c2c",
+        "reference/init.md": "3c1796752131a680d6dc8ab4a19daca5b6b860057f071c07f6b73af1891212bc",
+        "reference/ios.md": "40c87038b5f75147a5952a96237acf312a327bf70c1bcd8e0a5f064625ae9668",
+        "reference/layout.md": "64802d14087fc96b38ef3881fef8098b36068d07f3b942031637b18eef3dd2af",
+        "reference/live-setup.md": "55b437e94bc847adee50315ce1ffe78267e11092cddc2a4dbba7ef15780cc423",
+        "reference/live.md": "049ce666304dd3de1e5760662734530144a86b0dc08d538c8e6bd6ffdbfed4ca",
+        "reference/mode-operate.md": "7a52dd7a94ee75f6ae89542c86a1b6e1d306812b16e0d9dbf12d4acad44d148b",
+        "reference/mode-persuade.md": "21e78c8a77badb3f83290cd4577ed3b24bd4dd3b57136d7da75733d4f3ee9ac0",
+        "reference/mode-read.md": "a569989e6a3d6453b4c45e9474e162a15cc54e11732ac6baa7990a6e7cccc0b5",
+        "reference/new-work-comp.md": "6fe21f324626a42545088b419aa0381f91cad89f370d9d6b1daa0e3ce354c38f",
+        "reference/new-work-world.md": "4225d3ca24e42f362354165f65d7602631e48732538d505d2eadfd6353722bdf",
+        "reference/new-work.md": "fff7969448c4b3df887a7ef526c1a23cce2542f4ec9fca78780a279fc957e5d9",
+        "reference/onboard.md": "9fa9e5cd55b00cc17ddf0d8053b8f238ad833d0d4527933257d9f1622833c8de",
+        "reference/operate.md": "66db3c97508195074f8dbaee1bf964dc69424c99d3d0ac2b65bc8ceac966e37f",
+        "reference/optimize.md": "7ecc07226fa99b198eba37ea57f3c3e2465a80cc65093f0098dc888f7ee27273",
+        "reference/overdrive.md": "3dcde0d10ba7098b8fc10557663ec10af3505d72cb78282e9a9168ade0ef1009",
+        "reference/polish.md": "904ca50027c9067b039b4ee7a6c31e2fa7d7df29c14b1b29ee433cc1372cc4c6",
+        "reference/quieter.md": "51592b206ae91048701d221391a1ecd9011c6a103ecf8f2c29d7c0896198ecf5",
+        "reference/region-map.md": "4ea8e05d0f88d24f182ad554da84317f90b9730e29fad262143ddf423a1f8645",
+        "reference/routing.md": "c6638f0adec12b106d12a9066140339f601c825185877251cedb3124c71e67c3",
+        "reference/shape.md": "e037e5165c316255fde107dadfbdd34aaf9064941c751a066bf57014d48e2317",
+        "reference/typeset.md": "1c6cf66f66276da34b52f059cf64bfbb1e4020bab27cc3fd11ce399e58edcb8f",
+        "reference/visualize.md": "1a17104f84a5631955e369a61dd5d82d466e2e8b39d2f4d1817959da64584328",
+        "scripts/VERSION": "a7f94bf3ea19f1e365fe391914734285127f1cd84e2bdfc74c244d81774910b6",
+        "scripts/command-metadata.json": "c6dcbeed7f13152205ca022c8f24d08683770835083f0a7325261c1c2d5f215c",
+        "scripts/data/font-index-failures.json": "835f19a0a3812f3652dd6979a2ce5597f654fd01f26e1b420b92d5f42b997ce4",
+        "scripts/data/font-index.json": "47edbdfaf27073c47033d1ac7dfee881be49e2dcbda7671d1157300481dde6da",
+        "scripts/engine-checksums.txt": "0f62be98c57525e90bf2775264b24c0fb2d672359c44b904893b1aed03df0a6e",
+        "scripts/impeccable": "417cb5fa7833da0c4e5342a5b7ee50df9e6eda406983f4410eff88ac3ec57f1a",
+        "scripts/impeccable.cmd": "9816c839c91200b3e23ddf3f82b851d92fccfd4faa2dbabdb87cea2cf019a83c",
+        "scripts/live-browser-dom.js": "4b379aff87ce0f485008a2b6a0dc711d00a869f5cf0ec2459279d6364fbf0c9e",
+        "scripts/live-browser-ignores.js": "ba8905ab865fde5162e34fc17eb80eba26cc990b319b14a6eed6ca89fd491897",
+        "scripts/live-browser-session.js": "e042339a54d4521fc47555b602013ed5b51410ec9d7d8878d99a526f5f237f68",
+        "scripts/live-browser.js": "32d7e87a6ed29afa8a46a08e086268ad20894ba9f838cf4da6fa9b1aa71b6a8b",
+        "scripts/modern-screenshot.umd.js": "bb36665889124a0b6e15f16045265737449c3bdcf2712cdb08af3cfa01563e2b"
+      }
+    },
+    "emil-design-eng": {
+      "source": "emil",
+      "upstream": "skills/emil-design-eng",
+      "added": [
+        "LICENSE"
+      ],
+      "files": {
+        "LICENSE": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+        "SKILL.md": "890c640904144ceb5ebc6cd6ba82453fb2f35f9df2b3dec14930c42a2f11e4d7"
+      }
+    },
+    "animate": {
+      "source": "emil",
+      "upstream": "skills/animate",
+      "added": [
+        "LICENSE"
+      ],
+      "files": {
+        "LICENSE": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+        "RECIPES.md": "129cddcba35dedacd307ef2de7f2c71e6d23efd9c1756dde44168241207581f9",
+        "SKILL.md": "ed1e7bf7433aa59516eeca9bd76f55fd2feb8ff9c40fcb04ee679a135ba571a6"
+      }
+    },
+    "animation-performance": {
+      "source": "emil",
+      "upstream": "skills/animation-performance",
+      "added": [
+        "LICENSE"
+      ],
+      "files": {
+        "LICENSE": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+        "SKILL.md": "fddda1077634eed8b4e1fdcfd52d47ae5f5d095d0d2610d65943a32a4eb1d099"
+      }
+    },
+    "choreograph": {
+      "source": "emil",
+      "upstream": "skills/choreograph",
+      "added": [
+        "LICENSE"
+      ],
+      "files": {
+        "LICENSE": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+        "RECIPES.md": "c256ff760f42d905b19f97becd2c0caaf40a95b41b49770c973281374c9600cf",
+        "SKILL.md": "1f8de7bc468529709fee8ff8be25c0228012b4780f332cb04071b44262c7d2f6"
+      }
+    },
+    "interrupt-ui": {
+      "source": "emil",
+      "upstream": "skills/interrupt-ui",
+      "added": [
+        "LICENSE"
+      ],
+      "files": {
+        "LICENSE": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+        "SKILL.md": "4a6b1d898a91b5a2c55ebfc048f6841aff02d391ed10c0012b4fa9936eab344a"
+      }
+    },
+    "fix-layout-shift": {
+      "source": "emil",
+      "upstream": "skills/fix-layout-shift",
+      "added": [
+        "LICENSE"
+      ],
+      "files": {
+        "CATALOG.md": "f283431a0660940023155c79b1d09257567083a3ad64cc8be68e98d2972ffd05",
+        "LICENSE": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+        "SKILL.md": "c21a7b2edf1628baf16bdb55daee5f170d4d7aae77c82244aa3f04f58fae366c"
+      }
+    },
+    "mobile-native": {
+      "source": "emil",
+      "upstream": "skills/mobile-native",
+      "added": [
+        "LICENSE"
+      ],
+      "files": {
+        "LICENSE": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+        "SKILL.md": "a0dd9059ed4a18a3c0cb4f18eb09d0008d184aa30329e4dc7ef17312e04ee860"
+      }
+    },
+    "gestures": {
+      "source": "emil",
+      "upstream": "skills/gestures",
+      "added": [
+        "LICENSE"
+      ],
+      "files": {
+        "LICENSE": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+        "SKILL.md": "a5eed4d371a44e9e1f530dd266d8ba047dafb6f1a5a4b17b1e4bd842a6c5ed9f"
+      }
+    },
+    "improve-animations": {
+      "source": "emil",
+      "upstream": "skills/improve-animations",
+      "added": [
+        "LICENSE"
+      ],
+      "files": {
+        "AUDIT.md": "90312d201cd8ce7dc8add4147570cd47cdb6c901e9980951d9f7b4851b738524",
+        "LICENSE": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+        "PLAN-TEMPLATE.md": "e25250c49937e183cca5bc42a057d9f5407a0cacd30d0aad1a4b6d59d7b2a844",
+        "SKILL.md": "08167a984f84fcadc798ae4e140f1042dafd3bd93669288292643582ea4af948"
+      }
+    },
+    "review-animations": {
+      "source": "emil",
+      "upstream": "skills/review-animations",
+      "added": [
+        "LICENSE"
+      ],
+      "files": {
+        "LICENSE": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+        "SKILL.md": "2528efb498ee4740a33039c2101b5aa2b800deeb969bf87c28fb20daac062b1a",
+        "STANDARDS.md": "2d2c28e9fe98dd55a879bafa1684827c812eb31f6b63fe578141d3978ddc664e"
+      }
+    },
+    "remove-animations": {
+      "source": "emil",
+      "upstream": "skills/remove-animations",
+      "added": [
+        "LICENSE"
+      ],
+      "files": {
+        "LICENSE": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+        "SKILL.md": "31a729f8956b9823457ac88cd4d9e0a347858c26a5a67ca9a2aad6615c500894"
+      }
+    },
+    "pick-ui-library": {
+      "source": "emil",
+      "upstream": "skills/pick-ui-library",
+      "added": [
+        "LICENSE"
+      ],
+      "files": {
+        "LICENSE": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+        "SKILL.md": "fc593ba5f77132c48866fe6c715795934f553286ded19553306d41a9aa1a41b2"
+      }
+    },
+    "vercel-react-best-practices": {
+      "source": "vercel",
+      "upstream": "skills/react-best-practices",
+      "added": [
+        "LICENSE"
+      ],
+      "files": {
+        "LICENSE": "9568ab8ac31df02e0ffc26dfa41aa93efb5dfdd32be9e90c90c2787d6db51dbb",
+        "README.md": "6faf4b01162000dcecd4cea1fd09af7013542fe9bacb5b35044d403e097784a9",
+        "REFERENCE.md": "fc93e7421177bbf869cce892bc60a6c83a4517d974bc3bf65c4e2c1e58a6ccf6",
+        "SKILL.md": "0d00155e1626c715a89a7d006f46b388df2bbe955cf46f67ca05dce49babeec5",
+        "metadata.json": "c4e18bac3290fbe1b471a605867d4df68b03144ea26b8befdbe8f9d8fd124354",
+        "rules/_sections.md": "01c59969e4e867f0708c8f8ef9c6d87fab9a07d0586244f429ff84013db8a115",
+        "rules/_template.md": "99df2a3ea088c6c22de2484ddc7e964d0e9923846f44c63380343ecc64455442",
+        "rules/advanced-effect-event-deps.md": "55ed8f9f27a1bff803d6fa55828176207714b02123cbb97ddb8a90d88024a723",
+        "rules/advanced-event-handler-refs.md": "a3097edeecfb2ff6851cd66ed8cdf0617c3c88180504bee824aa6e75a215bbbc",
+        "rules/advanced-init-once.md": "3e4dc22173eb0e2b6dcf583e3babd862b8696328f8f59aee7c4d746c5bc05f6c",
+        "rules/advanced-use-latest.md": "8a3f64dfe5a77d1564248faf17fe662ae75b55d497a243cb30b38eb07ccbbf9a",
+        "rules/async-api-routes.md": "523338540d73427dc14c0cbb19f2741ebccdf8b105a7b2c1b33d2905cf237a42",
+        "rules/async-cheap-condition-before-await.md": "03107c1f70a293cd58a8abc5474c5548e20ea4efdf01b6d45aae7ad0ac1cb32c",
+        "rules/async-defer-await.md": "f3c142d090615abdcc99d31c123be37b31f0f1ed8d9ec9f7789a3bc6883ae0fb",
+        "rules/async-dependencies.md": "16ef469f877e30c6b8e1e1b4bc3e527312fa3c6318cb785a4eca186ea236131a",
+        "rules/async-parallel.md": "6d2f841896279e976dfcdc1ac89e70771ac188baadfd43c096b5706cb838b961",
+        "rules/async-suspense-boundaries.md": "de05fedac2eb7ae563b887b5a424464ec3dfaf84e5b7797467ebe2a796ac8afc",
+        "rules/bundle-analyzable-paths.md": "62090b5c815fd71bf1133dce754f51abc16a9456d0ccd025fd627de27726e92a",
+        "rules/bundle-barrel-imports.md": "e648f6d54525f07a691357040ca5bff6ea3424788a91ff63812adb29622a671b",
+        "rules/bundle-conditional.md": "09c8259c3efb04fc0abb8e412ccbda217c222ae8118516283e571c995fe3a7d4",
+        "rules/bundle-defer-third-party.md": "3719fb47b191e8db4fe22686ec88448ad5af9e6838585425abbe103d0b642e37",
+        "rules/bundle-dynamic-imports.md": "401817a7369f315fc5a68a1095742ff7d53d0461906880dc9d64a41495ee1986",
+        "rules/bundle-preload.md": "d1f7cc28da7cd5ab249acd287edc5b761afcfb194e9cb62cd44c5f3543db2de2",
+        "rules/client-event-listeners.md": "242a873349febc1ce685e85617994784dbab92c2eaa68aed7fed5a83e7680e93",
+        "rules/client-localstorage-schema.md": "0fb7cdf9dc93fdf22f87e3669f953fb9d4ac9b0be42eec4a29fe9a2560610b88",
+        "rules/client-passive-event-listeners.md": "1f35016f9053de69e884ee9be00654e37979c2ca85f5e57764dc2626ff7acb4b",
+        "rules/client-swr-dedup.md": "644652c39c6cc00de8d1c77a7273612e868dc3f7edda30764164c12ec0f764a3",
+        "rules/js-batch-dom-css.md": "480b891b9eaf96e929dc1e964274a4828e3a78009b7d00ccd965a0d425215959",
+        "rules/js-cache-function-results.md": "3daaa11d24f4295cb6be8bc6f407f2ce83cc7b5bd1f0e68891ea8ab835721dc7",
+        "rules/js-cache-property-access.md": "73e47431e74878a927061bf0ddc7cd91a7556cb35d2573f3421e82300d9ae311",
+        "rules/js-cache-storage.md": "11b826b0433898c1ece2d3547010d8e77db9fb240185748c45db91493de9b6cc",
+        "rules/js-combine-iterations.md": "71add08aeeb43091d4ff4c0b2842cce8b4bdef8ad3e732cc034bb5a84827e746",
+        "rules/js-early-exit.md": "925ce5ce87f3347186ca62212f29cc6baa2b8c85a96d2720ad07c3d0abf781c0",
+        "rules/js-flatmap-filter.md": "9e5b166a41914d975bef7635467f8fb32cd98b5c3126c0bc6f163490812fb5f0",
+        "rules/js-hoist-regexp.md": "f9e9aef2f7c2307dd7310f283df85dcada45fc43e9bb941b0c3aa414dec21ec4",
+        "rules/js-index-maps.md": "5df1bdc2cfabb2c98abd55d26762e5c18189535c2e686184f426082e62920391",
+        "rules/js-length-check-first.md": "8b54a311c826b299272f29187fc58bc55772a04c4a72eeb29456ee96dc9fc624",
+        "rules/js-min-max-loop.md": "87dfb67e2f39df6ad8bcfb5b78c5fb364d3c07554ad188a202408d99f3763421",
+        "rules/js-request-idle-callback.md": "ee08f83905b4011abbc33d594033157d77561b5bbd9b36b04f0f409581ffec32",
+        "rules/js-set-map-lookups.md": "a7fd781a6ba9ad49065961b6f9a90ef486bf6b648390e1a08704025f98e1642b",
+        "rules/js-tosorted-immutable.md": "d0a5e1b0fec48a0a81397957e2f068e224329f7c42cb5feeed8aae6fa64025e8",
+        "rules/rendering-activity.md": "1e5e7eaf3555e61d6a2e900089c676527d26259501db5594f59544b6c664f85a",
+        "rules/rendering-animate-svg-wrapper.md": "9c6ae0ca7a51434e803887c64cded760956579a1452ccb80a461a03f9c937c77",
+        "rules/rendering-conditional-render.md": "2ec2fa23c4148285144687050c52369adba3da2fbe3d486f8d3e0aad8f06f2bc",
+        "rules/rendering-content-visibility.md": "64eee6d5b916fe74df33363994b27fc7f71bea3bcedc7ee04bda23107ca3e6e4",
+        "rules/rendering-hoist-jsx.md": "93b229560fae92005ed9a2a829064607b39b2e984e92d221d05b2d41df2b7c0e",
+        "rules/rendering-hydration-no-flicker.md": "dc7ab358c67c177bca6e6f360fbc935ebe4efa928c0ba3ebd3f9f3d9e2000ca3",
+        "rules/rendering-hydration-suppress-warning.md": "915bacb934e2927d84b37a3f3d225a47b309ac8f9e494ed2bcb66ce07c5676a2",
+        "rules/rendering-resource-hints.md": "351b1095d641717b930f1b2253282b7120af3023bc74e06c17675168d4286864",
+        "rules/rendering-script-defer-async.md": "4cea07b7875ba7fc2c7465ff23b63a2bb334f90aaf2d9293d38d67b05fdb32ab",
+        "rules/rendering-svg-precision.md": "ed468533f6e95f622859c884b122cf21f9f593ed6bb3d500a54de4b9f9bcb9fb",
+        "rules/rendering-usetransition-loading.md": "3a1249c3f13026b6f54ab5712c388df219d6af01b12aa542749acd99a46f4bc1",
+        "rules/rerender-defer-reads.md": "234050a77faf50cb306be10a9e15bd4421134ab5907e75f13e6d78e2bd262dc9",
+        "rules/rerender-dependencies.md": "17eb5830956fb56486fd3cfc7431f5849d39751730c05ad9e77dd4f0c27169c5",
+        "rules/rerender-derived-state-no-effect.md": "cb11ec76f50aa7b6847269f02d79b120c889a30d9ecd2c1d578f75144419c77a",
+        "rules/rerender-derived-state.md": "1c326bb67b01fb084eb00c8911b0a7cff54681c2315b629f88e49b64eaa6481d",
+        "rules/rerender-functional-setstate.md": "5e68df6b2ae8058e67f476ff1ac67bde159f5a9d18df439e46eabcdeb7b52e58",
+        "rules/rerender-lazy-state-init.md": "4ae844740f266fc8cbf050701230286624a2440ec5be67b9a63d9edc3c580573",
+        "rules/rerender-memo-with-default-value.md": "81c47476564ad8a79fc68fc442734255ca7d6829424359464503fda0a9f9a0dd",
+        "rules/rerender-memo.md": "1f258990c2f27ff6256b3cc5c43300631bb3f0d81f749aed08d07fcdcc131dd1",
+        "rules/rerender-move-effect-to-event.md": "abc2cbf167bee056743023351e96806a411d3398da8802093620aecf0721f029",
+        "rules/rerender-no-inline-components.md": "1cc32907a770272524ba682eef9e7efdd8ad4533b6f89b718a1fcd7d1d0eb6a3",
+        "rules/rerender-simple-expression-in-memo.md": "5bdcf2d1558ba5204e643c887b7b4060f89630969425651eb68e96427d97f800",
+        "rules/rerender-split-combined-hooks.md": "6f45d703343484ef9acef9388397f3642966ae6a5a258899a0cf1f9977cfbf6c",
+        "rules/rerender-transitions.md": "60f4033909a62df5e5b8c601494f9e50a562e2f8c1c2d81eac24f38142265f1c",
+        "rules/rerender-use-deferred-value.md": "8c3579576a61a949884167745dcfaf1d5426ba305cc61fd0a79602d70fda4909",
+        "rules/rerender-use-ref-transient-values.md": "f1a649af9d1d0b5c762f6c9c4c1c70c90d7df82aa10296ee87aadb78c1b76c54",
+        "rules/server-after-nonblocking.md": "d0b8d24a3db9f0f65f9e2bddbf230b0e03a5f60e1229d93a4a18f5e7a991c7c2",
+        "rules/server-auth-actions.md": "a2ca8aa102839251c7971ec784560fab943c20b36fe6f80365d4110c13260c23",
+        "rules/server-cache-lru.md": "1924b64561841923b88a657085097a0aeba3e0ba2d5470b9f5c15cc10d6ae70f",
+        "rules/server-cache-react.md": "fddeea6c870bb3da4134b61d54b7d09b83d2603f929b7547cd3dc1dc269edd5c",
+        "rules/server-dedup-props.md": "c2747424cdac46be62f835f245a0aa887b0090b416d28e2ac8676702645eeb37",
+        "rules/server-hoist-static-io.md": "5abea4dd882b13661bd5f7dfb93f9e547d5f08176c61c448ade91b210ed5d49f",
+        "rules/server-no-shared-module-state.md": "4d869bf1cd2f1632e5ca4c0e64b1cf0e71c5f5a0f940bc8a22174d205e735ed7",
+        "rules/server-parallel-fetching.md": "569a2e9fc04f9606686cd75c5894ef8781b502786a7fffe241396846c7733472",
+        "rules/server-parallel-nested-fetching.md": "ad5d9656984d4a959997a2367bf59cc6632297b4634a1dd13a087939d83f30b3",
+        "rules/server-serialization.md": "f4c7d68b29c82381baad059c4a7f09e868e71ec9c3115a26ad3ae7d24c0dfe1f"
+      }
+    },
+    "vercel-react-view-transitions": {
+      "source": "vercel",
+      "upstream": "skills/react-view-transitions",
+      "added": [
+        "LICENSE"
+      ],
+      "files": {
+        "LICENSE": "5336ac00a934dd17441767c72afcdbfef164c9706a6e54ee280d0b2a1f736386",
+        "README.md": "2b959727bb85eb94ea0e1223c3aa694160903a00b673f0510abc1833651f3900",
+        "REFERENCE.md": "8b7fda2b09714504e8d692c1d21bb16940ffeab70a411544c83294a552401db9",
+        "SKILL.md": "1a7db5ba5ee3dfd31f213568f95e5c5d6d7bb37b3db2b56ca8ece53a4f1e472a",
+        "metadata.json": "b1a5ae09f3904dc83dab79f518d033bd98f1e2f55caabfdb5beeeaaf0ca5e4c2",
+        "references/css-recipes.md": "f4a5b92a7aad6befd2779e498ab04311277f179b240d2170f0a68a1444024d51",
+        "references/implementation.md": "87687de5fa2f775a6b5134ee02863ebede9ee6bc42ea8ed99bd53aa5325e78f4",
+        "references/nextjs.md": "f926a645d5e4c62fcc2d5832be0f3ad048f2ee1d17f8476324e2bc407e4b3a07",
+        "references/patterns.md": "da24d7f37c7e6b8ecbcf05525ef613d8f5be94655c233d6fa62833c8a746604f",
+        "references/troubleshooting.md": "aa6811d276dcf06dcc9aba90d1e11e1d0a29146604bf7c89a9e93a6fa8883c7a"
+      }
+    },
+    "web-design-guidelines": {
+      "source": "vercel",
+      "upstream": "skills/web-design-guidelines",
+      "added": [
+        "LICENSE"
+      ],
+      "files": {
+        "LICENSE": "65fcb7314b5609eca7f707374f46a4a60dd5c4e258464e113b837935b1699455",
+        "SKILL.md": "360b1240acfffa95e76373db9f837a1f28aba8f6d4c361e3d588be0eaefaa070",
+        "references/command.md": "d246b026f4f29b5823a9cc857f9edf3d2507002e055e32040cadeaf3b38e0234"
+      }
+    }
+  },
+  "excluded": {
+    "deploy-to-vercel": "Deploys to Vercel; deployments follow docs/DEPLOYMENT.md and production needs the owner's authorization.",
+    "vercel-cli-with-tokens": "Manages Vercel projects and environment variables with access tokens.",
+    "vercel-optimize": "Reads metrics and usage from the Vercel account; needs account access and is out of scope for now.",
+    "vercel-composition-patterns": "Component architecture, not design, motion or performance.",
+    "vercel-react-native-skills": "React Native; the mobile apps are still planned (docs/MOBILE.md).",
+    "writing-guidelines": "Prose review, not requested.",
+    "animate-expo": "Expo and React Native; the mobile apps are still planned.",
+    "write-swift": "Swift, not part of this stack.",
+    "ask-sonner": "Sonner is not a dependency of this project.",
+    "apple-design": "Overlaps with emil-design-eng, gestures and animation-performance.",
+    "find-animation-opportunities": "Overlaps with improve-animations and /impeccable animate.",
+    "break-ui": "Adds a demo-data toggle to the UI under test; can be added when edge-case testing starts.",
+    "prototype": "Builds variant pickers inside the app; overlaps with Impeccable.",
+    "learn-taste": "Writes rules into DESIGN.md or new skills; can be added later.",
+    "ask-emil": "Router over the whole emilkowalski/skills repository, including skills not installed here.",
+    "animation-vocabulary": "Glossary; not needed for the tasks in scope."
+  }
+}

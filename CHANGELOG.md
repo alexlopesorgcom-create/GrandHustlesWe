@@ -4,6 +4,26 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 semántico. Todo el trabajo está en la rama `claude/shinovare-project-genesis-ulsneq`; `main` no se
 ha tocado.
 
+## [Sin publicar]
+
+### Añadido
+
+- **Skills de Claude Code** en `.claude/skills/`: Impeccable, 12 de Emil Kowalski y 3 de Vercel.
+  - Son copias sin modificar, fijadas en un commit, con su licencia.
+  - Se revisaron sus instrucciones, licencias, scripts y red antes de instalarlas.
+  - Se excluyeron las que despliegan o manejan tokens.
+  - Detalle en [docs/SKILLS.md](docs/SKILLS.md).
+- `CLAUDE.md`: reglas del proyecto y qué Skill usar en cada tarea.
+- `.impeccable/config.json`: telemetría y *hook* de diseño de Impeccable desactivados.
+- `scripts/verify-skills.mjs` (`npm run skills:verify`): comprueba huellas SHA-256, metadatos,
+  licencias y exclusiones frente a `.claude/skills/skills.lock.json`.
+- `.gitattributes` guarda las Skills sin convertir finales de línea.
+
+### Cambiado
+
+- `.gitignore` excluye el estado local de Claude Code y de Impeccable.
+- `.vercelignore` no sube `.claude/`, `.impeccable/` ni `CLAUDE.md`.
+
 ## [0.1.1] — 2026-12-13 · PostgreSQL real y Preview en Vercel
 
 ### Añadido
