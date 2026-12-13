@@ -6,6 +6,9 @@ const variants = {
   https: securityHeaders({ dev, https: true }),
   http: securityHeaders({ dev, https: false }),
 };
+// Vercel previews (and any other non-production Vercel environment) hold demo data under a
+// public link: keep them out of search engines. Production and self-hosted servers are unaffected.
+const noindex = !!process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production';
 
 /** Security headers on every document and API response (static assets excluded by matcher). */
 export function proxy(req: NextRequest) {
@@ -16,6 +19,7 @@ export function proxy(req: NextRequest) {
   headers.set('x-shv-path', req.nextUrl.pathname);
   const res = NextResponse.next({ request: { headers } });
   for (const h of variants[https ? 'https' : 'http']) res.headers.set(h.key, h.value);
+  if (noindex) res.headers.set('X-Robots-Tag', 'noindex, nofollow');
   return res;
 }
 
