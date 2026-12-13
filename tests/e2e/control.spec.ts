@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { apiFromPage, authFile, makePhoto, watchErrors } from './helpers';
 
 /**
@@ -7,6 +7,13 @@ import { apiFromPage, authFile, makePhoto, watchErrors } from './helpers';
  * persisted on the server (reload or a second page), not just a 200 response.
  */
 test.use({ storageState: authFile('owner') });
+
+type ListedProduct = { id: string; name: string; priceCents: number; imageId: string | null };
+async function products(page: Page): Promise<ListedProduct[]> {
+  const r = await apiFromPage(page, '/api/control/products');
+  expect(r.status).toBe(200);
+  return (r.body as { products: ListedProduct[] }).products;
+}
 
 test('resumen: datos reales, integraciones con su estado real', async ({ page }) => {
   const w = watchErrors(page);
@@ -25,6 +32,10 @@ test('productos: precio, inventario, foto, flor nueva y agotado llegan a la tien
   await page.goto('/control/productos');
   const target = 'Rosa Carmesí';
   const row = page.getByRole('row', { name: new RegExp(target) });
+  // A preview keeps its database between runs: note what this test changes so that it can put
+  // it back at the end, as the editor test does.
+  const roseBefore = (await products(page)).find((p) => p.name === target)!;
+  expect(roseBefore).toBeTruthy();
 
   // Price — saved on Enter, persisted after reload.
   const price = page.getByLabel(`Precio de ${target}`);
@@ -85,6 +96,19 @@ test('productos: precio, inventario, foto, flor nueva y agotado llegan a la tien
   const shopAfter = await context.newPage();
   await shopAfter.goto('/lab/flora');
   await expect(shopAfter.getByRole('button', { name: `Añadir una ${name}` })).toBeDisabled();
+
+  // Leave the demo as it was: the rose gets its price and photo back, the test stem is archived
+  // (archived products leave the shop; nothing is deleted).
+  const stem = (await products(page)).find((p) => p.name === name)!;
+  const restored = await apiFromPage(page, `/api/control/products/${roseBefore.id}`, {
+    method: 'PATCH',
+    body: { priceCents: roseBefore.priceCents, imageId: roseBefore.imageId },
+  });
+  expect(restored.status).toBe(200);
+  const archived = await apiFromPage(page, `/api/control/products/${stem.id}`, { method: 'PATCH', body: { status: 'archived' } });
+  expect(archived.status).toBe(200);
+  await shopAfter.reload();
+  await expect(shopAfter.getByRole('button', { name: `Añadir una ${name}` })).toHaveCount(0);
   await shopAfter.close();
   w.expectNone();
 });
