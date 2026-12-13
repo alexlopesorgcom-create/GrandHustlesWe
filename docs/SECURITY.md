@@ -113,6 +113,9 @@ Pruebas:
 - `Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(self), usb=(), interest-cohort=()`
 - `Strict-Transport-Security: max-age=63072000; includeSubDomains` cuando la petición llega por
   HTTPS
+- `X-Robots-Tag: noindex, nofollow` en los entornos de Vercel que no son de producción (los Preview
+  tienen datos de demostración bajo un enlace público). Verificado a mano en el Preview; ninguna
+  prueba automática lo cubre
 
 **Limitación conocida: `'unsafe-inline'` en `script-src` y `style-src`.**
 
@@ -124,7 +127,9 @@ Pruebas:
   - Solo hay cuatro `dangerouslySetInnerHTML`, todos con contenido propio y fijo: el script previo al
     pintado, la decisión de la intro, y el JSON-LD con `<` escapado.
   - React escapa todo lo demás.
-  - No se carga ningún script de terceros.
+  - No se carga ningún script de terceros. En los Preview, Vercel inyecta su barra de herramientas
+    (`vercel.live`); la CSP la bloquea, así que está desactivada en el proyecto
+    (`enablePreviewFeedback: false`) en lugar de abrir la CSP a otro origen.
 - Plan: CSP con *nonce* para las rutas dinámicas de Control (las que tienen datos de clientes), y
   hashes para el script de la intro. Estado: PLANIFICADO.
 
@@ -168,7 +173,8 @@ ya está probada:
 | Sin MFA ni restablecimiento de contraseña por correo | PLANIFICADO | TOTP/WebAuthn; enlace de un solo uso por correo (requiere Resend) |
 | Imágenes guardadas en la base de datos | Funciona con límites (4 MB) | Almacenamiento de objetos S3/R2/Supabase Storage (PENDIENTE DE CREDENCIALES) |
 | Contraseña de la demo pública | Intencional | Solo existe con la base de datos efímera o `SHINOVARE_DEMO=1`; en producción se define `DATABASE_URL` y se crean usuarios reales |
-| Dependencias | `npm audit`: 0 vulnerabilidades conocidas (2026-12-12) | Repetir en cada versión (`npm run audit:deps`) |
+| Preview público con la demo sobre PostgreSQL ([DEPLOYMENT.md](DEPLOYMENT.md)) | Aceptado por el propietario | Cualquiera con el enlace puede entrar con la contraseña pública y cambiar los datos ficticios. No contiene datos reales ni claves de pago |
+| Dependencias | `npm audit --omit=dev`: 0 vulnerabilidades conocidas (2026-12-13) | Repetir en cada versión (`npm run audit:deps`) |
 | Auditoría externa | No realizada | Necesaria antes de cualquier declaración de cumplimiento |
 
 ## Hallazgos en otros repositorios (solo lectura, sin cambios)

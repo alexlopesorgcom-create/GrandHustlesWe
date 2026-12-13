@@ -20,12 +20,12 @@ directiva). Los estados usan el vocabulario de [STATUS.md](STATUS.md).
 
 Priorizados por valor y dependencias. Cada uno indica si requiere autorización.
 
-1. **Publicar la rama** en GitHub, en cuanto se resuelva el acceso (bloqueo B1).
+1. ~~**Publicar la rama** en GitHub~~: hecho el 2026-12-13.
 2. **GrandHustlesApp**: retirar la confirmación de pago falsa y rotar claves. *Requiere
    autorización.*
-3. **Entorno de prueba desplegado**: Vercel, Supabase (`DATABASE_URL`),
-   `SHINOVARE_ENCRYPTION_KEY` y Upstash para los límites de frecuencia. *Requiere autorización:
-   gasto y publicación.*
+3. **Entorno de prueba desplegado**: el Preview en Vercel con Neon PostgreSQL ya existe
+   ([DEPLOYMENT.md](DEPLOYMENT.md)). Falta `SHINOVARE_ENCRYPTION_KEY` (cuando se conecte OAuth) y
+   un almacén compartido para los límites de frecuencia (Upstash). *Requiere autorización: gasto.*
 4. **Claves de prueba de Stripe y Square**:
    - cobro de prueba de extremo a extremo con webhooks reales;
    - ruta de retorno de OAuth de Square;

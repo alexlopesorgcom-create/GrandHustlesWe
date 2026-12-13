@@ -4,6 +4,48 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 semántico. Todo el trabajo está en la rama `claude/shinovare-project-genesis-ulsneq`; `main` no se
 ha tocado.
 
+## [0.1.1] — 2026-12-13 · PostgreSQL real y Preview en Vercel
+
+### Añadido
+
+- **Preview en Vercel** en un proyecto nuevo y separado, `shinovare-genesis`, con Neon PostgreSQL
+  gratuito conectado solo a Preview: <https://shinovare-genesis-preview-grand-hustles.vercel.app>.
+  Ningún despliegue de producción ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
+- **Pruebas contra PostgreSQL real** (`6b25950`), opcionales: conexiones cerradas por el servidor,
+  cuatro instancias que arrancan a la vez, rol sin privilegios de superusuario con RLS forzada y
+  sesiones compartidas entre instancias.
+- `X-Robots-Tag: noindex, nofollow` en los entornos de Vercel que no son de producción (`e9bdf02`).
+- `.vercelignore`: solo se sube lo que la aplicación necesita (`b4c9833`).
+- `scripts/audit-ui.mjs`: revisión de interfaz de solo lectura, en escritorio y teléfono, que encuentra
+  palabras pegadas, imágenes rotas, textos recortados y errores de consola.
+
+### Cambiado
+
+- El estado del almacenamiento en Control refleja lo que el servidor comprobó al arrancar:
+  «Conectada · verificada al iniciar» solo con PostgreSQL (`6b25950`).
+- Los textos de la demo dicen si la base de datos es temporal o compartida (`6b25950`).
+- La prueba de productos devuelve la tienda a su estado al terminar, como ya hacía la del editor
+  (`6828571`).
+- Las capturas de `evidence/screenshots/` se tomaron del Preview. El script espera a que terminen
+  las animaciones antes de capturar.
+
+### Corregido
+
+- **Caída del proceso** cuando PostgreSQL cerraba una conexión inactiva (`57P01`): el *pool* no
+  tenía manejador de errores (`6b25950`).
+- **Siembra y migraciones concurrentes**: varias funciones que arrancan a la vez sobre una base
+  vacía podían migrar y sembrar al mismo tiempo. Ahora se turnan con bloqueos *advisory*, y una
+  prueba comprueba que solo una siembra (`6b25950`).
+- **Contraste** de las filas agotadas de Flora, por debajo de AA (`6b25950`).
+- **Teléfono**: la tarjeta de la base de datos desbordaba Control con PostgreSQL; nombres de
+  variables partidos a mitad de palabra (`6b25950`).
+- **Compilación en Vercel**: faltaba TypeScript en el espacio de trabajo de la aplicación
+  (`6b57fe5`).
+- **Flora**: la barra inferior mostraba «Guardardiseño». Las pruebas comprobaban el nombre
+  accesible, no el texto visible; ahora comprueban también este (`2b1b0c5`).
+- **Errores de consola en Vercel**: la barra de herramientas de Vercel cargaba un script que la CSP
+  bloquea. Se desactivó la barra en el proyecto y no se relajó la CSP.
+
 ## [0.1.0] — 2026-12-12 · Project Genesis
 
 Primera versión del monorepo. Estado detallado en [docs/STATUS.md](docs/STATUS.md).

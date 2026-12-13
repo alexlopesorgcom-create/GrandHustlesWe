@@ -1,6 +1,6 @@
 # Estado del proyecto — funciones reales, pendientes y bloqueos
 
-Fecha: 2026-12-12 · Rama: `claude/shinovare-project-genesis-ulsneq`
+Fecha: 2026-12-13 · Rama: `claude/shinovare-project-genesis-ulsneq`
 
 ## Estados
 
@@ -155,6 +155,7 @@ Detalle en [SECURITY.md](SECURITY.md).
 |---|---|
 | Contraseñas con scrypt, sesiones opacas, CSRF, bloqueo, cabeceras y CSP, validación, archivos, cifrado en reposo, webhooks | IMPLEMENTADO Y PROBADO |
 | Límites de frecuencia compartidos entre instancias | PENDIENTE DE CREDENCIALES (almacén compartido) |
+| `X-Robots-Tag: noindex` en los entornos de Vercel que no son de producción | IMPLEMENTADO, PENDIENTE DE PRUEBAS (verificado a mano en el Preview) |
 | CSP sin `'unsafe-inline'` | PLANIFICADO |
 | MFA y restablecimiento de contraseña | PLANIFICADO |
 | Certificaciones (PCI DSS, SOC 2, ADA) | **No se declaran**; requieren auditoría externa |
@@ -195,34 +196,46 @@ Detalle en [SECURITY.md](SECURITY.md).
 | Entregable | Dónde | Estado |
 |---|---|---|
 | Código funcional | Este repositorio | Ver arriba |
-| Rama de desarrollo | `claude/shinovare-project-genesis-ulsneq` | **Bloqueo**: el envío a GitHub responde 403 (ver abajo); se entrega además un *bundle* de Git |
+| Rama de desarrollo | `claude/shinovare-project-genesis-ulsneq` | En GitHub desde el 2026-12-13. `main` no se ha tocado |
+| Enlace de demostración | <https://shinovare-genesis-preview-grand-hustles.vercel.app> ([DEPLOYMENT.md](DEPLOYMENT.md)) | Preview de Vercel con PostgreSQL (Neon). 77 de 77 E2E contra el enlace. **No es producción** |
 | Sistema de diseño | `packages/design-system`, `/signature`, [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) | IMPLEMENTADO Y PROBADO |
 | Biblioteca de animaciones | `packages/motion-engine`, `packages/three-engine` | IMPLEMENTADO Y PROBADO |
 | Página corporativa renovada | `/`, `/en` | IMPLEMENTADO Y PROBADO |
 | Aplicación insignia | `/lab/flora` | IMPLEMENTADO Y PROBADO |
 | Infraestructura empresarial por fases | `packages/core`, `packages/database`, `/control` | IMPLEMENTADO Y PROBADO |
 | Integraciones verificadas | Adaptadores verificados con pruebas | Conexión real PENDIENTE DE CREDENCIALES |
-| Pruebas automatizadas | [TESTING.md](TESTING.md) | 119 unitarias y 77 E2E |
-| Capturas | `evidence/screenshots/` (22 de escritorio y 8 de teléfono) | Hecho |
+| Pruebas automatizadas | [TESTING.md](TESTING.md) | 120 unitarias, 4 más contra PostgreSQL real (opcionales) y 77 E2E |
+| Capturas | `evidence/screenshots/` (22 de escritorio y 8 de teléfono, tomadas del Preview) | Hecho |
 | Video vertical 9:16 | `evidence/videos/` (se genera con `npm run record:vertical`) | Hecho localmente; no se versiona en Git |
 | Documentación técnica | `docs/` | Hecho |
 | Registro de cambios | [CHANGELOG.md](../CHANGELOG.md) | Hecho |
 | Estimación de costos | [BUSINESS-MODEL.md §4](BUSINESS-MODEL.md#4-estimación-de-costos-de-operación) | Hecho |
-| Enlace de demostración | — | **Bloqueo**: publicar requiere autorización y una cuenta de alojamiento. Se ejecuta en local con `npm run build && npm start` |
 
 ## Bloqueos
 
 | # | Bloqueo | Efecto | Cómo se resuelve |
 |---|---|---|---|
-| B1 | **Envío a GitHub rechazado (403)**: «Claude doesn't have GitHub access» para GrandHustlesWe | La rama solo existe en este entorno y en el *bundle* entregado | Instalar la aplicación de GitHub de Claude en el repositorio o volver a conectar GitHub; después reenviar la rama |
+| B1 | ~~Envío a GitHub rechazado (403)~~ | Resuelto el 2026-12-13: la rama está en GitHub | — |
 | B2 | URL de Vercel bloqueada por el proxy; sin acceso al proyecto `shinovare-group` | No se pudo auditar la versión anterior | Dar acceso al código fuente o al proyecto de Vercel |
 | B3 | Videos de referencia no adjuntos | No se analizaron | Adjuntarlos ([REFERENCES.md](REFERENCES.md)) |
 | B4 | Sin credenciales de prueba de Stripe, Square o Resend | Sin cobro de prueba ni correos | [INTEGRATIONS.md](INTEGRATIONS.md) |
-| B5 | Sin base de datos persistente | La demo se reinicia con el proceso | `DATABASE_URL` (Supabase u otro PostgreSQL ≥ 15) |
+| B5 | ~~Sin base de datos persistente~~ | Resuelto para el Preview: Neon PostgreSQL gratuito, solo en Preview | Para producción: `DATABASE_URL` de un PostgreSQL ≥ 15 contratado |
 
-## Autorizaciones que se solicitan
+## Autorizaciones
 
-Sección 21 de la directiva. **Nada de esto se ha hecho.**
+Sección 21 de la directiva.
+
+### Concedidas y usadas
+
+| Autorización | Qué se hizo |
+|---|---|
+| Base de datos Neon gratuita, solo para Preview | Instalada desde el Marketplace de Vercel en el equipo Grand Hustles; conectada solo al Preview de `shinovare-genesis`. Costo: $0 |
+| Preview público con el enlace | Publicado ([DEPLOYMENT.md](DEPLOYMENT.md)) |
+| Un único despliegue inicial de producción, con `--prod --skip-domain`, sin dominios ni datos de producción y protegido | Hecho una vez porque Vercel lo exige en un proyecto nuevo. Falló en la compilación y se eliminó. **No queda ningún despliegue de producción ni hay permiso para otro** |
+
+### Pendientes
+
+**Nada de esto se ha hecho.**
 
 1. **GrandHustlesApp** (otro proyecto): retirar el mensaje «¡Pago procesado con éxito en Stripe!»,
    que aparece sin que exista cobro, o sustituir el flujo por pago alojado. Ver [AUDIT.md](AUDIT.md).
@@ -230,8 +243,14 @@ Sección 21 de la directiva. **Nada de esto se ha hecho.**
    historial público de GrandHustlesApp, y confirmar qué despliegue lo sirve.
 3. **Eliminación irreversible**: reescribir el historial de GrandHustlesApp. Es opcional, y no
    sustituye a la rotación.
-4. **Contratación y gastos**: alojamiento (Vercel), base de datos (Supabase), almacén de límites
-   de frecuencia (Upstash) y correo (Resend). Estimación al lanzar: unos $45–70 al mes más el uso.
+4. **Contratación y gastos para producción**: alojamiento (Vercel Pro), base de datos (Supabase u
+   otro PostgreSQL), almacén de límites de frecuencia (Upstash) y correo (Resend). Estimación al
+   lanzar: unos $45–70 al mes más el uso ([BUSINESS-MODEL.md](BUSINESS-MODEL.md)).
 5. **Credenciales de prueba**: claves de Stripe (modo de prueba) y de Square (*sandbox*).
-6. **Publicación**: desplegar un enlace de demostración. Al ser público, requiere autorización.
-7. **Pagos reales**: no se solicitan ahora. Requieren cambio de código y aprobación explícita.
+6. **Base de demostración limpia**: desconectar del proyecto la base actual, que guarda los
+   registros de las pruebas, sin borrarla, y conectar otra Neon gratuita. La CLI de Vercel exige que
+   una persona apruebe la desconexión.
+7. **Eliminar los dos Preview anteriores** de `shinovare-genesis` ([DEPLOYMENT.md](DEPLOYMENT.md#despliegues-de-preview)).
+   Es irreversible.
+8. **Publicación comercial en producción** y **pagos reales**: no se solicitan ahora. Requieren
+   aprobación explícita; los pagos, además, cambios de código.

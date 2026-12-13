@@ -58,6 +58,15 @@ const PHONE = new Set(['01-inicio-hero', '02-inicio-divisiones', '07-lab', '12-f
 async function settle(page) {
   await page.evaluate(() => document.fonts?.ready);
   await sleep(1400); // entrance motion and the 3D mark's first frames
+  // Staggered reveals (CSS transitions with a per-item delay) can outlast that: wait until every
+  // finite animation or transition has ended. Endless ones (a pulsing dot) are ignored.
+  await page
+    .waitForFunction(
+      () => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity),
+      null,
+      { timeout: 6000, polling: 100 },
+    )
+    .catch(() => console.warn('  (animations still running after 6 s; captured anyway)'));
 }
 
 async function shoot(page, file) {

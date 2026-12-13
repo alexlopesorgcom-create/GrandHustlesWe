@@ -4,9 +4,12 @@ Monorepo de SHINOVARE: sitio corporativo bilingüe, sistema de diseño **SIGNATU
 movimiento y 3D, la tienda insignia **Atelier Flora** y el centro de administración
 multi-negocio **SHINOVARE Control**.
 
-> **Estado:** prototipo funcional con pruebas automáticas (119 unitarias y 77 de extremo a
-> extremo). Los pagos y los correos están **pendientes de credenciales**: no se cobra nada ni se
-> finge cobrar. Detalle función por función en [docs/STATUS.md](docs/STATUS.md).
+> **Estado:** prototipo funcional con pruebas automáticas (120 unitarias, 4 más contra PostgreSQL
+> real y 77 de extremo a extremo). Los pagos y los correos están **pendientes de credenciales**: no
+> se cobra nada ni se finge cobrar. Detalle función por función en [docs/STATUS.md](docs/STATUS.md).
+>
+> **Demo en línea (Preview de Vercel, no producción):**
+> <https://shinovare-genesis-preview-grand-hustles.vercel.app> · ver [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Arranque rápido
 
@@ -59,6 +62,7 @@ pantalla de acceso: `demo-shinovare-2026`.
 | `npm run record:vertical` | Graba la demostración vertical 9:16 (1080×1920) en `evidence/videos/` |
 | `node scripts/capture-screenshots.mjs` | Capturas de escritorio y de teléfono en `evidence/screenshots/` |
 | `node scripts/measure-performance.mjs` | Mide LCP, CLS, INP, TBT y FPS en `evidence/performance/` |
+| `node scripts/audit-ui.mjs [url]` | Revisa cada página en escritorio y teléfono: palabras pegadas, imágenes rotas, textos recortados y errores de consola |
 | `npm run audit:deps` | `npm audit` de las dependencias de producción |
 
 ## Variables de entorno
@@ -78,7 +82,8 @@ como `NEXT_PUBLIC_*`.
 | `SQUARE_APPLICATION_ID` · `SQUARE_APPLICATION_SECRET` · `SQUARE_WEBHOOK_SIGNATURE_KEY` · `SQUARE_WEBHOOK_URL` · `SQUARE_API_VERSION` | Square, solo *sandbox* |
 | `RESEND_API_KEY` · `SHINOVARE_LEADS_EMAIL` · `SHINOVARE_EMAIL_FROM` | Aviso por correo de nuevas solicitudes |
 | `SHINOVARE_INSECURE_COOKIES=1` | Solo para pruebas locales por HTTP. Nunca en un despliegue |
-| `E2E_BASE_URL` | Ejecuta las pruebas E2E contra otro servidor |
+| `E2E_BASE_URL` · `E2E_VERCEL_BYPASS` | Ejecuta las pruebas E2E contra otro servidor; el segundo, para un Preview protegido |
+| `SHINOVARE_TEST_PG_ADMIN_URL` | Activa las pruebas contra PostgreSQL real ([TESTING.md](docs/TESTING.md)) |
 
 ## Estructura
 
@@ -112,6 +117,7 @@ docs                     documentación técnica
 | [BUSINESS-MODEL.md](docs/BUSINESS-MODEL.md) | Planes, simulador de rentabilidad, estimación de costos |
 | [PERFORMANCE.md](docs/PERFORMANCE.md) | Objetivos frente a mediciones |
 | [TESTING.md](docs/TESTING.md) | Suites, cobertura y última ejecución |
+| [DEPLOYMENT.md](docs/DEPLOYMENT.md) | Preview en Vercel: qué se creó, verificación y límites |
 | [MOBILE.md](docs/MOBILE.md) | Arquitectura móvil (planificada) |
 | [REFERENCES.md](docs/REFERENCES.md) | Referencias visuales y originalidad |
 | [ROADMAP.md](docs/ROADMAP.md) | Las 10 fases y los próximos pasos |
