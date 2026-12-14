@@ -119,7 +119,7 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr
 <div class="panel rv" style="flex:999 1 600px;min-width:0">
 <div style="height:4px;background:#1f1f1f;border-radius:4px;overflow:hidden;margin-bottom:36px"><div id="bar" style="height:100%;width:25%;background:#f5f5f5;border-radius:4px;transition:width .6s cubic-bezier(.2,.7,.2,1)"></div></div>
 <div id="form" style="display:flex;flex-direction:column;gap:38px">
-<div><div class="eyebrow" style="margin-bottom:16px" data-i="step1"></div><div class="grid-svc" id="svcChips"></div></div>
+<div><div class="eyebrow" style="margin-bottom:16px" data-i="step1"></div><div class="grid-svc" id="svcChips" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"></div></div>
 <div><div class="eyebrow" style="margin-bottom:16px" id="dayLbl"></div><div class="days" id="dayChips"></div></div>
 <div><div class="eyebrow" style="margin-bottom:16px" data-i="step3"></div><div class="grid-t" id="slotChips"></div></div>
 <div><div class="eyebrow" style="margin-bottom:16px" data-i="step4"></div>
@@ -161,7 +161,7 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr
 <div class="cols">
 <div style="display:flex;align-items:center;gap:14px"><img class="logo" alt="Joya Blendzz logo" style="width:64px;height:64px;border-radius:50%"><span class="anton" style="font-size:22px;letter-spacing:2px;color:#f2f2f2">JOYA BLENDZZ</span></div>
 <div><div class="lbl" data-i="where"></div><a href="https://www.google.com/maps/search/?api=1&amp;query=220+S+Lyon+St+Santa+Ana+CA+92701" target="_blank" rel="noopener">220 S Lyon St<br>Santa Ana, CA 92701</a></div>
-<div><div class="lbl" data-i="hours"></div><span data-i="hoursV"></span></div>
+<div><div class="lbl" data-i="hours"></div><span data-i="hoursV" style="white-space:pre-line"></span></div>
 <div><div class="lbl" data-i="follow"></div><a href="https://instagram.com/joya_blendzz" target="_blank" rel="noopener">@joya_blendzz</a></div>
 </div>
 <div style="font-size:13px;color:#8a8a8a;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px"><span>© Joya Blendzz</span><span data-i="made"></span></div>
@@ -181,7 +181,7 @@ document.querySelectorAll('img.logo').forEach(i=>i.src=LOGO);
 const T={
 en:{navSvc:'Services',navBook:'Book',navPurpose:'Purpose',navCta:'Book now',other:'ES',
 eyebrow:'Barbershop · Fades & Blends',heroScript:'Every cut, a',heroP:'Fades, blends and detailed cuts. Pick your service, your day and your time — your appointment is set in seconds. No calls, no waiting for a reply.',heroCta:'Book my appointment',heroCta2:'See services',
-ring:'JOYA BLENDZZ • BARBERSHOP • JOYA BLENDZZ • BARBERSHOP • JOYA BLENDZZ •',marq:['FADES','BLENDS','*with purpose','BEARDS','DESIGNS'],
+ring:'JOYA BLENDZZ • BARBERSHOP • JOYA BLENDZZ • BARBERSHOP • JOYA BLENDZZ •',marq:['FADES','BLENDS','*with purpose','BEARDS','SANTA ANA'],
 svcScript:'the menu',svcTitle:'SERVICES',svcP:'Tap any service and we’ll take you straight to booking your spot.',price:'[PRICE]',bookThis:'Book this →',
 resScript:'save your spot',resTitle:'BOOK IN 4 STEPS',step1:'01 · Service',step2:'02 · Day — ',step3:'03 · Time',step4:'04 · Your info',nameL:'Name',phoneL:'Phone',nameP:'What’s your name?',phoneP:'So we can confirm your appointment',confirmB:'Confirm appointment',
 sumEmpty:'Pick a service, a time and enter your name.',svcTbd:'Service not picked',timeTbd:'time not picked',at:'at',
@@ -189,15 +189,15 @@ done1:'You’re all set, ',done2:'YOUR SPOT IS BOOKED',addCal:'Add to my calenda
 notifyNoteIG:'Your message was copied. Paste it in the Instagram chat and send it so Joya gets the alert.',notifyNoteSMS:'Your text app opens with the message ready — just hit send.',
 agTitle:'JOYA’S SCHEDULE',agP:'This is how appointments reach the barber, right on his phone. Make a test booking and watch it show up here.',agEmpty:'No appointments yet.',
 purpose:'Our purpose',verse:'For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end.',verseRef:'JEREMIAH 29:11',verseTr:'King James Version',
-ctaA:'READY FOR',ctaB:'YOUR NEXT CUT?',ctaBtn:'Book now',where:'Where',hours:'Hours',hoursV:'[DAYS & HOURS]',follow:'Follow us',made:'Made with purpose · Jeremiah 29:11',
+ctaA:'READY FOR',ctaB:'YOUR NEXT CUT?',ctaBtn:'Book now',where:'Where',hours:'Hours',hoursV:'Tue & Fri · 9:00 am – 5:30 pm\nOther days · [HOURS]\nSunday · Closed',closed:'Closed',noSlots:'No times left for this day — pick another one.',follow:'Follow us',made:'Made with purpose · Jeremiah 29:11',
 wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],wdl:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],today:'Today',
 mo:['January','February','March','April','May','June','July','August','September','October','November','December'],
 dayLong:(w,n,m)=>w+', '+m+' '+n,
 msg:(b)=>`Hi Joya! New appointment request:\n• ${b.svc}\n• ${b.dayLong} at ${b.time}\n• Name: ${b.name}${b.phone?'\n• Phone: '+b.phone:''}`,
-svcs:{fade:['Fade / Blend','A clean, even fade, tailored to you.'],clasico:['Classic cut','Scissors and clippers with a polished finish.'],barba:['Beard','Shape-up and trim with a straight razor.'],combo:['Cut + beard','The full service, top to bottom.'],diseno:['Design / lines','Freehand details and lines in your cut.'],nino:['Kids cut','For the little ones.']}},
+svcs:{corte:['Haircut','Fade, blend or classic — one price for everyone.'],combo:['Haircut + Beard','The full service, top to bottom.'],barba:['Beard','Shape-up and trim with a straight razor.']}},
 es:{navSvc:'Servicios',navBook:'Reservar',navPurpose:'Propósito',navCta:'Agendar cita',other:'EN',
 eyebrow:'Barbería · Fades & Blends',heroScript:'Cada corte, una',heroP:'Fades, blends y cortes con detalle. Escoge tu servicio, tu día y tu hora — tu cita queda lista en segundos, sin llamadas y sin esperar respuesta.',heroCta:'Agendar mi cita',heroCta2:'Ver servicios',
-ring:'JOYA BLENDZZ • BARBERÍA • JOYA BLENDZZ • BARBERÍA • JOYA BLENDZZ •',marq:['FADES','BLENDS','*con propósito','BARBA','DISEÑOS'],
+ring:'JOYA BLENDZZ • BARBERÍA • JOYA BLENDZZ • BARBERÍA • JOYA BLENDZZ •',marq:['FADES','BLENDS','*con propósito','BARBA','SANTA ANA'],
 svcScript:'el menú',svcTitle:'SERVICIOS',svcP:'Toca cualquier servicio y te llevamos directo a apartar tu lugar.',price:'[PRECIO]',bookThis:'Reservar este →',
 resScript:'aparta tu lugar',resTitle:'RESERVA EN 4 PASOS',step1:'01 · Servicio',step2:'02 · Día — ',step3:'03 · Hora',step4:'04 · Tus datos',nameL:'Nombre',phoneL:'Teléfono',nameP:'¿Cómo te llamas?',phoneP:'Para confirmarte la cita',confirmB:'Confirmar cita',
 sumEmpty:'Elige servicio, hora y escribe tu nombre.',svcTbd:'Servicio por elegir',timeTbd:'hora por elegir',at:'a las',
@@ -205,26 +205,33 @@ done1:'¡Listo, ',done2:'TU CITA ESTÁ APARTADA',addCal:'Agregar a mi calendario
 notifyNoteIG:'Tu mensaje se copió. Pégalo en el chat de Instagram y envíalo para que a Joya le llegue el aviso.',notifyNoteSMS:'Se abre tu app de mensajes con el texto listo — solo dale enviar.',
 agTitle:'AGENDA DE JOYA',agP:'Así le llegan las citas al barbero, directo en su teléfono. Haz una reserva de prueba y mírala aparecer aquí.',agEmpty:'Todavía no hay citas.',
 purpose:'Nuestro propósito',verse:'Porque yo sé los pensamientos que tengo acerca de vosotros, dice Jehová, pensamientos de paz, y no de mal, para daros el fin que esperáis.',verseRef:'JEREMÍAS 29:11',verseTr:'Reina-Valera 1960',
-ctaA:'¿LISTO PARA',ctaB:'TU PRÓXIMO CORTE?',ctaBtn:'Agendar ahora',where:'Dónde',hours:'Horario',hoursV:'[DÍAS Y HORAS]',follow:'Síguenos',made:'Hecho con propósito · Jeremías 29:11',
+ctaA:'¿LISTO PARA',ctaB:'TU PRÓXIMO CORTE?',ctaBtn:'Agendar ahora',where:'Dónde',hours:'Horario',hoursV:'Mar y vie · 9:00 am – 5:30 pm\nOtros días · [HORARIO]\nDomingo · Cerrado',closed:'Cerrado',noSlots:'Ya no quedan horas este día — elige otro.',follow:'Síguenos',made:'Hecho con propósito · Jeremías 29:11',
 wd:['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'],wdl:['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],today:'Hoy',
 mo:['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],
 dayLong:(w,n,m)=>w+' '+n+' de '+m,
 msg:(b)=>`¡Hola Joya! Nueva cita:\n• ${b.svc}\n• ${b.dayLong} a las ${b.time}\n• Nombre: ${b.name}${b.phone?'\n• Tel: '+b.phone:''}`,
-svcs:{fade:['Fade / Blend','Degradado limpio y parejo, hecho a tu medida.'],clasico:['Corte clásico','Tijera y máquina con acabado pulido.'],barba:['Barba','Perfilado y arreglo con navaja.'],combo:['Corte + barba','El servicio completo, de arriba a abajo.'],diseno:['Diseño / líneas','Detalles y líneas a mano alzada en tu corte.'],nino:['Corte de niño','Para los más chavos de la casa.']}}
+svcs:{corte:['Corte','Fade, blend o clásico — mismo precio para todos.'],combo:['Corte + barba','El servicio completo, de arriba a abajo.'],barba:['Barba','Perfilado y arreglo con navaja.']}}
 };
-const IDS=['fade','clasico','barba','combo','diseno','nino'];
+const IDS=['corte','combo','barba'];
+const PRICES={corte:15,combo:20,barba:15};
 let L='en';try{const s=localStorage.getItem('jb-lang');if(s==='es'||s==='en')L=s;}catch(e){}
 const t=k=>T[L][k];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const now=new Date(),dates=[];
 for(let i=0;i<14;i++)dates.push(new Date(now.getFullYear(),now.getMonth(),now.getDate()+i));
-const times=[];for(let h=10;h<19;h++){times.push(h+':00');times.push(h+':30');}
+/* HORARIO por día (0=domingo … 6=sábado): [abre, cierra] en horas (17.5 = 5:30 pm); null = cerrado.
+   Confirmados: martes y viernes 9:00–5:30, domingo cerrado. Los demás días están igual de forma provisional. */
+const HOURS={0:null,1:[9,17.5],2:[9,17.5],3:[9,17.5],4:[9,17.5],5:[9,17.5],6:[9,17.5]};
+const SLOT_MIN=30;
+const slotsFor=i=>{const d=dates[i],hr=HOURS[d.getDay()];if(!hr)return[];const out=[];for(let m=hr[0]*60;m+SLOT_MIN<=hr[1]*60;m+=SLOT_MIN){const past=i===0&&m<=now.getHours()*60+now.getMinutes();out.push({raw:Math.floor(m/60)+':'+(m%60?'30':'00'),past});}return out;};
+const isOpen=i=>!!HOURS[dates[i].getDay()]&&slotsFor(i).some(x=>!x.past);
 const fmt=x=>{const[h,m]=x.split(':').map(Number);return(h>12?h-12:h)+':'+(m?'30':'00')+(h>=12?' pm':' am');};
 const keyOf=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const dayInfo=i=>{const d=dates[i];return{i,key:keyOf(d),wd:i===0?t('today'):t('wd')[d.getDay()],n:d.getDate(),m:t('mo')[d.getMonth()],long:t('dayLong')(t('wdl')[d.getDay()],d.getDate(),t('mo')[d.getMonth()])};};
 const svcName=id=>T[L].svcs[id][0];
 const st={svc:null,day:0,time:null,booked:[],last:null};
+while(st.day<13&&!isOpen(st.day))st.day++;
 
 function applyLang(){
  document.documentElement.lang=L;
@@ -235,7 +242,7 @@ function applyLang(){
  const m=t('marq').map(w=>w[0]==='*'?`<span class="s">${w.slice(1)}</span>`:`<span>${w}</span>`).join('<span class="d">✦</span>')+'<span class="d">✦</span>';
  $('marq').innerHTML=m+m;
  $('cards').innerHTML=IDS.map((id,k)=>`<div class="rv seen"><div class="card">
-<div style="display:flex;justify-content:space-between;align-items:center"><span class="anton" style="font-size:18px;letter-spacing:3px;color:#6f6f6f">0${k+1}</span><span style="font-size:15px;color:#d4d4d4;border:1px solid #333;padding:6px 14px;border-radius:999px">${t('price')}</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center"><span class="anton" style="font-size:18px;letter-spacing:3px;color:#6f6f6f">0${k+1}</span><span style="font-size:15px;color:#d4d4d4;border:1px solid #333;padding:6px 14px;border-radius:999px">$${PRICES[id]}</span></div>
 <h3 class="anton" style="margin:10px 0 0;font-size:36px;letter-spacing:1.5px;line-height:1.05">${T[L].svcs[id][0]}</h3>
 <p style="margin:0;color:#a8a8a8;font-size:16px;line-height:1.55;flex-grow:1">${T[L].svcs[id][1]}</p>
 <button class="chip" data-go="${id}" style="align-self:flex-start;padding:12px 22px;border-radius:999px;font-size:14px;font-weight:600;letter-spacing:1px">${t('bookThis')}</button></div></div>`).join('');
@@ -245,19 +252,19 @@ function applyLang(){
 
 function render(){
  const cur=dayInfo(st.day),name=$('name').value.trim();
- $('svcChips').innerHTML=IDS.map(id=>`<button class="chip${st.svc===id?' on':''}" data-svc="${id}">${svcName(id)}</button>`).join('');
+ $('svcChips').innerHTML=IDS.map(id=>`<button class="chip${st.svc===id?' on':''}" data-svc="${id}">${svcName(id)} · $${PRICES[id]}</button>`).join('');
  $('dayLbl').textContent=t('step2')+cur.m;
- $('dayChips').innerHTML=dates.map((d,i)=>{const x=dayInfo(i);return `<button class="chip${i===st.day?' on':''}" data-day="${i}"><span style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;opacity:.75">${x.wd}</span><span class="anton" style="font-size:28px;line-height:1">${x.n}</span></button>`}).join('');
- $('slotChips').innerHTML=times.map(x=>{const taken=st.booked.some(b=>b.key===cur.key&&b.raw===x);return `<button class="chip${taken?' off':st.time===x?' on':''}" data-time="${x}">${fmt(x)}</button>`}).join('');
+ $('dayChips').innerHTML=dates.map((d,i)=>{const x=dayInfo(i);const open=isOpen(i);return `<button class="chip${!open?' off':i===st.day?' on':''}" data-day="${i}" ${open?'':'disabled'} aria-label="${x.long}${open?'':' · '+t('closed')}"><span style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;opacity:.75">${x.wd}</span><span class="anton" style="font-size:28px;line-height:1">${x.n}</span></button>`}).join('');
+ const sl=slotsFor(st.day);$('slotChips').innerHTML=sl.length?sl.map(o=>{const x=o.raw,taken=o.past||st.booked.some(b=>b.key===cur.key&&b.raw===x);return `<button class="chip${taken?' off':st.time===x?' on':''}" data-time="${x}" ${taken?'disabled':''}>${fmt(x)}</button>`}).join(''):`<div style="grid-column:1/-1;color:#8f8f8f;font-size:15px">${t('noSlots')}</div>`;
  const steps=[!!st.svc,true,!!st.time,!!name].filter(Boolean).length;
  if($('done').hidden)$('bar').style.width=(steps/4*100)+'%';
- $('summary').textContent=(st.svc||st.time)?(st.svc?svcName(st.svc):t('svcTbd'))+' · '+cur.long+' · '+(st.time?fmt(st.time):t('timeTbd')):t('sumEmpty');
+ $('summary').textContent=(st.svc||st.time)?(st.svc?svcName(st.svc)+' ($'+PRICES[st.svc]+')':t('svcTbd'))+' · '+cur.long+' · '+(st.time?fmt(st.time):t('timeTbd')):t('sumEmpty');
  $('confirm').disabled=!(st.svc&&st.time&&name);
  const ag=st.booked.slice().sort((a,b)=>(a.di-b.di)||(a.raw>b.raw?1:-1));
  $('agenda').innerHTML=ag.length?ag.map(a=>{const x=dayInfo(a.di);return `<div class="appt pop"><div style="text-align:center;min-width:54px"><div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#9a9a9a">${x.wd}</div><div class="anton" style="font-size:26px;line-height:1">${x.n}</div></div><div style="width:1px;align-self:stretch;background:#2a2a2a"></div><div style="min-width:0"><div style="font-weight:600;font-size:15px">${fmt(a.raw)} · ${esc(a.name)}</div><div style="color:#a8a8a8;font-size:13px;margin-top:3px">${svcName(a.svc)}</div></div></div>`}).join(''):`<div style="border:1px dashed #333;border-radius:16px;padding:26px;text-align:center;color:#8f8f8f;font-size:14px">${t('agEmpty')}</div>`;
 }
 
-function bookingText(b){const x=dayInfo(b.di);return{svc:svcName(b.svc),dayLong:x.long,time:fmt(b.raw),name:b.name,phone:b.phone};}
+function bookingText(b){const x=dayInfo(b.di);return{svc:svcName(b.svc)+' ($'+PRICES[b.svc]+')',dayLong:x.long,time:fmt(b.raw),name:b.name,phone:b.phone};}
 
 function showDone(){
  const b=st.last,bt=bookingText(b),d=$('done');
