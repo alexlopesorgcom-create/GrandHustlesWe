@@ -20,14 +20,17 @@ ha tocado.
 - `.gitattributes` guarda las Skills sin convertir finales de línea.
 - **Skills personales** en `claude-skills/`, para todos los proyectos
   ([claude-skills/README.md](claude-skills/README.md)):
-  - 15 oficiales sin modificar: `frontend-design`, `algorithmic-art`, `canvas-design` y
-    `webapp-testing` de Anthropic; las 8 de GSAP; las 3 de Vercel que ya usa el proyecto.
+  - 20 oficiales sin modificar: `frontend-design`, `algorithmic-art`, `canvas-design`,
+    `webapp-testing`, `skill-creator` y `brand-guidelines` de Anthropic; las 8 de GSAP; las 3 de
+    Vercel que ya usa el proyecto y, con autorización del propietario, `vercel-optimize`,
+    `deploy-to-vercel` y `vercel-cli-with-tokens`, con reglas de uso.
   - 6 propias para gráficos y movimiento: `canvas-2d`, `threejs-webgl`, `glsl-shaders`,
     `particle-systems`, `cinematic-motion` y `touch-interactions`, con plantillas probadas.
   - `shinovare-design-engine`: dirige el diseño de una web por fases y comprueba el resultado en el
     navegador con `scripts/visual-qa.mjs`.
   - `install.sh` las instala en `~/.claude/skills/` tras comprobar cada huella del lock
-    `claude-skills/skills.lock.json`.
+    `claude-skills/skills.lock.json`. Cada ejecución guarda en su propia carpeta de
+    `skills-backup/` las copias que reemplaza o desinstala.
 - `scripts/verify-skills.mjs` acepta `--dir`, `--lock` y `--allow-extra`; `npm run skills:verify`
   comprueba también `claude-skills/`.
 

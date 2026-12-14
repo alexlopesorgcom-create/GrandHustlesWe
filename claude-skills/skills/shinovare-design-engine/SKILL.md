@@ -22,8 +22,13 @@ Talk to the user in their language, briefly.
    analytics), using paid services or API keys, changing security settings, deleting data, or
    deploying anywhere the project does not already allow. Production is never touched without the
    owner's explicit approval.
-4. **Accessibility and performance are design inputs**, not a final pass.
-5. **One skill per job.** Load a skill when its phase starts, and only the references that phase
+4. **Credentials stay hidden.** Never print, echo or commit a token, key or `.env` value: check that
+   a variable is set with `test -n "$NAME"` instead of printing it. When `deploy-to-vercel` or
+   `vercel-cli-with-tokens` is loaded, skip their steps that print tokens (`printenv`, `grep` of
+   `.env`), never run `vercel env pull`, deploy to Preview, and never use `vercel deploy --temporary`
+   (it publishes the code at a public URL without an account) unless the owner asks for it.
+5. **Accessibility and performance are design inputs**, not a final pass.
+6. **One skill per job.** Load a skill when its phase starts, and only the references that phase
    needs.
 
 ## Phase 0 - Context (always)
@@ -65,6 +70,9 @@ Follow `references/brand-system.md`. Extend the project's design system through 
 pipeline when it has one; otherwise propose a small system (color roles with computed contrast,
 type families and scale, spacing, corner and elevation language, motion tokens, voice), labelled as
 a proposal until the owner approves it.
+
+`brand-guidelines` is Anthropic's own brand (its colours, fonts and look). Load it only when the
+person asks for Anthropic's look; it never sets the brand of SHINOVARE or of a client.
 
 ## Phase 4 - UX and layout
 

@@ -1,11 +1,12 @@
 # Skills personales de Claude Code
 
-Paquete de 22 Skills para diseñar y construir webs en cualquier proyecto, no solo en SHINOVARE.
+Paquete de 27 Skills para diseñar, construir y publicar webs en cualquier proyecto, no solo en
+SHINOVARE.
 `install.sh` las copia a la carpeta personal de Claude Code (`~/.claude/skills/`), donde están
 disponibles en todos los repositorios de esa máquina.
 
-- **15 oficiales**, copiadas sin modificar y fijadas en un commit: 4 de Anthropic, 8 de GreenSock
-  (GSAP) y 3 de Vercel.
+- **20 oficiales**, copiadas sin modificar y fijadas en un commit: 6 de Anthropic, 8 de GreenSock
+  (GSAP) y 6 de Vercel.
 - **7 propias**, escritas para SHINOVARE GROUP: un director de diseño (`shinovare-design-engine`) y
   seis especialidades gráficas.
 
@@ -62,23 +63,35 @@ al desmontarse. Sus colores son de ejemplo: la dirección de arte de cada proyec
 | `algorithmic-art` | ídem | Apache-2.0 | Arte generativo con p5.js |
 | `canvas-design` | ídem | Apache-2.0; fuentes OFL 1.1 | Piezas estáticas (PNG y PDF): carteles, ilustraciones |
 | `webapp-testing` | ídem | Apache-2.0 | Probar aplicaciones locales con Playwright para Python |
+| `skill-creator` | ídem | Apache-2.0 | Crear, mejorar y evaluar Skills |
+| `brand-guidelines` | ídem | Apache-2.0 | Aplicar la marca de Anthropic (solo para material de Anthropic) |
 | `gsap-core`, `gsap-timeline`, `gsap-scrolltrigger`, `gsap-plugins`, `gsap-performance`, `gsap-react`, `gsap-frameworks`, `gsap-utils` | greensock/gsap-skills @ `aed9cfd` | MIT | API de GSAP, líneas de tiempo, ScrollTrigger, *plugins*, rendimiento, React, Vue y Svelte, utilidades |
 | `vercel-react-best-practices` | vercel-labs/agent-skills @ `18e8440` | MIT | Rendimiento de React y Next.js |
 | `vercel-react-view-transitions` | ídem | MIT | Transiciones de página con `<ViewTransition>` |
 | `web-design-guidelines` | ídem | MIT | Revisión con las Web Interface Guidelines |
+| `vercel-optimize` | ídem | MIT | Coste y rendimiento de un proyecto desplegado, a partir de sus métricas en Vercel |
+| `deploy-to-vercel` | ídem | MIT | Desplegar en Vercel |
+| `vercel-cli-with-tokens` | ídem | MIT | Usar la CLI de Vercel con un token: despliegues, variables y dominios |
 
-Las tres de Vercel son las mismas copias que ya usa este repositorio en `.claude/skills/`. Dentro de
-este repositorio, Claude Code muestra las dos versiones y da preferencia a la del proyecto. Son
-idénticas.
+`vercel-react-best-practices`, `vercel-react-view-transitions` y `web-design-guidelines` son las
+mismas copias que ya usa este repositorio en `.claude/skills/`. Dentro de este repositorio, Claude
+Code muestra las dos versiones y da preferencia a la del proyecto. Son idénticas.
 
-### No incluidas
+### Con reglas de uso
 
-| Skill | Motivo |
-|---|---|
-| `skill-creator` | Ya está activa en tu cuenta de Claude (`anthropic-skills:skill-creator`), en una versión distinta de la de GitHub. Una segunda copia con el mismo nombre competiría con ella |
-| `brand-guidelines` | Aplica la marca de Anthropic: sus colores, sus tipografías y su estilo. Instalada para todos los proyectos, pondría esa marca en SHINOVARE y en los clientes. Se instala si lo confirmas |
-| `vercel-optimize` | Lee métricas y uso de tu cuenta de Vercel: necesita acceso a la cuenta y tu autorización |
-| `deploy-to-vercel`, `vercel-cli-with-tokens` | Despliegan o manejan tokens. Producción necesita tu autorización |
+El propietario autorizó el 2026-12-14 instalar estas cinco, que al principio se habían dejado fuera.
+Se instalan sin modificar; `shinovare-design-engine` y el `CLAUDE.md` de SHINOVARE fijan cómo se usan:
+
+| Skill | Riesgo | Regla |
+|---|---|---|
+| `brand-guidelines` | Aplica los colores, tipografías y estilo de Anthropic a cualquier pieza | Solo cuando se pide expresamente el estilo de Anthropic. Nunca para SHINOVARE ni para clientes |
+| `skill-creator` | Tu cuenta ya tiene `anthropic-skills:skill-creator`, otra versión. Sus evaluaciones lanzan `claude -p` muchas veces y consumen uso de tu plan | Las evaluaciones solo se ejecutan si las pides |
+| `deploy-to-vercel` | Si la CLI no tiene sesión, propone `vercel deploy --temporary`, que publica el código en una URL pública sin cuenta. Puede hacer `git add .` y `git push` | Siempre Preview. Producción y `--temporary` solo con tu autorización expresa. Nunca un `push` sin permiso |
+| `vercel-cli-with-tokens` | Algunos pasos imprimen el token (`printenv VERCEL_TOKEN`, `grep` del `.env`); `vercel env pull` copia los secretos a un archivo local | Esos pasos se omiten: se comprueba que el token existe sin mostrarlo. Nada de `vercel env pull` |
+| `vercel-optimize` | Ejecuta sus propios scripts de Node, que leen métricas, uso y ajustes del proyecto en Vercel | Solo lectura (no se encontraron llamadas de escritura) y con un proyecto ya enlazado. Puede recomendar complementos de pago: ninguno se contrata sin autorización |
+
+Fuera de SHINOVARE, estas reglas dependen de que el director esté activo o de las instrucciones de
+cada proyecto.
 
 ## Instalar
 
@@ -95,10 +108,10 @@ bash claude-skills/install.sh
 |---|---|
 | `bash claude-skills/install.sh` | Instala o actualiza y comprueba las copias instaladas |
 | `bash claude-skills/install.sh --check` | Solo comprueba las copias instaladas |
-| `bash claude-skills/install.sh --uninstall` | Retira las 22 carpetas a una copia de seguridad |
+| `bash claude-skills/install.sh --uninstall` | Retira las 27 carpetas a una copia de seguridad |
 | `bash claude-skills/install.sh --dest <carpeta>` | Usa otra carpeta de destino |
 
-El destino es `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills`. El instalador solo escribe las 22
+El destino es `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills`. El instalador solo escribe las 27
 carpetas de la lista. No toca las Skills de tu cuenta (`synced/`) ni las tuyas. Si una carpeta de la
 lista ya existe con otro contenido, la mueve a `skills-backup/` y no borra nada. Si una huella no
 coincide, no instala nada.
@@ -160,26 +173,33 @@ se encontró ninguna. No se ejecutó código de los repositorios de origen: las 
     fuente (Instrument/instrument-serif). IBM Plex Serif queda cubierta por el aviso de IBM Plex.
   - `webapp-testing`: sus scripts necesitan Playwright para Python, que no está instalado en este
     entorno. Su guía sirve igual con el Playwright de Node.js.
+  - `skill-creator`: sus scripts de Python lanzan `claude -p` para las evaluaciones y abren un visor
+    en un servidor local.
 - **GSAP.** MIT, con el `LICENSE` del repositorio copiado en cada Skill. Solo contienen Markdown. La
   librería GSAP tiene su propia licencia gratuita de GreenSock, que no es MIT: léela antes de
   añadirla a un proyecto.
 - **Vercel.** MIT, declarada en el README del repositorio, que no tiene archivo `LICENSE`. El
-  `LICENSE` de cada copia lo explica. Solo Markdown.
+  `LICENSE` de cada copia lo explica. Todas son Markdown salvo `vercel-optimize`, que trae 89
+  archivos de Node (scripts y módulos). En ellos se buscaron las llamadas a la red, a otros programas
+  y las escrituras: solo consultas a la CLI de Vercel (`whoami`, `metrics`, `usage`, `api` sin otro
+  método que GET), `rg` para verificar hallazgos e informes escritos en las rutas que se le indican.
+  Los tokens se ocultan en su salida. No se auditaron línea a línea.
 - **Propias.** Escritas para SHINOVARE GROUP, sin licencia de código abierto. Este repositorio es
   público: cualquiera puede leerlas.
 
 El instalador no ejecuta ninguna Skill. Solo compara huellas con `scripts/verify-skills.mjs` y copia
 carpetas.
 
-## Pruebas (2026-12-13)
+## Pruebas (2026-12-13 y 2026-12-14)
 
 | Prueba | Resultado |
 |---|---|
-| Paquete frente al lock (`npm run skills:verify`) | 22 Skills: huellas, nombres, descripciones y licencias correctos |
-| Copias oficiales frente a sus clones (`diff -r`) | Idénticas. Solo se añadió `InstrumentSerif-OFL.txt` y el `LICENSE` de cada Skill de GSAP |
-| Instalador en una carpeta de prueba | Instala 22; una segunda vez no cambia nada; una copia editada se actualiza con copia de seguridad; un paquete alterado se rechaza sin instalar nada; `--uninstall` respeta las demás Skills |
-| Instalación en `~/.claude/skills` de esta sesión | 22 instaladas y comprobadas. Claude Code las listó como disponibles sin reiniciar |
-| `claude plugin validate` (Claude Code 2.1.346) | Reconoce las 22 Skills |
+| Paquete frente al lock (`npm run skills:verify`) | 27 Skills: huellas, nombres, descripciones y licencias correctos |
+| Copias oficiales frente a sus clones (`diff -r`, las 20) | Idénticas. Solo se añadió `InstrumentSerif-OFL.txt` y el `LICENSE` de cada Skill de GSAP y de Vercel |
+| Instalador en una carpeta de prueba | Instala 27; una segunda vez no cambia nada; una copia editada se actualiza con copia de seguridad; un paquete alterado se rechaza sin instalar nada; `--uninstall` respeta las demás Skills. Dos ejecuciones en el mismo segundo compartían la carpeta de copias y la segunda quedaba anidada en la primera: corregido el 2026-12-14, ahora cada ejecución crea la suya |
+| Instalación en `~/.claude/skills` de esta sesión | 27 instaladas y comprobadas (5 nuevas, 1 actualizada, 21 sin cambios). Claude Code las listó como disponibles sin reiniciar |
+| `claude plugin validate` (Claude Code 2.1.346) | Reconoce las 27 Skills |
+| Las 5 Skills autorizadas el 2026-12-14 | Copiadas sin cambios. No se ejecutó ninguno de sus scripts: ni despliegues, ni consultas a Vercel, ni evaluaciones de `skill-creator` |
 | Plantillas gráficas (6), en Chromium sin interfaz con WebGL por software | Sin errores; pausa fuera de pantalla; imagen fija con movimiento reducido; recuperación tras perder el contexto WebGL; límites de resolución. Los FPS medidos así no valen como rendimiento real |
 | `scroll-story.html` | Con *scroll-driven animations* nativas y con la alternativa en JS, la escena da los mismos valores. CLS 0; el LCP es el titular; sin desbordamiento en móvil |
 | `touch-viewer.html` | Pellizcar, rotar, arrastrar con inercia, doble toque, Ctrl + rueda y teclado. La página sigue desplazándose fuera del visor |

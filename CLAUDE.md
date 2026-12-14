@@ -88,3 +88,8 @@ esa tarea necesite. Nunca cargues los `REFERENCE.md` completos de Vercel.
   nueva necesitan autorización, como toda dependencia.
 - Las copias de terceros de `claude-skills/skills/` tampoco se editan. Las propias se pueden cambiar;
   después hay que registrar sus huellas como indica el README.
+- `deploy-to-vercel` y `vercel-cli-with-tokens`: aquí los despliegues siguen `docs/DEPLOYMENT.md`
+  (Preview; producción solo con autorización expresa). Nunca `vercel deploy --temporary` ni
+  `vercel env pull`, y nunca se imprime un token: se comprueba que existe con `test -n`.
+- `vercel-optimize` solo lee métricas. No contrates complementos de pago que recomiende.
+- `brand-guidelines` aplica la marca de Anthropic: no se usa en SHINOVARE ni con clientes.

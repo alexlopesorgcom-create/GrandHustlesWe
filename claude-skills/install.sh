@@ -39,10 +39,15 @@ command -v node >/dev/null 2>&1 || { echo "Node.js is needed to check the files 
 [ -f "$verify" ] || { echo "Missing $verify; run this script from a full checkout." >&2; exit 1; }
 
 names="$(node -e 'const l = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")); console.log(Object.keys(l.skills).join("\n"))' "$lock")"
-backup="$(dirname "$dest")/skills-backup/$(date +%Y%m%d-%H%M%S)"
+backup_root="$(dirname "$dest")/skills-backup"
+backup=""
 
+# Each run gets its own new folder, so two runs in the same second never mix their copies.
 move_to_backup() {
-  mkdir -p "$backup"
+  if [ -z "$backup" ]; then
+    mkdir -p "$backup_root"
+    backup="$(mktemp -d "$backup_root/$(date +%Y%m%d-%H%M%S)-XXXXXX")"
+  fi
   mv "$dest/$1" "$backup/$1"
   echo "  $1: previous copy moved to $backup/$1"
 }
