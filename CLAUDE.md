@@ -93,3 +93,8 @@ esa tarea necesite. Nunca cargues los `REFERENCE.md` completos de Vercel.
   `vercel env pull`, y nunca se imprime un token: se comprueba que existe con `test -n`.
 - `vercel-optimize` solo lee métricas. No contrates complementos de pago que recomiende.
 - `brand-guidelines` aplica la marca de Anthropic: no se usa en SHINOVARE ni con clientes.
+- `theme-factory` trae temas genéricos: no se usan en SHINOVARE ni con clientes salvo que se pida uno.
+- `web-artifacts-builder` y `slack-gif-creator` instalan paquetes (npm o Python) cuando se usan:
+  solo con autorización y nunca dentro de este repositorio.
+- Las evaluaciones de `mcp-builder` y de `skill-creator` consumen la API o el plan de pago: solo si
+  el propietario las pide.

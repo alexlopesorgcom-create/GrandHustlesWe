@@ -182,15 +182,17 @@ el validador solo lee las Skills dentro de un *plugin*.
 
 ## Skills personales (`claude-skills/`)
 
-Además de las del proyecto, `claude-skills/` contiene 27 Skills para instalar a nivel personal
-(`~/.claude/skills/`), de modo que estén en todos los repositorios: 20 oficiales (6 de Anthropic, 8
-de GSAP y 6 de Vercel), 6 gráficas propias y `shinovare-design-engine`, que dirige el diseño de una
+Además de las del proyecto, `claude-skills/` contiene 37 Skills para instalar a nivel personal
+(`~/.claude/skills/`), de modo que estén en todos los repositorios: 30 oficiales (13 de Anthropic, 8
+de GSAP y 9 de Vercel), 6 gráficas propias y `shinovare-design-engine`, que dirige el diseño de una
 web por fases. Instalación, licencias, seguridad y pruebas:
 [claude-skills/README.md](../claude-skills/README.md).
 
 `deploy-to-vercel`, `vercel-cli-with-tokens` y `vercel-optimize` siguen excluidas de
 `.claude/skills/`, pero el propietario autorizó el 2026-12-14 instalarlas a nivel personal, así que
-también están disponibles en este repositorio. Las reglas de uso están en `CLAUDE.md`.
+también están disponibles en este repositorio. Ese mismo día autorizó instalar todas las de los tres
+repositorios: se añadieron otras 10 y 6 se dejaron fuera por un motivo concreto (ver el README de
+`claude-skills/`). Las reglas de uso están en `CLAUDE.md`.
 
 En este repositorio, las tres de Vercel aparecen dos veces (proyecto y personal). Son idénticas y
 Claude Code da preferencia a la del proyecto.

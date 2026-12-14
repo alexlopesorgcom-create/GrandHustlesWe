@@ -73,6 +73,8 @@ a proposal until the owner approves it.
 
 `brand-guidelines` is Anthropic's own brand (its colours, fonts and look). Load it only when the
 person asks for Anthropic's look; it never sets the brand of SHINOVARE or of a client.
+`theme-factory` offers ten preset themes: they are the generic look this studio avoids, so use one
+only when the person asks for it by name.
 
 ## Phase 4 - UX and layout
 
@@ -85,12 +87,15 @@ person asks for Anthropic's look; it never sets the brand of SHINOVARE or of a c
 ## Phase 5 - Build
 
 - Semantic HTML, then CSS with tokens, then JavaScript. Render content on the server and hydrate
-  only interactive islands (React and Next.js: `vercel-react-best-practices`).
+  only interactive islands (React and Next.js: `vercel-react-best-practices`; component APIs:
+  `vercel-composition-patterns`; React Native and Expo apps: `vercel-react-native-skills`).
 - Images with intrinsic sizes, `srcset`, modern formats, and priority only for the LCP image. Fonts
   self-hosted (or already approved), subset, with metric-matched fallbacks to avoid layout shift.
 - Components with all their states: focus-visible, active, disabled, loading; hover only where hover
   exists. Use `emil-design-eng` for component polish and `web-design-guidelines` for review where
-  they are installed.
+  they are installed; `writing-guidelines` reviews the copy.
+- `web-artifacts-builder` is for claude.ai artifacts, not for project code: its scripts install
+  packages, so run them only with the owner's approval and never inside a project repository.
 - Every integration shows its real state. No fake success messages.
 
 ## Phase 6 - Motion and graphics

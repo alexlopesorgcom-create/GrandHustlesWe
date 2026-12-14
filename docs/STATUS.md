@@ -191,7 +191,7 @@ Detalle en [SECURITY.md](SECURITY.md).
 | LCP, INP y CLS dentro del objetivo en el laboratorio ([PERFORMANCE.md](PERFORMANCE.md)) | Medido en laboratorio; datos de campo y GPU reales PENDIENTES DE PRUEBAS |
 | Monorepo con apps y paquetes | IMPLEMENTADO Y PROBADO |
 | Skills de Claude Code para diseño, movimiento, móvil y rendimiento ([SKILLS.md](SKILLS.md)) | IMPLEMENTADO, PENDIENTE DE PRUEBAS. La instalación está verificada; falta usarlas en una tarea real y ejecutar el motor de Impeccable |
-| Skills personales para todos los proyectos: 20 oficiales, 6 gráficas propias y `shinovare-design-engine` ([claude-skills/README.md](../claude-skills/README.md)) | IMPLEMENTADO, PENDIENTE DE PRUEBAS. Instalación verificada y plantillas probadas en Chromium sin interfaz; falta usarlas en un proyecto real y probar en Safari, Firefox y dispositivos reales. Que se instalen solas en cada sesión en la nube depende del script de configuración del entorno |
+| Skills personales para todos los proyectos: 30 oficiales, 6 gráficas propias y `shinovare-design-engine` ([claude-skills/README.md](../claude-skills/README.md)) | IMPLEMENTADO, PENDIENTE DE PRUEBAS. Instalación verificada y plantillas probadas en Chromium sin interfaz; falta usarlas en un proyecto real y probar en Safari, Firefox y dispositivos reales. Que se instalen solas en cada sesión en la nube depende del script de configuración del entorno |
 
 ## 22 · Entregables
 

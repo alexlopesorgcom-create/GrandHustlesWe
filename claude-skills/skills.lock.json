@@ -65,7 +65,7 @@
       "source": "shinovare",
       "upstream": null,
       "files": {
-        "SKILL.md": "e031935d465439aac1276e26a3f6e2bf2cef2ef7b5d376c39a7be91e55ca97b2",
+        "SKILL.md": "e234d631458bdd79914948f499aeb4abde54cd4572aabc89f73f8edc0143fcce",
         "references/art-direction.md": "dc59d5fc047ef8da878cd975d4ace204979897cb03eabb1c6b4cd45f2cb5ad88",
         "references/brand-system.md": "61fbc3158d071edba69827f7d5be4e33188a42e72d7a0036b01ea46e04629386",
         "references/qa-protocol.md": "0b2fc7fb7936867d5d46cc20a1b3ca6988e4915d2803a8f4f4669c4ec37014c7",
@@ -645,7 +645,199 @@
         "scripts/verify-and-regen.mjs": "9211268107c17f577d24a8994515946b9fd3a1fc1d2353a79dd0a139df25f706",
         "scripts/verify-finding.mjs": "534590f7900e20648f67cc2d6845502960709ddfeb10cbb6733ade37b2eebe8e"
       }
+    },
+    "academy-guide": {
+      "source": "anthropic",
+      "upstream": "skills/academy-guide",
+      "note": "Installed with the owner's authorization of 2026-12-14 to install all the skills. Not about web development: when a question is about using Claude, it suggests courses from academy.claude.com. It changes how replies end in every project.",
+      "files": {
+        "LICENSE.txt": "bc6b3af2f331cbc7fb0da1344efb2cbe5877a31498b4d70dbc7000f3405a1362",
+        "SKILL.md": "f27992510c051355dfe68c92394d509af730da5298094ec86834ee40bbd31376"
+      }
+    },
+    "discernment-nudge": {
+      "source": "anthropic",
+      "upstream": "skills/discernment-nudge",
+      "note": "Installed with the owner's authorization of 2026-12-14 to install all the skills. Not about web development: after a substantive answer it may add two or three follow-up questions, at most once per conversation. It changes how replies end in every project.",
+      "files": {
+        "LICENSE.txt": "bc6b3af2f331cbc7fb0da1344efb2cbe5877a31498b4d70dbc7000f3405a1362",
+        "SKILL.md": "9191177c4a8ef11a20dace786d708506b22d43e748c71287bb823de0dc812dad"
+      }
+    },
+    "internal-comms": {
+      "source": "anthropic",
+      "upstream": "skills/internal-comms",
+      "note": "Installed with the owner's authorization of 2026-12-14 to install all the skills. Not about web development; its examples follow Anthropic's internal formats, not those of SHINOVARE.",
+      "files": {
+        "LICENSE.txt": "bc6b3af2f331cbc7fb0da1344efb2cbe5877a31498b4d70dbc7000f3405a1362",
+        "SKILL.md": "067b7587a344a928fc6534ef66b1bcd591fc7c26d207ea7ca3334aeb678d6475",
+        "examples/3p-updates.md": "087e4363c0f3513728a7e695eeb9ead5c3ecd12a4681b59340691180e65b68fc",
+        "examples/company-newsletter.md": "30f81cfbdb03858a006169c72169024089c7c5d3d32611d337782da4f38c86b5",
+        "examples/faq-answers.md": "5ecd3356cd6666937f2ebefa753253edfdbdca15e368d07baf398bfcced72484",
+        "examples/general-comms.md": "4d3a4bb198a77626bcf018e96b2b45a2dbabed172d4ade0fcd70d23ae8a47a47"
+      }
+    },
+    "mcp-builder": {
+      "source": "anthropic",
+      "upstream": "skills/mcp-builder",
+      "note": "Installed with the owner's authorization of 2026-12-14 to install all the skills. scripts/evaluation.py calls the Anthropic API with ANTHROPIC_API_KEY (paid usage) and starts the MCP server under test; it is run only with the owner's authorization.",
+      "files": {
+        "LICENSE.txt": "bc6b3af2f331cbc7fb0da1344efb2cbe5877a31498b4d70dbc7000f3405a1362",
+        "SKILL.md": "b483b56d6673134497e45489c317f26ae0f1429c194db0297e43073e17e6748c",
+        "reference/evaluation.md": "8c99479f8a2d22a636c38e274537aac3610879e26f34e0709825077c4576f427",
+        "reference/mcp_best_practices.md": "80fb4369a349447cf18ecdd7494fe7938b6065377e9f08c077cec411093a3007",
+        "reference/node_mcp_server.md": "ee3c95d812e450f6168b734390d0c9ef6f8ebeef041d73a122c972dfbd4d476a",
+        "reference/node_mcp_server_v2.md": "49b2fe48f33910b743ae3a56353fffa5d5f252f531053f24f2da4e5914c0d3aa",
+        "reference/python_mcp_server.md": "2da52f77e675191014ca2e146a4b95aa04d0ca7dd7e2b100322df15ade685e80",
+        "scripts/connections.py": "9403668a2041568772082a8b334122c1f88daf0541fb393af4522d0094a47a6e",
+        "scripts/evaluation.py": "49ed1d17cdce5da101b210197740713f49b935c29d4f339542a14b132658e6f7",
+        "scripts/example_evaluation.xml": "9272b348ddcc4b06ba562367ccd0770e018158c0068ac5116d5e34aaeff8777a",
+        "scripts/requirements.txt": "d5d7558b2368ecea9dfeed7d1fbc71ee9e0750bebd1282faa527d528a344c3c7"
+      }
+    },
+    "slack-gif-creator": {
+      "source": "anthropic",
+      "upstream": "skills/slack-gif-creator",
+      "note": "Installed with the owner's authorization of 2026-12-14 to install all the skills. Its scripts need Python packages that are not installed (Pillow, imageio, imageio-ffmpeg, which downloads an FFmpeg binary, and NumPy); installing them needs authorization.",
+      "files": {
+        "LICENSE.txt": "bc6b3af2f331cbc7fb0da1344efb2cbe5877a31498b4d70dbc7000f3405a1362",
+        "SKILL.md": "2efca615ce55a3edd8fc05c779068a8085816617991987e446606403cd3abb22",
+        "core/easing.py": "60bc943449802541f0f0881a874faa7ef408aaaf0b758fde756664ada7740452",
+        "core/frame_composer.py": "a127ea8f2a58893ea10a5c7b5cab4e2010af6515adc538676eb0cc14f5a03985",
+        "core/gif_builder.py": "b6f50d738c491ee0438a2e86e897f71cdab9792494ba4605f140befb0bddbf89",
+        "core/validators.py": "56bd19e3aae05f8387d78ec8185d6098b3dc909d1fa041211753da37212528a3",
+        "requirements.txt": "edc7108a0c6b56183566c71ee96830f6dc791e3b41952112d9cb56b33a6bd757"
+      }
+    },
+    "theme-factory": {
+      "source": "anthropic",
+      "upstream": "skills/theme-factory",
+      "note": "Installed with the owner's authorization of 2026-12-14 to install all the skills. Ten preset themes; shinovare-design-engine never uses them for the look of SHINOVARE or a client unless the person asks for one.",
+      "files": {
+        "LICENSE.txt": "bc6b3af2f331cbc7fb0da1344efb2cbe5877a31498b4d70dbc7000f3405a1362",
+        "SKILL.md": "c35893e221e28895c52143cc11bf30e41a44817796b39d4b15727dadc9796552",
+        "theme-showcase.pdf": "3e126eca9fe99088051f7cb984c97cedb31c7d9e09ce0ba5d61bd01e70a0d253",
+        "themes/arctic-frost.md": "868a75a8fb5b2a61d0f0ab87c437fe632d3cbab6371c418f06aa2816ac109ae0",
+        "themes/botanical-garden.md": "222cb8e7496abc9b75b29453c809fb9839e7e4b01fa45deecdd896b38d087765",
+        "themes/desert-rose.md": "bd065b8629be3b64655183927e248e3d892a27b8d184b009cfba89c96102744f",
+        "themes/forest-canopy.md": "ecb722efa24688e808b5bf323c334ca2349e989cfddd72ce8400ce5d4c4bd3e7",
+        "themes/golden-hour.md": "3444a00df971d3c2f06b665e21a2e9eb5d7d7d6f6281f2758773b8345776a139",
+        "themes/midnight-galaxy.md": "0e134c4c0324df41e34ac314269aa6829cd378cf3c304b31858d0cd158d2f944",
+        "themes/modern-minimalist.md": "b8bc572b75948d4df69c401af703b9262ed6820a3ceb270da30a529e92763614",
+        "themes/ocean-depths.md": "a7ad8eec85341dbfcb2665da827a4b6a4baee08ab3335ac02421f18e6b46b2e2",
+        "themes/sunset-boulevard.md": "658af11ab04be4923692571081ffb42a428141ae537703117b9236d9f8ee22a3",
+        "themes/tech-innovation.md": "183648163026dd5eeba3df5effa335b55ba333c3ee1fe215278605e55f40a52a"
+      }
+    },
+    "web-artifacts-builder": {
+      "source": "anthropic",
+      "upstream": "skills/web-artifacts-builder",
+      "note": "Installed with the owner's authorization of 2026-12-14 to install all the skills. For claude.ai artifacts. Its scripts install pnpm globally when it is missing and about 50 npm packages into a new folder; they are run only with authorization and never inside a project repository.",
+      "files": {
+        "LICENSE.txt": "bc6b3af2f331cbc7fb0da1344efb2cbe5877a31498b4d70dbc7000f3405a1362",
+        "SKILL.md": "81c5002c6643b0de7b8710b00e7a9038daa6fb9b68d59870ee6adb12da8d10f8",
+        "scripts/bundle-artifact.sh": "abf0e480bf6585b56fab8526a407dfb7dc740812bddd70c636e1e8f3df5f9618",
+        "scripts/init-artifact.sh": "355e5dd4382aaaee91f01f1627eaeab30b2676ffa8d9b3ec328a1ae450ebccaa",
+        "scripts/shadcn-components.tar.gz": "1296f069e825de7933de7e8ac63672495cacce3f88f2dc45554dbcddbcbca60f"
+      }
+    },
+    "vercel-composition-patterns": {
+      "source": "vercel",
+      "upstream": "skills/composition-patterns",
+      "added": [
+        "LICENSE"
+      ],
+      "note": "Installed with the owner's authorization of 2026-12-14 to install all the skills.",
+      "files": {
+        "LICENSE": "3c44f7284c7694343728a09f142623984d27dc4e5573d854fffb30aed6ae7e6b",
+        "README.md": "d00dda237bae3180d6c92c8f98c50ed5b2b36e0ff7fadcafe1f1724a0ab07f59",
+        "REFERENCE.md": "89e3ddd58fcf99a53a50e25dfd21b8cde1be5f10b7df6bacd3dfa6796932f516",
+        "SKILL.md": "bb3fd3c7778f65e40abcdb4eebac909ea563e72ad30dd7fa28e655c45d64113b",
+        "metadata.json": "49262ed5cb4186f31ee980cf8d990be0170c51efed4908d0464a1cff9905bd05",
+        "rules/_sections.md": "a174213b87e6911e2b766995a2cbaf8d1534057076e82fb79fe3f0ecb38047df",
+        "rules/_template.md": "587f7d16b0660eb61fee4a4d3d7df2b3077d6835de170602c7d6e60bee559131",
+        "rules/architecture-avoid-boolean-props.md": "007555ebb020f4d552582a2c4db194db71a1fd33094012e5187bcfa4f8c392d5",
+        "rules/architecture-compound-components.md": "f246af13dc269b521cf20eb8ad99a0cb645beac381c8c9b117262c34612c8457",
+        "rules/patterns-children-over-render-props.md": "7c45a0d21b3c4126a32cba916ee31adeae195386ad1dbbe6634aedb7457aa0ad",
+        "rules/patterns-explicit-variants.md": "8c19e596e61807549d01ce8c6954c6358199f97a8511c0c02c625ec0efda8c0e",
+        "rules/react19-no-forwardref.md": "881830adb7534c4b2d70db426556646ad9837f5478f744f35641f635ada22227",
+        "rules/state-context-interface.md": "09e73afbf9285fa416679cc864a287b9e8b821d0969272ab784295386d8c9bc3",
+        "rules/state-decouple-implementation.md": "76a8c1eb29a70d8996ab3f71260345af2f7bc89deab815a421d6c87c6591a9c3",
+        "rules/state-lift-state.md": "74c54038a6c554c748fe31cec673b80861b5d920b7553cf78cdf10d18b4b759b"
+      }
+    },
+    "vercel-react-native-skills": {
+      "source": "vercel",
+      "upstream": "skills/react-native-skills",
+      "added": [
+        "LICENSE"
+      ],
+      "note": "Installed with the owner's authorization of 2026-12-14 to install all the skills.",
+      "files": {
+        "LICENSE": "ceca9792c3672c361970bab7b94df7e8190fb471dd44d298dc5cf4320c247238",
+        "README.md": "6a423982769350a717eb6c4888247d1401eef177893cd82aa32bbe236a968b4c",
+        "REFERENCE.md": "72996343b8260800fbeb9af63ddaed91f14b65dc547e0922f9f8e9bd72076cbf",
+        "SKILL.md": "1823075a2836b0cf26aed329d0b10b00f1d8453f57e14c68c5338ebdadcef33a",
+        "metadata.json": "59ee2274cadbd95b2220727028f0dbc26d3e0251e7937226edc9e7640756ba21",
+        "rules/_sections.md": "21d7445e92bd7d393b420118c3fb9ebbf30aaf123a15143afb6c0b1b562cfdfd",
+        "rules/_template.md": "99df2a3ea088c6c22de2484ddc7e964d0e9923846f44c63380343ecc64455442",
+        "rules/animation-derived-value.md": "689228e9d59227934f296563963951aa9368be0afb2a188f650de161203b1862",
+        "rules/animation-gesture-detector-press.md": "69408d4be669e74689d865c5f50a22fc3a802d521fe493371761abd20526e58e",
+        "rules/animation-gpu-properties.md": "f885e4179445da27cbc225e0a4aa3ed9016fc3507ca6f864392ba7a9d0bd7516",
+        "rules/design-system-compound-components.md": "dcb10900a58fcf57cca2e27c062d02df2325a7949e08fb45e9e05cc2b132b1a6",
+        "rules/fonts-config-plugin.md": "b92568774064a604e7a479d4c8d7263aed5609740e9161d2f2764bfff761905d",
+        "rules/imports-design-system-folder.md": "aa6337f7f2869a46a9141ec65e02c3da5c3bf051023899b82e0f0aef5bff8423",
+        "rules/js-hoist-intl.md": "b4b08622465ffcd5e5961878eb8c6d7359aa242d16c990b59941c9111962fe46",
+        "rules/list-performance-callbacks.md": "db800e9dfe0080eb4954b96e2a362ee8344d08e08b1ed06bc8059450f3e6f0dd",
+        "rules/list-performance-function-references.md": "b54470e41d578b207ee3223f6853efb7fbf8e5f83d9aecf8da16989072f99544",
+        "rules/list-performance-images.md": "e88f16ac113c29230d674b7aa2c66c31d5772a74b1ea378d48a97b1143fe6c19",
+        "rules/list-performance-inline-objects.md": "e2a80aac0f29c6abaf0163c1cc273d09cc8a0030ec077ca2022bbf5c309e4625",
+        "rules/list-performance-item-expensive.md": "a68cc8ec5dba3c55761bd5df9dfd3d98485f63076868d3e03af15f1e58907ce3",
+        "rules/list-performance-item-memo.md": "38ec1d149ee485434d11c2b9e2101dfc914afadae4a0738ca905f26b05f708c1",
+        "rules/list-performance-item-types.md": "eed225f4e9e504bfa7db01f5395d1402545cc47de8adf1829a9408cd5d158cf6",
+        "rules/list-performance-virtualize.md": "98cad308118acb4d6e8e975c0168ce56e2d48ca52ed47f23bc9a30667c066ada",
+        "rules/monorepo-native-deps-in-app.md": "8368b109027fcec1b8a81bfb99718aef2b64edaba77107f73d7c465cc5a14217",
+        "rules/monorepo-single-dependency-versions.md": "61c01b9eaab1e319bf078204231fb573bdfea3c43a6eb99e7ef73ee95d474ccc",
+        "rules/navigation-native-navigators.md": "6642dedb57e72f0b56df5fbc3d5b8aaa91fc4456932c12712cfd076d393f32c6",
+        "rules/react-compiler-destructure-functions.md": "8048926a4fa3fbd28fc0ecf4ba4c383a2f0ed06c2fd7330dd4a15d7f4e548044",
+        "rules/react-compiler-reanimated-shared-values.md": "3174303a72b6849ff0eda5cd9f9650f26baa5f31ed28d35a75076af714fb2ffc",
+        "rules/react-state-dispatcher.md": "7ec5b653e3ff8d9ca97d8d66981cce5590c0e49fa79ab708fd6324542b588870",
+        "rules/react-state-fallback.md": "eb76e386d71680bfdfc0ab64dba1221f4d3d0fdcb4980bb4a871381d58e9e58b",
+        "rules/react-state-minimize.md": "31b989de61defda1c61d8578c4700efd64a427218c3f3dbb7062a1666e1cbe43",
+        "rules/rendering-no-falsy-and.md": "7300fa45ac3a4968db144727a21052421bc62de9b5e9f6f59e28bd16d2fff001",
+        "rules/rendering-text-in-text-component.md": "fc67897b6126b6b5574f4d284a6c5b2282528fe89de8ec08e6cfd2a86ab5b235",
+        "rules/scroll-position-no-state.md": "70aa1ee679e755556d7b01b326431fe898d3c23ddba40d0da6bdac23c87a1525",
+        "rules/state-ground-truth.md": "9f3efc73d2e66a5deb3199c9774f42524cd6a0f69784af38301946be5d747cb5",
+        "rules/ui-expo-image.md": "c3c13cce3dd2cc7f8a9b4861e5743af98f62e28f5699f72f492e79a335cfae55",
+        "rules/ui-image-gallery.md": "b34d1ba03710ed9622187716541ae618968e7d03bc28895c2ac918d3cc5853f1",
+        "rules/ui-measure-views.md": "170d058abc4900ea9e851e54f5e8b437ffffc2c9d3847ae35e30a515c8990c3d",
+        "rules/ui-menus.md": "5964adbecfe9aeb28d736a4eaacec6469a1c4ca3f48779d243eb38b6d181cfe9",
+        "rules/ui-native-modals.md": "d803493b3046ad31cbb2c189f1fffb948fd0055050e3c322589bd548421e23a8",
+        "rules/ui-pressable.md": "52cdbad127d713d7d32c59ef74ab1bbd6dca211edc9b25993453f7f4545e79fa",
+        "rules/ui-safe-area-scroll.md": "3dd776caef2344d73529010940b50042861d06d31a192122a4df64bc06aed0e8",
+        "rules/ui-scrollview-content-inset.md": "89e4bbe5e9a602660f4155e9d4c0dee09db1adf21c73f47213cd67ec896e5a13",
+        "rules/ui-styling.md": "cdef4d8b1a097b844e5992ab78e66a2dc604faf1e90f8d325a0eb116e8ef6a7e"
+      }
+    },
+    "writing-guidelines": {
+      "source": "vercel",
+      "upstream": "skills/writing-guidelines",
+      "added": [
+        "LICENSE"
+      ],
+      "note": "Installed with the owner's authorization of 2026-12-14 to install all the skills. Like web-design-guidelines, it fetches its rules when used from raw.githubusercontent.com/vercel-labs/writing-guidelines (main branch, not pinned); that text is not reviewed here.",
+      "files": {
+        "LICENSE": "1016f9b45e3d07503b4101475564533d5de384f1e8826db488c0c146360ab6a7",
+        "SKILL.md": "89a5f581193289b80af58b980090aeed535047c8df2b55ccbaae0de40283a99d"
+      }
     }
   },
-  "excluded": {}
+  "excluded": {
+    "docx": "Already enabled for this account as anthropic-skills:docx, which Anthropic keeps up to date; a pinned copy with the same name would compete with it.",
+    "pdf": "Already enabled for this account as anthropic-skills:pdf, which Anthropic keeps up to date; a pinned copy with the same name would compete with it.",
+    "pptx": "Already enabled for this account as anthropic-skills:pptx, which Anthropic keeps up to date; a pinned copy with the same name would compete with it.",
+    "xlsx": "Already enabled for this account as anthropic-skills:xlsx, which Anthropic keeps up to date; a pinned copy with the same name would compete with it.",
+    "claude-api": "Claude Code already includes a claude-api skill that is updated with each release; a pinned copy with the same name could hide it and give out-of-date model names and prices.",
+    "doc-coauthoring": "No license: its folder has no LICENSE file and the repository declares none for it, so it is not copied into this public repository."
+  }
 }
