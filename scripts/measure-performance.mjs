@@ -32,6 +32,17 @@ const baseURL = (args.find((a) => !a.startsWith('--')) ?? 'http://localhost:3000
 const runs = Number(args.find((a) => a.startsWith('--runs='))?.split('=')[1] ?? 3);
 const outDir = args.find((a) => a.startsWith('--out='))?.split('=')[1] ?? 'evidence/performance';
 
+/**
+ * Brote: add a botanical and change the base. From the keyboard: on a phone the stage stays pinned
+ * over the top of the page, so a pointer could land on it instead of the control.
+ */
+async function brote(page) {
+  for (const [role, name] of [['button', 'Pepino'], ['radio', 'Yerba mate']]) {
+    await page.getByRole(role, { name }).focus();
+    await page.keyboard.press('Space');
+  }
+}
+
 /** Scripted interactions per page; each returns after the UI has responded. */
 const PAGES = [
   {
@@ -72,6 +83,9 @@ const PAGES = [
     },
   },
   { path: '/lab', name: 'Experience Lab', interact: async () => {} },
+  { path: '/lab/beverage', name: 'Lab · Brote', interact: brote },
+  // Worst case: the 3D drink forced on (quality=high) on a software-rendered GPU.
+  { path: '/lab/beverage?quality=high', name: 'Brote · 3D forzado', interact: brote },
   { path: '/control/login', name: 'Control · acceso', interact: async (page) => { await page.getByLabel('Correo').click(); } },
 ];
 

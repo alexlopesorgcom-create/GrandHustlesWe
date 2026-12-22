@@ -269,6 +269,59 @@ test('lab en inglés: rutas en inglés y aviso del idioma de las demos', async (
   await expect(page.getByRole('link', { name: 'Español', exact: true }).first()).toHaveAttribute('href', '/lab');
 });
 
+test('lab bebida: el vaso 3D sustituye al dibujo, se mueve y sigue la receta', async ({ page }) => {
+  const w = watchErrors(page);
+  // quality=high forces the 3D path even where WebGL only runs in software (headless CI).
+  await page.goto('/lab/beverage?quality=high');
+  const stage = page.locator('.bev__stage');
+  await expect(stage).toHaveAttribute('data-mode', /^(3d|still)$/, { timeout: 60_000 });
+  const mode = await stage.getAttribute('data-mode');
+  const canvas = stage.locator('canvas.lab-stage__canvas');
+  if (mode === '3d') {
+    await expect(canvas).toHaveCSS('opacity', '1');
+    // Both layers of the drawing (behind and in front of the glass) give way to the 3D drink.
+    for (const art of await stage.locator('.bev__art').all()) await expect(art).toHaveCSS('opacity', '0');
+    // The bubbles rise: two frames apart, the picture is not the same.
+    const a = await canvas.screenshot();
+    await page.waitForTimeout(800);
+    expect(Buffer.compare(a, await canvas.screenshot()), 'el 3D no se mueve').not.toBe(0);
+  } else {
+    test.info().annotations.push({ type: 'webgl', description: 'Sin WebGL en este navegador: se comprueba el dibujo.' });
+  }
+  // The stage describes the drink it shows, in 3D and in the drawing.
+  await page.getByRole('button', { name: 'Pepino' }).click();
+  await expect(stage).toHaveAttribute('aria-label', /con .*pepino/);
+  await page.getByRole('radio', { name: 'Yerba mate' }).click();
+  await expect(stage).toHaveAttribute('aria-label', /^Vaso de tónico de yerba mate/);
+  await expect(stage).toHaveAttribute('data-mode', mode!);
+  w.expectNone();
+});
+
+test('lab bebida: con movimiento reducido el vaso 3D es una imagen fija', async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  const w = watchErrors(page);
+  await page.goto('/lab/beverage?quality=high');
+  const stage = page.locator('.bev__stage');
+  await expect(stage).toHaveAttribute('data-mode', /^(3d|still)$/, { timeout: 60_000 });
+  test.skip((await stage.getAttribute('data-mode')) !== '3d', 'Sin WebGL en este navegador: no hay 3D que comprobar.');
+  const canvas = stage.locator('canvas.lab-stage__canvas');
+  for (const art of await stage.locator('.bev__art').all()) await expect(art).toHaveCSS('opacity', '0');
+  await page.waitForTimeout(500);
+  const still = await canvas.screenshot();
+  await page.waitForTimeout(1200);
+  expect(Buffer.compare(still, await canvas.screenshot()), 'el 3D se mueve con movimiento reducido').toBe(0);
+  // A change is drawn at once, without the drop, and the picture stays still afterwards.
+  await page.getByRole('button', { name: 'Pepino' }).click();
+  await page.waitForTimeout(600);
+  const changed = await canvas.screenshot();
+  expect(Buffer.compare(still, changed), 'el cambio no se dibujó').not.toBe(0);
+  await page.waitForTimeout(1200);
+  expect(Buffer.compare(changed, await canvas.screenshot()), 'el 3D se mueve después del cambio').toBe(0);
+  w.expectNone();
+  await context.close();
+});
+
 test('signature: el contraste se calcula a partir de los tokens', async ({ page }) => {
   const w = watchErrors(page);
   await page.goto('/signature');
