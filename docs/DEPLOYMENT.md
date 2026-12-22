@@ -1,6 +1,6 @@
 # Despliegue de Preview en Vercel
 
-Fecha: 2026-12-13 · Rama: `claude/shinovare-project-genesis-ulsneq` · Código desplegado: `6828571`
+Fecha: 2026-12-22 · Rama: `claude/shinovare-project-genesis-ulsneq` · Código desplegado: `450a7da`
 
 ## Enlace
 
@@ -48,12 +48,15 @@ Al instalar Neon se aceptaron, para el equipo, los términos del Marketplace de 
 
 | Despliegue | Código | Estado |
 |---|---|---|
-| `dpl_8iXu91LKTuV3B5NzRMGfkG8dMMAD` | `6828571` | **Actual**: el alias apunta aquí |
+| `dpl_3yCDkPJCe2H5nxd3Xe2anmnieoLw` | `450a7da` | **Actual**: el alias apunta aquí |
+| `dpl_AK1H4aJzWsK3YAyD5Z9hLT1Y7QMy` | `2219c74` | Anterior. Sigue en su propia URL. En su póster de Control, la cifra de existencias baja del contraste AA durante un instante de cada ciclo (corregido en `450a7da`) |
+| `dpl_7j78zjqeauqA3gZxbznqTXMYzBdt` | `c97f7ce` | **Falló en la compilación** y no sirve la web: `next build` revisaba los tipos de `apps/web/test/`, que importa Vitest, y Vercel no lo instala. Corregido en `2219c74` |
+| `dpl_8iXu91LKTuV3B5NzRMGfkG8dMMAD` | `6828571` | Anterior (2026-12-13). Sigue en su propia URL, con la misma base de datos |
 | `dpl_HX7fMqy3CuL2MaKKUXS2YAfwUJPi` | `e9bdf02` | Anterior. Sigue en su propia URL, con la misma base de datos |
 | `dpl_7sDvcNgTLNkA6bSvA6LqFhChV4pn` | `6b57fe5` | Primer Preview. Sigue en su propia URL; carga la barra de Vercel que la CSP bloquea |
 
-Los dos anteriores no se eliminaron: eliminarlos es irreversible y se deja a decisión del
-propietario.
+No se eliminó ninguno de los anteriores, tampoco el fallido: eliminarlos es irreversible y se deja a
+decisión del propietario.
 
 ## Cómo publicar un Preview nuevo
 
@@ -73,7 +76,34 @@ curl -X POST "https://api.vercel.com/v2/deployments/<id del despliegue>/aliases?
 
 `.vercelignore` limita lo que se sube: sin `.env`, pruebas, documentación, evidencias ni scripts.
 
-## Verificación del Preview actual (2026-12-13)
+Vercel instala solo las dependencias de `apps/web`, sin las de desarrollo de la raíz. Por eso las
+pruebas unitarias de la web (`apps/web/test/`) quedan fuera de `apps/web/tsconfig.json` y de la
+subida: importan Vitest, y `next build` revisa los tipos de todo lo que incluye ese tsconfig. Un
+`npm run build` en local no lo detecta, porque allí Vitest sí está instalado. `npm run typecheck`
+revisa esas pruebas desde el tsconfig de la raíz.
+
+## Verificación del Preview actual (2026-12-22)
+
+| Comprobación | Resultado |
+|---|---|
+| `/`, `/en`, `/lab`, `/signature`, `/lab/flora` | 200. `/control` responde 307 hacia el inicio de sesión |
+| `/api/health` | 200: base de datos `postgres`, persistente, demo activa; integraciones «Pendiente de credenciales» |
+| Pruebas del sitio: `E2E_BASE_URL=<enlace> npx playwright test tests/e2e/site.spec.ts --project desktop --no-deps --grep-invert "contacto:" --trace off` | **18 de 18** superadas (49 s), en escritorio (1440×900). Son las del sitio que no escriben datos: no inician sesión ni envían el formulario de contacto |
+| QA visual (`visual-qa.mjs --webgl`): 5 páginas en escritorio y en teléfono, más una pasada con movimiento reducido | 0 problemas bloqueantes y 0 avisos; axe sin infracciones; CLS de laboratorio ≤ 0.0012; sin errores de consola |
+| Contraste del póster de Control: axe cada 250 ms de su ciclo de 10 s | Sin infracciones. En `2219c74` hubo una a los 9.75 s, y por eso se publicó `450a7da` |
+| Ramo del póster de Atelier Flora, tras detenerse en él 4 s | Dibujado (26 tallos) en escritorio y en teléfono, sin errores de consola |
+| Cabeceras | CSP, HSTS (dos años, con subdominios), `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP y `X-Robots-Tag`; sin `X-Powered-By` |
+| Mismo origen | Un POST a `/api/leads` sin cabecera `Origin` o desde otro origen: 403 |
+
+- La suite completa (85 de 85) y `node scripts/audit-ui.mjs` (sin problemas) se ejecutaron en local,
+  con el mismo código.
+- No se repitieron contra el Preview porque escriben en su base de datos: inician sesión y crean
+  pedidos, prospectos y sucursales de prueba.
+- El resto de comprobaciones de la tabla siguiente no se repitió: cookies, credenciales incorrectas,
+  API de Control sin sesión, código enviado al navegador y rutas internas de Vercel. Esta versión no
+  cambió el servidor, las sesiones ni la seguridad.
+
+## Verificación anterior (2026-12-13, código `6828571`)
 
 | Comprobación | Resultado |
 |---|---|
