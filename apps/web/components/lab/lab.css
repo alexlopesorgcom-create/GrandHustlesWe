@@ -1,0 +1,391 @@
+/*
+ * Experience Lab: the frame shared by every industry page and the control vocabulary its
+ * experiences use. Colours come from the industry's role set (industryStyle, design tokens);
+ * corners are chamfers, never radii.
+ */
+
+.lab-x {
+  --lab-max: 1440px;
+  --lab-pad: clamp(20px, 5vw, 72px);
+  --lab-head-font: var(--shv-font-display);
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+}
+.lab-x[data-type='editorial'] {
+  --lab-head-font: var(--shv-font-editorial);
+}
+.lab-wrap {
+  width: 100%;
+  max-width: var(--lab-max);
+  margin-inline: auto;
+  padding-inline: var(--lab-pad);
+}
+
+/* ── SHINOVARE bar ─────────────────────────────────────────────────────────────────────────── */
+.lab-bar {
+  border-bottom: 1px solid var(--line);
+  font-size: var(--shv-type-small);
+}
+.lab-bar__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--shv-space-5);
+  min-height: 52px;
+}
+.lab-bar__home {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  min-height: 44px;
+}
+.lab-bar__demo {
+  margin: 0;
+  color: var(--ink-muted);
+  font-family: var(--shv-font-mono);
+  font-size: var(--shv-type-micro);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.lab-bar__nav {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--shv-space-5);
+}
+.lab-bar__nav a {
+  color: var(--ink-muted);
+  text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.lab-bar__nav a:hover {
+  color: var(--ink-strong);
+}
+@media (max-width: 640px) {
+  .lab-bar__demo {
+    display: none;
+  }
+}
+
+/* ── The business's own heading ────────────────────────────────────────────────────────────── */
+.lab-head {
+  padding-block: clamp(28px, 5vw, 64px) clamp(20px, 3vw, 36px);
+  display: grid;
+  gap: var(--shv-space-4);
+}
+.lab-head__brand {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+}
+.lab-head__wordmark {
+  font-family: var(--lab-head-font);
+  font-size: 1.35rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-strong);
+}
+.lab-x[data-type='display'] .lab-head__wordmark {
+  font-weight: 700;
+  font-variation-settings: 'wdth' 118;
+  font-stretch: 118%;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 1.05rem;
+}
+.lab-head__trade {
+  font-family: var(--shv-font-mono);
+  font-size: var(--shv-type-micro);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.lab-head__title {
+  margin: 0;
+  font-family: var(--lab-head-font);
+  font-size: var(--shv-type-display-m);
+  line-height: 1.02;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--ink-strong);
+  text-wrap: balance;
+  max-width: 20ch;
+}
+.lab-x[data-type='display'] .lab-head__title {
+  font-weight: 650;
+  font-variation-settings: 'wdth' 108;
+  font-stretch: 108%;
+  letter-spacing: -0.025em;
+}
+.lab-head__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--shv-space-4) var(--shv-space-6);
+}
+.lab-head__lede {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--ink-muted);
+  font-size: var(--shv-type-body-l);
+}
+
+/* ── What the demo shows, pager, technology line ───────────────────────────────────────────── */
+.lab-about {
+  padding-block: clamp(48px, 8vw, 112px) var(--shv-space-8);
+}
+.lab-about__grid {
+  display: grid;
+  gap: var(--shv-space-7);
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  padding-top: var(--shv-space-6);
+  border-top: 1px solid var(--line-strong);
+}
+.lab-about__title {
+  margin: 0 0 var(--shv-space-5);
+  font-family: var(--lab-head-font);
+  font-size: var(--shv-type-heading-l);
+  font-weight: 400;
+  color: var(--ink-strong);
+}
+.lab-x[data-type='display'] .lab-about__title {
+  font-weight: 600;
+}
+.lab-about__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: shows;
+  display: grid;
+  gap: var(--shv-space-4);
+}
+.lab-about__list li {
+  counter-increment: shows;
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: var(--shv-space-3);
+  max-width: 62ch;
+}
+.lab-about__list li::before {
+  content: counter(shows, decimal-leading-zero);
+  font-family: var(--shv-font-mono);
+  font-size: var(--shv-type-small);
+  color: var(--accent-ink);
+  padding-top: 2px;
+}
+.lab-about__side {
+  display: grid;
+  gap: var(--shv-space-4);
+  align-content: start;
+  justify-items: start;
+}
+.lab-about__data {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--shv-type-small);
+  padding: var(--shv-space-4);
+  background: var(--surface);
+  clip-path: polygon(var(--shv-chamfer-m) 0, 100% 0, 100% calc(100% - var(--shv-chamfer-m)), calc(100% - var(--shv-chamfer-m)) 100%, 0 100%, 0 var(--shv-chamfer-m));
+}
+.lab-about__ask {
+  margin: var(--shv-space-3) 0 0;
+  font-family: var(--lab-head-font);
+  font-size: var(--shv-type-heading-m);
+  color: var(--ink-strong);
+}
+.lab-about__pager {
+  margin-top: var(--shv-space-8);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+}
+.lab-about__pager a {
+  display: grid;
+  gap: 4px;
+  padding: var(--shv-space-5);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color var(--shv-duration-fast) var(--shv-curve-glide);
+}
+.lab-about__pager a:first-child {
+  clip-path: polygon(var(--shv-chamfer-l) 0, 100% 0, 100% 100%, 0 100%, 0 var(--shv-chamfer-l));
+}
+.lab-about__pager a:last-child {
+  text-align: right;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--shv-chamfer-l)), calc(100% - var(--shv-chamfer-l)) 100%, 0 100%);
+}
+.lab-about__pager a:hover {
+  background: var(--surface-2);
+}
+.lab-about__pager small {
+  font-family: var(--shv-font-mono);
+  font-size: var(--shv-type-micro);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.lab-about__pager span {
+  font-family: var(--lab-head-font);
+  font-size: var(--shv-type-heading-m);
+  color: var(--ink-strong);
+}
+.lab-about__tech {
+  margin: var(--shv-space-6) 0 0;
+  font-family: var(--shv-font-mono);
+  font-size: var(--shv-type-micro);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+@media (max-width: 900px) {
+  .lab-about__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Shared control vocabulary ─────────────────────────────────────────────────────────────── */
+.lab-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: grid;
+  gap: var(--shv-space-3);
+}
+.lab-group + .lab-group {
+  margin-top: var(--shv-space-5);
+}
+.lab-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--shv-space-3);
+  margin: 0;
+  padding: 0;
+  font-family: var(--shv-font-mono);
+  font-size: var(--shv-type-micro);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.lab-label output,
+.lab-label b {
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: 0.04em;
+  text-transform: none;
+  font-size: var(--shv-type-small);
+}
+
+/* Swatch radios: a chamfered chip of colour before each option's name. */
+.lab-x .shv-segmented {
+  display: flex;
+}
+.lab-dot {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  vertical-align: -2px;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+}
+
+/* Range input with a chamfered thumb and a filled track (--fill: 0–100 %). */
+.lab-range {
+  --fill: 0%;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.lab-range:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.lab-range::-webkit-slider-runnable-track {
+  height: 4px;
+  background: linear-gradient(to right, var(--accent) var(--fill), var(--line-strong) var(--fill));
+}
+.lab-range::-moz-range-track {
+  height: 4px;
+  background: var(--line-strong);
+}
+.lab-range::-moz-range-progress {
+  height: 4px;
+  background: var(--accent);
+}
+.lab-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -9px;
+  border: 0;
+  background: var(--ink-strong);
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+.lab-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink-strong);
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+
+/* Price and reference line. */
+.lab-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--shv-space-4);
+  padding-top: var(--shv-space-4);
+  border-top: 1px solid var(--line);
+}
+.lab-total__value {
+  font-family: var(--lab-head-font);
+  font-size: var(--shv-type-heading-l);
+  color: var(--ink-strong);
+  font-variant-numeric: tabular-nums;
+}
+.lab-total__note {
+  margin: 4px 0 0;
+  font-size: var(--shv-type-small);
+  color: var(--ink-muted);
+}
+.lab-ref {
+  font-family: var(--shv-font-mono);
+  font-size: var(--shv-type-small);
+  color: var(--ink-muted);
+  letter-spacing: 0.06em;
+}
+
+/* Status line under a stage: the honest note about what the device shows. */
+.lab-note {
+  margin: 0;
+  font-size: var(--shv-type-small);
+  color: var(--ink-muted);
+}
+
+.lab-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

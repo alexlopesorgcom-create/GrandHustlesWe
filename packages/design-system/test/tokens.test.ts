@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { color, contrastRatio as contrast, gradeContrast, curve, resolveRole, themes, tokensToCss, ISOTIPO_LOWER, ISOTIPO_UPPER, ISOTIPO_BOX, type RoleName } from '../src/index';
+import { color, contrastRatio as contrast, gradeContrast, curve, resolveRole, themes, tokensToCss, industries, industryRoles, industryStyle, EXPERIENCE_INDUSTRIES, ROLE_NAMES, ISOTIPO_LOWER, ISOTIPO_UPPER, ISOTIPO_BOX, type RoleName } from '../src/index';
 import { cssCurve, CURVES, type CurveName } from '../../motion-engine/src/easing';
 
 describe('contrast maths', () => {
@@ -41,6 +41,31 @@ describe('design tokens', () => {
     }
     expect(failures).toEqual([]);
     expect(contrast(color.porcelain[0], color.electric[700])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('each Experience Lab role set meets AA on every ground and keeps its industry colours', () => {
+    const failures: string[] = [];
+    for (const id of EXPERIENCE_INDUSTRIES) {
+      const roles = industryRoles[id].roles;
+      // The page wears the industry's own surface, ink and accent.
+      expect(roles.bg).toBe(industries[id].surface);
+      expect(roles.ink).toBe(industries[id].ink);
+      expect(roles.accent).toBe(industries[id].accent);
+      for (const text of ['ink', 'ink-strong', 'ink-muted', 'ink-faint', 'accent-ink'] as const) {
+        for (const bg of ['bg', 'bg-raised', 'surface', 'surface-2'] as const) {
+          const ratio = contrast(roles[text], roles[bg]);
+          if (ratio < 4.5) failures.push(`${id}: ${text} on ${bg} = ${ratio.toFixed(2)}`);
+        }
+      }
+      if (contrast(roles['on-accent'], roles['accent-fill']) < 4.5) failures.push(`${id}: on-accent on accent-fill`);
+      for (const bg of ['bg', 'surface', 'surface-2'] as const) {
+        if (contrast(roles.focus, roles[bg]) < 3) failures.push(`${id}: focus on ${bg}`);
+        if (contrast(roles.accent, roles[bg]) < 3) failures.push(`${id}: accent (UI) on ${bg}`);
+      }
+      const style = industryStyle(id);
+      for (const role of ROLE_NAMES) expect(style[`--${role}`]).toBe(roles[role]);
+    }
+    expect(failures).toEqual([]);
   });
 
   it('every palette reference in the themes resolves to a #rrggbb token', () => {

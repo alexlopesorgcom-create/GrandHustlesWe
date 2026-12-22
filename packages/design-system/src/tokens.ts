@@ -72,6 +72,36 @@ export const industries = {
 } as const;
 export type IndustryId = keyof typeof industries;
 
+/** The industries that have their own Experience Lab page (Flora has its own store styles). */
+export const EXPERIENCE_INDUSTRIES = ['luxury', 'automotive', 'beverage', 'food', 'fashion', 'beauty', 'architecture'] as const;
+export type ExperienceIndustry = (typeof EXPERIENCE_INDUSTRIES)[number];
+
+/**
+ * Full role sets for each Experience Lab page, built on the industry's surface, ink and accent.
+ * The roles are the same as the two themes', so every `.shv-*` component takes the industry's
+ * colours unchanged. `tokens.test.ts` checks that each text role reaches 4.5:1 on every ground of
+ * its set, that text on the accent fill reaches 4.5:1 and that focus and accent reach 3:1.
+ * Where an accent is too light for small text on its ground, `accent-ink` is a darker step of it.
+ */
+const lines = (rgb: string, dark: boolean) => ({ line: `rgba(${rgb}, ${dark ? 0.1 : 0.12})`, 'line-strong': `rgba(${rgb}, ${dark ? 0.22 : 0.26})` });
+export const industryRoles = {
+  luxury: { scheme: 'dark', roles: { bg: '#0d0f14', 'bg-raised': '#12151b', surface: '#171a21', 'surface-2': '#1e222b', ink: '#efe9dd', 'ink-strong': '#fbf7ee', 'ink-muted': '#aca595', 'ink-faint': '#9c9586', ...lines('239, 233, 221', true), accent: '#c9a96b', 'accent-ink': '#d4b77d', 'accent-fill': '#c9a96b', focus: '#e2c88f', 'on-accent': '#15110a' } },
+  automotive: { scheme: 'dark', roles: { bg: '#0b0c0e', 'bg-raised': '#101215', surface: '#15181c', 'surface-2': '#1c2025', ink: '#e9ebee', 'ink-strong': '#ffffff', 'ink-muted': '#a0a7b0', 'ink-faint': '#9199a3', ...lines('233, 235, 238', true), accent: '#d8dde3', 'accent-ink': '#d8dde3', 'accent-fill': '#e9ebee', focus: '#ffffff', 'on-accent': '#0b0c0e' } },
+  beverage: { scheme: 'dark', roles: { bg: '#0f1a12', 'bg-raised': '#132016', surface: '#17261b', 'surface-2': '#1d2f22', ink: '#f2f5ea', 'ink-strong': '#ffffff', 'ink-muted': '#aab9a7', 'ink-faint': '#9aab97', ...lines('242, 245, 234', true), accent: '#9bd16b', 'accent-ink': '#a6d97a', 'accent-fill': '#9bd16b', focus: '#c3eb9f', 'on-accent': '#0f1a12' } },
+  food: { scheme: 'light', roles: { bg: '#f6efe4', 'bg-raised': '#fbf7f0', surface: '#efe6d8', 'surface-2': '#e7dccb', ink: '#2a1d14', 'ink-strong': '#170f09', 'ink-muted': '#65503f', 'ink-faint': '#6c5747', ...lines('42, 29, 20', false), accent: '#c4552d', 'accent-ink': '#9c3f1c', 'accent-fill': '#a8461f', focus: '#9c3f1c', 'on-accent': '#ffffff' } },
+  fashion: { scheme: 'light', roles: { bg: '#efeeea', 'bg-raised': '#f7f6f3', surface: '#e6e5e0', 'surface-2': '#dddcd6', ink: '#111111', 'ink-strong': '#000000', 'ink-muted': '#53514c', 'ink-faint': '#5d5b56', ...lines('17, 17, 17', false), accent: '#111111', 'accent-ink': '#111111', 'accent-fill': '#111111', focus: '#111111', 'on-accent': '#f7f6f3' } },
+  beauty: { scheme: 'light', roles: { bg: '#f4ece8', 'bg-raised': '#faf6f3', surface: '#eee3dd', 'surface-2': '#e6d8d1', ink: '#2b1f1d', 'ink-strong': '#1a1210', 'ink-muted': '#6a544e', 'ink-faint': '#715b54', ...lines('43, 31, 29', false), accent: '#9c5b4e', 'accent-ink': '#854a3e', 'accent-fill': '#854a3e', focus: '#854a3e', 'on-accent': '#ffffff' } },
+  architecture: { scheme: 'light', roles: { bg: '#e9e9e6', 'bg-raised': '#f3f3f1', surface: '#e1e1dd', 'surface-2': '#d8d8d3', ink: '#151617', 'ink-strong': '#000000', 'ink-muted': '#505358', 'ink-faint': '#5a5d62', ...lines('21, 22, 23', false), accent: '#3b6cff', 'accent-ink': '#1f45c9', 'accent-fill': '#2753e0', focus: '#1f45c9', 'on-accent': '#ffffff' } },
+} as const satisfies Record<ExperienceIndustry, { scheme: 'dark' | 'light'; roles: Record<RoleName, string> }>;
+
+/** Inline custom properties that put a page section in an industry's role set. */
+export function industryStyle(id: ExperienceIndustry): Record<string, string> {
+  const t = industryRoles[id];
+  const out: Record<string, string> = { colorScheme: t.scheme };
+  for (const role of ROLE_NAMES) out[`--${role}`] = t.roles[role];
+  return out;
+}
+
 /**
  * Semantic roles per theme. Components use roles (--ink, --surface…), never palette steps.
  * A value is either a palette reference ("obsidian-950") or a literal colour.
