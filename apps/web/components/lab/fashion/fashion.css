@@ -1,0 +1,596 @@
+/*
+ * Trazo: a pattern studio. The look is laid out on dotted pattern paper, one row per layer, cut
+ * apart by dashed lines; the garments are technical flats in the colour chosen. Black and white
+ * around them, so the cloth is the only colour on the page.
+ */
+.trazo {
+  padding-block: var(--shv-space-4) var(--shv-space-6);
+}
+.trazo__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+  grid-template-areas:
+    'board dock'
+    'board panel';
+  grid-template-rows: auto 1fr;
+  column-gap: clamp(24px, 3.5vw, 56px);
+  row-gap: var(--shv-space-6);
+  align-items: start;
+}
+
+/* The board: pattern paper with a dot every 16 px and a finer cross every 80 px. */
+.trazo__board {
+  --item-h: clamp(104px, calc((100svh - 300px) / 4), 164px);
+  grid-area: board;
+  position: sticky;
+  top: var(--shv-space-4);
+  display: grid;
+  padding: var(--shv-space-3) var(--shv-space-4) var(--shv-space-3);
+  background-color: #faf9f6;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(17, 17, 17, 0.2) 0.9px, transparent 1.3px),
+    linear-gradient(to right, rgba(17, 17, 17, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 17, 0.045) 1px, transparent 1px);
+  background-size:
+    16px 16px,
+    80px 80px,
+    80px 80px;
+  background-position:
+    7px 7px,
+    -1px 0,
+    0 -1px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.trazo__head {
+  display: flex;
+  align-items: center;
+  gap: var(--shv-space-3);
+  padding-bottom: var(--shv-space-2);
+}
+/* A woven label: black ground, the name in white thread, stitched at both ends. */
+.trazo__woven {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 16px;
+  background: #121212;
+  color: #f4f3ee;
+  font-family: var(--shv-font-display);
+  font-size: 12px;
+  font-weight: 800;
+  font-stretch: 125%;
+  letter-spacing: 0.32em;
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+}
+.trazo__woven::before,
+.trazo__woven::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border-left: 1px dashed rgba(244, 243, 238, 0.55);
+}
+.trazo__woven::before {
+  left: 5px;
+}
+.trazo__woven::after {
+  right: 5px;
+}
+.trazo__code {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--shv-font-mono);
+  font-size: var(--shv-type-micro);
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+.trazo__random {
+  margin-left: auto;
+  flex: none;
+}
+/* Outlined in ink on the paper, so it does not read as disabled. */
+.trazo__random .shv-btn__face {
+  background: var(--bg-raised);
+  color: var(--ink-strong);
+  box-shadow: inset 0 0 0 1px var(--ink-strong);
+}
+@media (hover: hover) {
+  .trazo__random:hover .shv-btn__face {
+    background: var(--ink-strong);
+    color: var(--bg-raised);
+  }
+}
+.trazo__dice {
+  width: 18px;
+  height: 18px;
+  margin-right: 2px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Rows, cut apart by a dashed line with a pair of scissors on it. */
+.trazo__cut {
+  position: relative;
+}
+.trazo__cut + .trazo__cut {
+  border-top: 1px dashed rgba(17, 17, 17, 0.28);
+}
+.trazo__scissors {
+  position: absolute;
+  top: -6px;
+  left: 2px;
+  width: 20px;
+  height: 12px;
+  padding: 0 2px;
+  background: #faf9f6;
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 1.1;
+}
+.trazo-row {
+  padding-block: var(--shv-space-2) 2px;
+}
+.trazo-row__label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--shv-space-3);
+  margin: 0 0 2px;
+  padding-inline: 28px 4px;
+  font-size: var(--shv-type-small);
+  color: var(--ink-muted);
+}
+.trazo-row__layer {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--shv-font-mono);
+  font-size: var(--shv-type-micro);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.trazo-row__layer i {
+  font-style: normal;
+  padding: 1px 4px;
+  box-shadow: inset 0 0 0 1px var(--line-strong, rgba(17, 17, 17, 0.3));
+}
+.trazo-row__piece {
+  min-width: 0;
+  text-align: right;
+  color: var(--ink);
+}
+.trazo-row__piece b {
+  margin-left: 6px;
+  font-family: var(--shv-font-mono);
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+/* The row you are editing: its number is filled in. */
+.trazo-row[data-active] .trazo-row__layer {
+  color: var(--ink-strong);
+}
+.trazo-row[data-active] .trazo-row__layer i {
+  background: var(--ink-strong);
+  color: var(--bg-raised);
+  box-shadow: none;
+}
+.trazo-row__body {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+}
+.trazo-row__arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+.trazo-row__arrow svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.trazo-row__arrow:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.trazo-row__arrow:active {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+@media (hover: hover) {
+  .trazo-row__arrow:hover {
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+  }
+}
+.trazo-row__track {
+  position: relative;
+  height: var(--item-h);
+  cursor: grab;
+}
+.trazo-row__track:active {
+  cursor: grabbing;
+}
+.trazo-item {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(var(--item-h) * 200 / 220);
+  height: var(--item-h);
+  margin-left: calc(var(--item-h) * -100 / 220);
+  transform-origin: 50% 55%;
+}
+.trazo-item[data-side] {
+  cursor: pointer;
+}
+
+/* Garments. Colours come from the custom properties each drawing sets. */
+.trazo-g {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 4px 5px rgba(17, 17, 17, 0.13));
+}
+.trazo-g [data-k] {
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition:
+    fill var(--shv-duration-base) var(--shv-curve-glide),
+    stroke var(--shv-duration-base) var(--shv-curve-glide);
+}
+.trazo-g [data-k='body'],
+.trazo-g [data-k='part'] {
+  fill: var(--g);
+  stroke: var(--g-line);
+  stroke-width: 1.3;
+}
+.trazo-g [data-k='inside'] {
+  fill: var(--g-in);
+  stroke: var(--g-line);
+  stroke-width: 1.2;
+}
+.trazo-g [data-k='line'] {
+  fill: none;
+  stroke: var(--g-line);
+  stroke-width: 1.1;
+}
+.trazo-g [data-k='thin'] {
+  fill: none;
+  stroke: var(--g-line);
+  stroke-width: 0.7;
+  opacity: 0.75;
+}
+.trazo-g [data-k='stitch'] {
+  fill: none;
+  stroke: var(--g-st);
+  stroke-width: 0.8;
+  stroke-dasharray: 2.2 1.8;
+}
+/* Denim is sewn with copper thread. */
+.trazo-g [data-k='denim'] {
+  fill: none;
+  stroke: #c98d45;
+  stroke-width: 0.9;
+  stroke-dasharray: 2.4 1.6;
+}
+.trazo-g [data-k='button'] {
+  fill: var(--g-btn);
+  stroke: var(--g-line);
+  stroke-width: 0.6;
+}
+.trazo-g [data-k='metal'] {
+  fill: #b89257;
+  stroke: #6d5532;
+  stroke-width: 0.7;
+}
+.trazo-g [data-k='lace'] {
+  fill: none;
+  stroke: var(--g-st);
+  stroke-width: 1.8;
+}
+/* Worn denim: the lighter creases at the hips. */
+.trazo-g [data-k='fade'] {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.6;
+  opacity: 0.16;
+}
+.trazo-g [data-k='shade'] {
+  fill: #000;
+  opacity: 0.07;
+}
+.trazo-g [data-k='sole'] {
+  stroke: rgba(0, 0, 0, 0.35);
+  stroke-width: 0.8;
+}
+.trazo-g [data-k='outsole'] {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.28);
+  stroke-width: 0.8;
+}
+.trazo-g__shadow {
+  fill: rgba(17, 17, 17, 0.08);
+}
+.trazo-g__back {
+  opacity: 0.86;
+}
+.trazo-g__ghost {
+  fill: rgba(17, 17, 17, 0.025);
+  stroke: rgba(17, 17, 17, 0.38);
+  stroke-width: 1.2;
+  stroke-dasharray: 5 4;
+}
+.trazo__hint {
+  margin: var(--shv-space-2) 0 0;
+  padding-left: 28px;
+  font-size: var(--shv-type-small);
+  color: var(--ink-muted);
+}
+.trazo__hint-touch {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .trazo__hint-fine {
+    display: none;
+  }
+  .trazo__hint-touch {
+    display: inline;
+  }
+}
+
+/* Options: what you edit and its colour. */
+.trazo__dock {
+  grid-area: dock;
+  display: grid;
+  gap: var(--shv-space-4);
+}
+.trazo__dock .lab-group + .lab-group {
+  margin-top: 0;
+}
+.trazo__layers.lab-options[data-count='4'] .shv-segmented {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.trazo__layers .shv-segmented__item {
+  padding-inline: 4px;
+}
+.trazo__swatches .shv-segmented {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.trazo__swatches .shv-segmented__item {
+  padding: 4px;
+  aspect-ratio: 1;
+  min-height: 44px;
+  max-height: 56px;
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+.trazo__swatches .shv-segmented__item[aria-checked='true'] {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--ink-strong);
+}
+.trazo__swatches .shv-segmented__item:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.trazo__swatch {
+  display: block;
+  width: 100%;
+  height: 100%;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  /* Cloth, not paint: a faint weave over the colour. */
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 3px),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0.14)) !important;
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.12);
+}
+
+/* The look: what it is made of, the studio's note, the total. */
+.trazo__panel {
+  grid-area: panel;
+  display: grid;
+  gap: var(--shv-space-4);
+}
+.trazo__title {
+  margin: 0;
+  font-family: var(--shv-font-display);
+  font-size: var(--shv-type-heading-s);
+  font-weight: 700;
+  font-stretch: 112%;
+  letter-spacing: -0.01em;
+  color: var(--ink-strong);
+}
+.trazo__summary {
+  margin: 0;
+  display: grid;
+}
+.trazo__summary > div {
+  display: grid;
+  gap: 2px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.trazo__summary > div:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.trazo__summary dt {
+  font-family: var(--shv-font-mono);
+  font-size: var(--shv-type-micro);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.trazo__summary dd {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--shv-space-3);
+  margin: 0;
+}
+.trazo__summary-piece {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.trazo__summary-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.2);
+  transition: background-color var(--shv-duration-base) var(--shv-curve-glide);
+}
+.trazo__summary-price {
+  font-family: var(--shv-font-mono);
+  font-size: var(--shv-type-small);
+  font-variant-numeric: tabular-nums;
+}
+.trazo__advice {
+  position: relative;
+  margin: 0;
+  padding: 10px 12px 10px 34px;
+  font-size: var(--shv-type-small);
+  color: var(--ink);
+  background: var(--surface);
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+.trazo__advice-mark {
+  position: absolute;
+  left: 12px;
+  top: 13px;
+  width: 12px;
+  height: 12px;
+  /* Two swatches overlapping: the clash. */
+  background:
+    linear-gradient(var(--ink-strong), var(--ink-strong)) 0 0 / 8px 8px no-repeat,
+    linear-gradient(var(--ink-muted), var(--ink-muted)) 4px 4px / 8px 8px no-repeat;
+}
+.trazo__advice[data-ok] .trazo__advice-mark {
+  background: none;
+  border: solid var(--ink-strong);
+  border-width: 0 2px 2px 0;
+  width: 6px;
+  height: 11px;
+  top: 11px;
+  left: 15px;
+  rotate: 45deg;
+}
+.trazo__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--shv-space-3);
+}
+.trazo__actions .shv-btn {
+  flex: 1 1 auto;
+}
+.trazo__status:empty {
+  display: none;
+}
+
+/* Phones and tablets: the board full width, its options docked at the bottom while it is in view. */
+@media (max-width: 900px) {
+  .trazo__grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'board'
+      'dock'
+      'panel';
+    grid-template-rows: none;
+    row-gap: 0;
+  }
+  .trazo__board {
+    --item-h: clamp(80px, calc((100svh - 330px) / 4), 120px);
+    position: relative;
+    top: auto;
+    margin-inline: calc(-1 * var(--lab-pad));
+    padding-inline: max(8px, calc(var(--lab-pad) - 36px));
+    clip-path: none;
+    box-shadow:
+      0 1px 0 var(--line),
+      0 -1px 0 var(--line);
+  }
+  .trazo-row__label {
+    padding-inline: 36px 8px;
+  }
+  .trazo__dock {
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
+    gap: var(--shv-space-2);
+    margin-inline: calc(-1 * var(--lab-pad));
+    padding: 10px var(--lab-pad) calc(10px + env(safe-area-inset-bottom));
+    background: var(--bg-raised);
+    box-shadow: 0 -1px 0 var(--line);
+  }
+  .trazo__layers .lab-label {
+    display: none;
+  }
+  .trazo__dock .lab-label {
+    font-size: 10px;
+  }
+  .trazo__layers .shv-segmented__item {
+    min-height: 40px;
+  }
+  .trazo__swatches .shv-segmented__item {
+    aspect-ratio: auto;
+    min-height: 40px;
+    height: 40px;
+  }
+  .trazo__panel {
+    padding-top: var(--shv-space-6);
+  }
+}
+@media (max-width: 520px) {
+  .trazo__code {
+    display: none;
+  }
+  .trazo-row__layer {
+    letter-spacing: 0.06em;
+  }
+  .trazo-row__piece {
+    font-size: 13px;
+  }
+  .trazo-row__piece b {
+    display: none;
+  }
+}
+
+/* A shared link opens in place; with reduced motion, colours change at once. */
+.trazo__board[data-instant] .trazo-g [data-k],
+.trazo__board[data-instant] ~ .trazo__panel .trazo__summary-dot {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .trazo-g [data-k],
+  .trazo__summary-dot {
+    transition: none;
+  }
+}
+:root[data-motion='reduced'] .trazo-g [data-k],
+:root[data-motion='reduced'] .trazo__summary-dot {
+  transition: none;
+}
