@@ -33,18 +33,23 @@ Al instalar Neon se aceptaron, para el equipo, los términos del Marketplace de 
 
 **<https://shinovare-genesis.vercel.app>** (también `shinovare-genesis-grand-hustles.vercel.app`)
 
-- Publicada el 2026-12-22 con la autorización expresa del propietario («pones ese en la nueva versión
-  de producción y me das el link para verla»).
-- Despliegue `dpl_GaNDwJjwP1fUtXu9METdJRAW6Uae`, código `a11a933`. Se compiló con
-  `--prod --skip-domain` y después se promovió con `vercel promote`.
+- **Actual:** despliegue `dpl_9ZX7DArJx7RFVs9QbdmLPgXCjLKU`, código `258dcbe` (el Boreal con render de
+  estudio). Publicado el 2026-12-22 con la autorización expresa del propietario: a la pregunta
+  «¿Publico en producción, en el sitio público de SHINOVARE, esta versión con el Boreal nuevo?»
+  respondió «Si sigue mejorando, todo visualmente, todo lo visual». Se compiló con
+  `--prod --skip-domain` y después se promovió con `vercel promote`. Antes, en local contra
+  `next start` con el mismo código: tipos, 184 pruebas unitarias, 92 de 92 E2E y `audit-ui` sin
+  problemas; el mismo código en el Preview `dpl_5ixYopUwH2fkNECauRnBfqeCKoTe` se revisó con Chromium.
+- Anterior: `dpl_GaNDwJjwP1fUtXu9METdJRAW6Uae`, código `a11a933`, publicado el mismo día con la
+  autorización «pones ese en la nueva versión de producción y me das el link para verla». Se compiló
+  y se promovió igual.
 - **Producción no tiene variables**: sin `DATABASE_URL`, el servidor usa la base de demostración en
   memoria (PGlite), sembrada con las cuentas de demostración. Los datos se pierden cuando se reinicia
   una instancia. La base Neon sigue conectada solo a Preview.
 - Sus respuestas no llevan `X-Robots-Tag: noindex` (`apps/web/proxy.ts` solo lo añade fuera de
   producción), así que los buscadores pueden indexarla.
-- Antes de publicarla: tipos, 184 pruebas unitarias, 92 de 92 E2E y `audit-ui` sin problemas, todo en
-  local contra `next start` con el mismo código. Vercel la marcó como `READY`. **No se abrió desde
-  este entorno**: su red no permite esos dominios.
+- Vercel marcó las dos como `READY`. **No se abrieron desde este entorno**: su red no permite esos
+  dominios.
 - El primer despliegue de producción (`dpl_3jBXncMKH6uVa3WDwHNDVrxMHh66`, con `--skip-domain` y
   protegido) falló en la compilación y se eliminó.
 - Cada despliegue de producción nuevo necesita otra autorización expresa del propietario.
@@ -53,7 +58,8 @@ Al instalar Neon se aceptaron, para el equipo, los términos del Marketplace de 
 
 | Despliegue | Código | Estado |
 |---|---|---|
-| `dpl_3yCDkPJCe2H5nxd3Xe2anmnieoLw` | `450a7da` | **Actual**: el alias apunta aquí |
+| `dpl_5ixYopUwH2fkNECauRnBfqeCKoTe` | `258dcbe` | **Actual**: el alias apunta aquí. Es el mismo código que la producción actual |
+| `dpl_3yCDkPJCe2H5nxd3Xe2anmnieoLw` | `450a7da` | Anterior. Sigue en su propia URL |
 | `dpl_AK1H4aJzWsK3YAyD5Z9hLT1Y7QMy` | `2219c74` | Anterior. Sigue en su propia URL. En su póster de Control, la cifra de existencias baja del contraste AA durante un instante de cada ciclo (corregido en `450a7da`) |
 | `dpl_7j78zjqeauqA3gZxbznqTXMYzBdt` | `c97f7ce` | **Falló en la compilación** y no sirve la web: `next build` revisaba los tipos de `apps/web/test/`, que importa Vitest, y Vercel no lo instala. Corregido en `2219c74` |
 | `dpl_8iXu91LKTuV3B5NzRMGfkG8dMMAD` | `6828571` | Anterior (2026-12-13). Sigue en su propia URL, con la misma base de datos |
