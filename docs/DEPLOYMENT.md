@@ -1,6 +1,6 @@
 # Despliegue de Preview en Vercel
 
-Fecha: 2026-12-22 · Rama: `claude/shinovare-project-genesis-ulsneq` · Código desplegado: `450a7da`
+Fecha: 2026-12-22 · Rama: `claude/shinovare-project-genesis-ulsneq` · Preview: `450a7da` · Producción: `a11a933`
 
 ## Enlace
 
@@ -29,20 +29,25 @@ existente: `shinovare-group`, `prietitas-wellness`, `sentinel-ia`, `drphvn-void-
 Al instalar Neon se aceptaron, para el equipo, los términos del Marketplace de Vercel y los de Neon
 (`vercel integration accept-terms neon`).
 
-## Producción: ningún despliegue
+## Producción
 
-- Vercel obliga a que el primer despliegue de un proyecto nuevo sea de producción.
-- El propietario autorizó, de forma expresa y excepcional, **uno solo**, con estas condiciones:
-  `--prod --skip-domain`, sin dominios, sin datos ni credenciales de producción y con el despliegue
-  protegido.
-- Se hizo así, con la protección de Vercel activada. **Falló en la compilación**: Vercel instala
-  solo el espacio de trabajo `apps/web`, y TypeScript estaba declarado únicamente en la raíz. Se
-  corrigió en `6b57fe5`.
-- Ese despliegue (`dpl_3jBXncMKH6uVa3WDwHNDVrxMHh66`) **se eliminó**. El proyecto no tiene ningún
-  despliegue de producción.
-- El dominio automático `shinovare-genesis.vercel.app` existe en el proyecto, pero no apunta a
-  ningún despliegue.
-- **No hay autorización para otros despliegues de producción.**
+**<https://shinovare-genesis.vercel.app>** (también `shinovare-genesis-grand-hustles.vercel.app`)
+
+- Publicada el 2026-12-22 con la autorización expresa del propietario («pones ese en la nueva versión
+  de producción y me das el link para verla»).
+- Despliegue `dpl_GaNDwJjwP1fUtXu9METdJRAW6Uae`, código `a11a933`. Se compiló con
+  `--prod --skip-domain` y después se promovió con `vercel promote`.
+- **Producción no tiene variables**: sin `DATABASE_URL`, el servidor usa la base de demostración en
+  memoria (PGlite), sembrada con las cuentas de demostración. Los datos se pierden cuando se reinicia
+  una instancia. La base Neon sigue conectada solo a Preview.
+- Sus respuestas no llevan `X-Robots-Tag: noindex` (`apps/web/proxy.ts` solo lo añade fuera de
+  producción), así que los buscadores pueden indexarla.
+- Antes de publicarla: tipos, 184 pruebas unitarias, 92 de 92 E2E y `audit-ui` sin problemas, todo en
+  local contra `next start` con el mismo código. Vercel la marcó como `READY`. **No se abrió desde
+  este entorno**: su red no permite esos dominios.
+- El primer despliegue de producción (`dpl_3jBXncMKH6uVa3WDwHNDVrxMHh66`, con `--skip-domain` y
+  protegido) falló en la compilación y se eliminó.
+- Cada despliegue de producción nuevo necesita otra autorización expresa del propietario.
 
 ## Despliegues de Preview
 

@@ -23,6 +23,8 @@ Se usan solo los cinco de la directiva, sin mezclarlos:
 | DIGITAL WORLD: once divisiones, cada una con su demostración y su estado real, manejables con teclado | IMPLEMENTADO Y PROBADO |
 | SHOWCASE: etiquetas Proyecto real, Prototipo y Concepto; **ningún cliente, testimonio ni cifra inventados** | IMPLEMENTADO Y PROBADO |
 | EXPERIENCE LAB e índice `/lab` | IMPLEMENTADO Y PROBADO |
+| Experiencias del Lab: Luxury, Automotive, Beverage, Food, Fashion y Beauty (`/lab/<industria>` y `/en/lab/<industria>`) | IMPLEMENTADO, PENDIENTE DE PRUEBAS: su lógica tiene pruebas unitarias, axe no encuentra fallos bloqueantes en sus páginas y el índice las enlaza (E2E); el recorrido completo de cada una se revisó con scripts en Chromium de escritorio y móvil emulado, sin E2E propios. Faltan Safari, Firefox y teléfonos reales |
+| Experiencia Architecture | PLANIFICADO |
 | BUSINESS: planes con límites y estimador de proyecto | IMPLEMENTADO Y PROBADO |
 | CONNECTION: formulario que guarda la solicitud y dice exactamente qué pasó (aviso por correo enviado, no configurado o fallido) | IMPLEMENTADO Y PROBADO |
 | EVOLUTION | IMPLEMENTADO Y PROBADO |
@@ -209,13 +211,14 @@ Detalle en [SECURITY.md](SECURITY.md).
 | Código funcional | Este repositorio | Ver arriba |
 | Rama de desarrollo | `claude/shinovare-project-genesis-ulsneq` | En GitHub desde el 2026-12-13. `main` no se ha tocado |
 | Enlace de demostración | <https://shinovare-genesis-preview-grand-hustles.vercel.app> ([DEPLOYMENT.md](DEPLOYMENT.md)) | Preview de Vercel con PostgreSQL (Neon). 77 de 77 E2E contra el enlace. **No es producción** |
+| Producción | <https://shinovare-genesis.vercel.app> ([DEPLOYMENT.md](DEPLOYMENT.md#producción)) | Publicada el 2026-12-22 con autorización expresa del propietario (`a11a933`). Sin variables: base de demostración en memoria (PGlite). No se abrió desde este entorno |
 | Sistema de diseño | `packages/design-system`, `/signature`, [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) | IMPLEMENTADO Y PROBADO |
 | Biblioteca de animaciones | `packages/motion-engine`, `packages/three-engine` | IMPLEMENTADO Y PROBADO |
 | Página corporativa renovada | `/`, `/en` | IMPLEMENTADO Y PROBADO |
 | Aplicación insignia | `/lab/flora` | IMPLEMENTADO Y PROBADO |
 | Infraestructura empresarial por fases | `packages/core`, `packages/database`, `/control` | IMPLEMENTADO Y PROBADO |
 | Integraciones verificadas | Adaptadores verificados con pruebas | Conexión real PENDIENTE DE CREDENCIALES |
-| Pruebas automatizadas | [TESTING.md](TESTING.md) | 120 unitarias, 4 más contra PostgreSQL real (opcionales) y 77 E2E |
+| Pruebas automatizadas | [TESTING.md](TESTING.md) | 184 unitarias, 4 más contra PostgreSQL real (opcionales) y 92 E2E |
 | Capturas | `evidence/screenshots/` (22 de escritorio y 8 de teléfono, tomadas del Preview) | Hecho |
 | Video vertical 9:16 | `evidence/videos/` (se genera con `npm run record:vertical`) | Hecho localmente; no se versiona en Git |
 | Documentación técnica | `docs/` | Hecho |
