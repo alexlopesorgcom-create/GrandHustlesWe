@@ -1,0 +1,276 @@
+/*
+ * Brote: a bar counter at dusk. Deep green, one warm pool of light on the glass, the drink is the
+ * colour on the page.
+ */
+.bev {
+  padding-block: var(--shv-space-4) var(--shv-space-6);
+}
+.bev__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+  gap: clamp(24px, 3.5vw, 56px);
+  align-items: start;
+}
+.bev__stage-col {
+  display: grid;
+  gap: var(--shv-space-3);
+  position: sticky;
+  top: var(--shv-space-4);
+}
+.bev__stage {
+  aspect-ratio: 5 / 4;
+  max-height: calc(100svh - 120px);
+  /* The drawing paints the light and the counter; this is the wall behind them. */
+  background: linear-gradient(to bottom, #102016, #0d1810);
+}
+.bev__art,
+.bev__bubbles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.bev__tint {
+  transition:
+    fill var(--shv-duration-slow) var(--shv-curve-glide),
+    fill-opacity var(--shv-duration-slow) var(--shv-curve-glide),
+    stop-color var(--shv-duration-slow) var(--shv-curve-glide),
+    stop-opacity var(--shv-duration-slow) var(--shv-curve-glide),
+    opacity var(--shv-duration-slow) var(--shv-curve-glide);
+}
+.bev__botanical {
+  opacity: 0;
+  transition: opacity var(--shv-duration-base) var(--shv-curve-out);
+}
+.bev__botanical[data-on] {
+  opacity: 1;
+}
+.bev__label-brand {
+  font-family: var(--shv-font-display);
+  font-size: 21px;
+  font-weight: 800;
+  font-stretch: 125%;
+  letter-spacing: 4px;
+  fill: #0f1a12;
+}
+.bev__label-mono {
+  font-family: var(--shv-font-mono);
+  letter-spacing: 1px;
+  fill: #0f1a12;
+  fill-opacity: 0.78;
+}
+.bev__label-name {
+  font-family: var(--shv-font-editorial);
+  font-style: italic;
+  fill: #2b4a22;
+}
+.bev__hint {
+  margin: 0;
+}
+
+.bev__panel {
+  display: grid;
+  gap: var(--shv-space-2);
+}
+.bev__panel > .lab-group + .lab-group,
+.bev__panel > .bev__pair,
+.bev__pair + .lab-group {
+  margin-top: var(--shv-space-5);
+}
+.bev__note {
+  margin: var(--shv-space-2) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--shv-type-small);
+}
+.bev__price {
+  color: var(--ink);
+  font-family: var(--shv-font-mono);
+  font-size: var(--shv-type-micro);
+  white-space: nowrap;
+}
+.bev__bots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.bev__bot {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 8px;
+  padding: 8px 10px;
+  min-height: 56px;
+  text-align: left;
+}
+.bev__bot .shv-chip__mark {
+  display: none;
+}
+.bev__bot svg {
+  grid-row: 1 / 3;
+}
+.bev__bot-name {
+  font-weight: 600;
+  line-height: 1.2;
+}
+.bev__bot-price {
+  font-family: var(--shv-font-mono);
+  font-size: var(--shv-type-micro);
+  color: var(--ink-muted);
+}
+.bev__bot[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.bev__pair {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--shv-space-5);
+}
+.bev__order .lab-options {
+  margin-top: var(--shv-space-2);
+}
+.bev__cases {
+  display: flex;
+  align-items: center;
+  gap: var(--shv-space-3);
+  margin-top: var(--shv-space-3);
+}
+.bev__cases-label {
+  font-size: var(--shv-type-small);
+  color: var(--ink-muted);
+}
+.bev__stepper {
+  --c: var(--shv-chamfer-s);
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface);
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+}
+.bev__step {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--ink-strong);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+.bev__step:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+.bev__step:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.bev__step:disabled {
+  color: var(--ink-faint);
+  cursor: not-allowed;
+}
+.bev__count {
+  min-width: 2.5ch;
+  text-align: center;
+  font-family: var(--shv-font-mono);
+  font-size: 1rem;
+  color: var(--ink-strong);
+}
+.bev__per {
+  margin-left: auto;
+  font-family: var(--shv-font-mono);
+  font-size: var(--shv-type-micro);
+  color: var(--ink-muted);
+}
+.bev__total {
+  margin-top: var(--shv-space-5);
+  align-items: end;
+}
+.bev__total .lab-total__value {
+  margin: 4px 0 0;
+}
+.bev__code {
+  text-align: right;
+}
+.bev__code .lab-ref {
+  margin: 4px 0 0;
+  white-space: nowrap;
+}
+.bev__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--shv-space-3);
+  margin-top: var(--shv-space-3);
+}
+.bev__status {
+  min-height: 1.6em;
+}
+.bev__ticket {
+  --c: var(--shv-chamfer-m);
+  padding: var(--shv-space-4);
+  background: var(--surface);
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+}
+.bev__ticket-title {
+  margin: 0 0 var(--shv-space-3);
+  font-family: var(--shv-font-mono);
+  font-size: var(--shv-type-micro);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+.bev__ticket dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.bev__ticket dl > div {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  gap: var(--shv-space-3);
+  font-size: var(--shv-type-small);
+}
+.bev__ticket dt {
+  color: var(--ink-muted);
+}
+.bev__ticket dd {
+  margin: 0;
+  color: var(--ink-strong);
+}
+.bev__ticket-note {
+  margin: var(--shv-space-3) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--shv-type-small);
+}
+
+@media (max-width: 900px) {
+  .bev__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--shv-space-4);
+  }
+  .bev__stage-col,
+  .bev__panel {
+    display: contents;
+  }
+  .bev__stage {
+    aspect-ratio: auto;
+    height: min(92vw, 48svh);
+    max-height: none;
+  }
+}
+@media (max-width: 420px) {
+  .bev__bots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bev__tint,
+  .bev__botanical {
+    transition: none;
+  }
+}
+:root[data-motion='reduced'] .bev__tint,
+:root[data-motion='reduced'] .bev__botanical,
+.bev__stage[data-instant] .bev__tint,
+.bev__stage[data-instant] .bev__botanical {
+  transition: none;
+}
