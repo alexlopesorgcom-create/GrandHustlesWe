@@ -21,6 +21,11 @@ Medición posterior a la renovación de los gráficos y el movimiento de la port
 - **Código medido:** commit `c97f7ce`. Después solo cambió el póster de Control: la cifra y el
   estado se mueven con `transform` en lugar de fundirse con `opacity`. Las dos propiedades las
   mueve el compositor.
+- **Código publicado en el Preview:** commit `450a7da`, medido en otra tanda a las 03:21 UTC
+  ([`performance-2026-12-22-450a7da.json`](../evidence/performance/performance-2026-12-22-450a7da.json)).
+  Todas las páginas cumplen LCP, CLS e INP, y el 3D forzado en el teléfono sigue en 30 FPS. Sus
+  valores salen más bajos que los de la tabla (Inicio en escritorio: INP 48 ms; en el teléfono:
+  TBT 214 ms). Es la variación entre tandas que se explica abajo, no una mejora del cambio.
 
 | Perfil | Página | LCP | CLS | INP (lab) | TBT | FPS al desplazar | Fotograma p95 |
 |---|---|---|---|---|---|---|---|
