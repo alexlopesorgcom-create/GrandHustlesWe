@@ -389,3 +389,110 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/*
+ * Shared 3D stage: chamfered, a still image under the canvas until the 3D is ready, focus ring,
+ * grab cursor. Each experience sets its own size and background.
+ */
+.lab-stage {
+  --c: var(--shv-chamfer-xl);
+  position: relative;
+  overflow: clip;
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+.lab-stage:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  outline: 2px solid var(--focus);
+  pointer-events: none;
+}
+.lab-stage[data-mode='3d'] {
+  cursor: grab;
+}
+.lab-stage[data-mode='3d']:active {
+  cursor: grabbing;
+}
+.lab-stage__poster,
+.lab-stage__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lab-stage__poster {
+  object-fit: cover;
+  pointer-events: none;
+  transition: opacity var(--shv-duration-slow) var(--shv-curve-glide);
+}
+.lab-stage__canvas {
+  opacity: 0;
+  transition: opacity var(--shv-duration-slow) var(--shv-curve-glide);
+}
+.lab-stage[data-mode='3d'] .lab-stage__canvas {
+  opacity: 1;
+}
+.lab-stage[data-mode='3d'] .lab-stage__poster {
+  opacity: 0 !important;
+}
+/* Rendering the still images (?still=…): only the canvas. */
+[data-poster] .lab-stage__poster {
+  display: none;
+}
+/*
+ * Phones and tablets: the stage sticks to the top while the options scroll under it, full bleed and
+ * without chamfers (cut corners would show the content passing behind).
+ */
+@media (max-width: 900px) {
+  .lab-stage--sticky {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    width: auto;
+    margin-inline: calc(-1 * var(--lab-pad));
+    clip-path: none;
+    box-shadow: 0 1px 0 var(--line);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab-stage__poster,
+  .lab-stage__canvas {
+    transition: none;
+  }
+}
+
+/* Option groups (a Segmented control laid out as a grid): equal cells, four in a row when there is room and two by two when there is not. */
+.lab-options {
+  container-type: inline-size;
+}
+.lab-options .shv-segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+}
+.lab-options[data-count='2'] .shv-segmented,
+.lab-options[data-count='4'] .shv-segmented {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@container (min-width: 480px) {
+  .lab-options[data-count='4'] .shv-segmented {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.lab-options .shv-segmented__item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 10px;
+  white-space: nowrap;
+}
+.lab-options .lab-dot {
+  flex: none;
+  margin-right: 0;
+}

@@ -1,0 +1,207 @@
+/*
+ * Boreal: a car studio at night. A cyclorama floor that catches the light under the car, cool
+ * neutral greys, the paint is the only colour.
+ */
+.car {
+  padding-block: var(--shv-space-4) var(--shv-space-6);
+}
+.car__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+  gap: clamp(24px, 3.5vw, 56px);
+  align-items: start;
+}
+.car__stage-col {
+  display: grid;
+  gap: var(--shv-space-4);
+  position: sticky;
+  top: var(--shv-space-4);
+}
+.car__stage {
+  /* Never taller than the screen leaves room for: the views stay visible under it. */
+  aspect-ratio: 16 / 10;
+  max-height: calc(100svh - 150px);
+  background:
+    radial-gradient(48% 30% at 50% 74%, rgba(233, 235, 238, 0.13), rgba(233, 235, 238, 0) 72%),
+    radial-gradient(120% 70% at 50% 100%, #1b1e23 0%, #101215 45%, var(--bg) 80%),
+    linear-gradient(to bottom, #0e1013, #0b0c0e 62%);
+}
+/* The still image keeps the whole car in view whatever the stage's shape. */
+.car__stage .lab-stage__poster {
+  object-fit: contain;
+}
+/* The horizon line of the studio floor. */
+.car__stage::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 62%;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(233, 235, 238, 0.08) 20%, rgba(233, 235, 238, 0.08) 80%, transparent);
+  pointer-events: none;
+}
+.car__views {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--shv-space-3) var(--shv-space-5);
+}
+.car__views .lab-note {
+  margin: 0;
+}
+.car__views .shv-segmented__item {
+  min-height: 40px;
+}
+
+.car__panel {
+  display: grid;
+  gap: var(--shv-space-2);
+}
+.car__panel > .lab-group + .lab-group {
+  margin-top: var(--shv-space-5);
+}
+
+/* Paint: large chips, the selected one framed. */
+.car__swatches .shv-segmented {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.car__swatches .shv-segmented__item {
+  padding: 4px;
+  aspect-ratio: 1;
+  min-height: 44px;
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+.car__swatches .shv-segmented__item[aria-checked='true'] {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--ink-strong);
+}
+.car__swatches .shv-segmented__item:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.car__chip {
+  display: block;
+  width: 100%;
+  height: 100%;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  /* A highlight across the chip, like light on a painted panel. */
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.25)) !important;
+  background-blend-mode: normal;
+}
+.car__note {
+  margin: var(--shv-space-2) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--shv-type-small);
+}
+.car__extra {
+  color: var(--ink);
+  font-family: var(--shv-font-mono);
+  font-size: var(--shv-type-micro);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* Wheels: name over price. */
+.car__list .shv-segmented__item {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 56px;
+}
+.car__opt-name {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+}
+.car__opt-price {
+  font-family: var(--shv-font-mono);
+  font-weight: 400;
+  font-size: var(--shv-type-micro);
+  opacity: 0.8;
+}
+
+.car__total {
+  margin-top: var(--shv-space-6);
+  align-items: end;
+}
+.car__total .lab-total__value {
+  margin: 4px 0 0;
+}
+.car__code {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  text-align: right;
+}
+.car__code .lab-ref {
+  margin: 0;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .car__total {
+    flex-wrap: wrap;
+  }
+  .car__code {
+    justify-items: start;
+    text-align: left;
+  }
+}
+.car__status {
+  min-height: 1.6em;
+}
+.car__specs {
+  margin-top: var(--shv-space-4);
+  padding-top: var(--shv-space-4);
+  border-top: 1px solid var(--line);
+}
+.car__specs-title {
+  margin: 0 0 var(--shv-space-3);
+  font-family: var(--shv-font-mono);
+  font-size: var(--shv-type-micro);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.car__specs dl {
+  margin: 0;
+  display: grid;
+  gap: var(--shv-space-2);
+}
+.car__spec {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  gap: var(--shv-space-3);
+  font-size: var(--shv-type-small);
+}
+.car__spec dt {
+  color: var(--ink-muted);
+}
+.car__spec dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  .car__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--shv-space-4);
+  }
+  .car__stage-col,
+  .car__panel {
+    display: contents;
+  }
+  .car__stage {
+    aspect-ratio: 4 / 3;
+    max-height: 52svh;
+  }
+}

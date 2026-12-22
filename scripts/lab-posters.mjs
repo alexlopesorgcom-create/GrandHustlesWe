@@ -17,9 +17,11 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'apps/web/public/images/lab');
 const [base = 'http://localhost:3000', ...only] = process.argv.slice(2);
 
-/** Each scene: its page, the poses to render and the element that holds the canvas. */
-const SCENES = [{ id: 'luxury', path: '/lab/luxury', poses: ['assembled', 'exploded'], stage: '.lux__stage' }];
-const WIDTHS = [1200, 720];
+/** Each scene: its page, the poses to render, the element that holds the canvas, its shape and widths. */
+const SCENES = [
+  { id: 'luxury', path: '/lab/luxury', poses: ['assembled', 'exploded'], stage: '.lux__stage', aspect: 1, widths: [1200, 720] },
+  { id: 'automotive', path: '/lab/automotive', poses: ['front'], stage: '.car__stage', aspect: 16 / 10, widths: [1600, 720] },
+];
 const QUALITY = 0.82;
 
 // Everything behind the canvas is page background, drawn by CSS under the image.
@@ -34,7 +36,7 @@ try {
   await mkdir(out, { recursive: true });
   for (const scene of SCENES.filter((s) => !only.length || only.includes(s.id))) {
     for (const pose of scene.poses) {
-      // The stage is 660 CSS px wide at this size; twice that covers the largest image.
+      // At this size the stages are 660-870 CSS px wide; twice that covers the largest image.
       const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
       const errors = [];
       page.on('pageerror', (e) => errors.push(String(e)));
@@ -45,24 +47,26 @@ try {
       await page.addStyleTag({ content: TRANSPARENT });
       await page.waitForTimeout(1200);
       const png = await stage.screenshot({ omitBackground: true, animations: 'disabled' });
-      for (const width of WIDTHS) {
+      for (const width of scene.widths) {
         const b64 = await page.evaluate(
-          async ({ src, width, quality }) => {
+          async ({ src, width, aspect, quality }) => {
             const img = new Image();
             img.src = src;
             await img.decode();
-            // Stages are square; sub-pixel layout can add a row, so crop to the square.
-            const side = Math.min(img.naturalWidth, img.naturalHeight);
+            // Sub-pixel layout can add a row or a column: crop to the stage's exact shape.
+            const w = Math.min(img.naturalWidth, img.naturalHeight * aspect);
+            const h = w / aspect;
             const c = document.createElement('canvas');
-            c.width = c.height = width;
+            c.width = width;
+            c.height = Math.round(width / aspect);
             const g = c.getContext('2d');
             g.imageSmoothingQuality = 'high';
-            g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, width, width);
+            g.drawImage(img, (img.naturalWidth - w) / 2, (img.naturalHeight - h) / 2, w, h, 0, 0, c.width, c.height);
             return c.toDataURL('image/webp', quality).split(',')[1];
           },
-          { src: `data:image/png;base64,${png.toString('base64')}`, width, quality: QUALITY },
+          { src: `data:image/png;base64,${png.toString('base64')}`, width, aspect: scene.aspect, quality: QUALITY },
         );
-        const file = join(out, `${scene.id}-${pose}${width === WIDTHS[0] ? '' : `-${width}`}.webp`);
+        const file = join(out, `${scene.id}-${pose}${width === scene.widths[0] ? '' : `-${width}`}.webp`);
         const bytes = Buffer.from(b64, 'base64');
         await writeFile(file, bytes);
         console.log(`${file.slice(root.length + 1)}  ${(bytes.length / 1024).toFixed(0)} KB`);

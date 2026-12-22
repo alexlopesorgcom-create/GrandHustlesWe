@@ -18,18 +18,10 @@
   top: var(--shv-space-4);
 }
 .lux__stage {
-  --c: var(--shv-chamfer-xl);
-  position: relative;
   aspect-ratio: 1;
-  overflow: clip;
   background:
     radial-gradient(60% 55% at 50% 48%, rgba(201, 169, 107, 0.16), rgba(201, 169, 107, 0) 70%),
     radial-gradient(90% 80% at 50% 50%, #151821, var(--bg) 78%);
-  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
-  touch-action: pan-y;
-  user-select: none;
-  -webkit-user-select: none;
-  outline: none;
 }
 /* Drafting grid, fading out towards the edges. */
 .lux__stage::before {
@@ -45,43 +37,7 @@
   mask-image: radial-gradient(closest-side, #000 40%, transparent);
   pointer-events: none;
 }
-.lux__stage:focus-visible::after {
-  content: '';
-  position: absolute;
-  inset: 6px;
-  outline: 2px solid var(--focus);
-  pointer-events: none;
-}
-.lux__stage[data-mode='3d'] {
-  cursor: grab;
-}
-.lux__stage[data-mode='3d']:active {
-  cursor: grabbing;
-}
-.lux__poster,
-.lux__canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.lux__poster {
-  object-fit: cover;
-  pointer-events: none;
-  transition: opacity var(--shv-duration-slow) var(--shv-curve-glide);
-}
-.lux__canvas {
-  opacity: 0;
-  transition: opacity var(--shv-duration-slow) var(--shv-curve-glide);
-}
-.lux__stage[data-mode='3d'] .lux__canvas {
-  opacity: 1;
-}
-.lux__stage[data-mode='3d'] .lux__poster {
-  opacity: 0 !important;
-}
 /* Poster renders show only the canvas over the stage background. */
-.lux[data-poster] .lux__poster,
 .lux[data-poster] .lux__tag {
   display: none;
 }
@@ -147,36 +103,6 @@
   display: grid;
   gap: var(--shv-space-2);
   padding-top: var(--shv-space-2);
-}
-/* Option groups: equal cells, four in a row when there is room and two by two when there is not. */
-.lux__options {
-  container-type: inline-size;
-}
-.lux__options .shv-segmented {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  width: 100%;
-}
-.lux__options[data-count='4'] .shv-segmented {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-@container (min-width: 480px) {
-  .lux__options[data-count='4'] .shv-segmented {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-.lux__options .shv-segmented__item {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 8px 10px;
-  white-space: nowrap;
-}
-.lux__options .lab-dot {
-  flex: none;
-  margin-right: 0;
 }
 .lux__total {
   margin-top: var(--shv-space-5);
@@ -287,26 +213,12 @@
   .lux__panel {
     display: contents;
   }
-  /* Full bleed and without chamfers: content scrolls under it, and cut corners would show it. */
   .lux__stage {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    width: auto;
-    margin-inline: calc(-1 * var(--lab-pad));
     aspect-ratio: auto;
     height: min(100vw, 50svh);
-    clip-path: none;
-    box-shadow: 0 1px 0 var(--line);
   }
   .lux__panel > .lab-group,
   .lux__total {
     margin-top: var(--shv-space-3);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .lux__poster,
-  .lux__canvas {
-    transition: none;
   }
 }
