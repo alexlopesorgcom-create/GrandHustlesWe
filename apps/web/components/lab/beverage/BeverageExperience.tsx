@@ -33,10 +33,11 @@ import {
 } from '@/lib/lab/beverage';
 import { replaceQuery, useMotionReduced } from '../client';
 import { Stepper } from '../Stepper';
-import { copyCurrentLink } from '../useLabScene';
+import { copyCurrentLink, useLabScene } from '../useLabScene';
 import { BotanicalIcon, TonicBack, TonicFront } from './TonicArt';
 import { GLASS, liquidPaths } from './geometry';
 import type { BubbleField } from './bubbles';
+import type { DrinkLabel, DrinkScene } from './drink-scene';
 import './beverage.css';
 
 /** Where each botanical breaks the surface, for its splash. */
@@ -54,8 +55,10 @@ const LEVEL0 = levelFor(DEFAULT_TONIC.botanicals.length);
 
 /**
  * Brote · make your tonic. The drink is drawn in SVG on the server, so the first paint already
- * shows it; bubbles are a Canvas 2D layer between the drink and the front of the glass. Changes
- * slosh the liquid and splash bubbles; with reduced motion the drawing simply updates.
+ * shows it; bubbles are a Canvas 2D layer between the drink and the front of the glass. Where the
+ * device can draw it, a 3D scene of the same drink (glass, ice, fruit, bottle) loads near the screen
+ * and takes over; elsewhere the drawing stays. Changes slosh the liquid and splash bubbles; with
+ * reduced motion the drink simply updates.
  */
 export function BeverageExperience({ lang }: { lang: Lang }) {
   const t = BEVERAGE_COPY[lang];
@@ -69,6 +72,7 @@ export function BeverageExperience({ lang }: { lang: Lang }) {
   const botsId = useId();
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const glRef = useRef<HTMLCanvasElement>(null);
   const bodyRef = useRef<SVGPathElement>(null);
   const surfaceRef = useRef<SVGPathElement>(null);
   const veilRef = useRef<SVGPathElement>(null);
@@ -76,8 +80,30 @@ export function BeverageExperience({ lang }: { lang: Lang }) {
   const iceRef = useRef<SVGGElement>(null);
   const botRefs = useRef(new Map<BotanicalId, SVGGElement>());
   const bubbles = useRef<BubbleField | null>(null);
+  const syncBubbles = useRef<() => void>(() => {});
   const reducedRef = useRef(reduced);
   reducedRef.current = reduced;
+  const configRef = useRef(config);
+  configRef.current = config;
+
+  /** What the bottle's label says, as the drawing prints it. */
+  const labelOf = useCallback(
+    (c: TonicConfig): DrinkLabel => ({
+      base: t.bases[c.base],
+      botanicals: c.botanicals.length ? c.botanicals.map((b) => t.botanicalNames[b]).join(' · ') : '—',
+      name: c.label.trim() || t.houseLabel,
+      line: t.bottleLine,
+      code: tonicCode(c),
+    }),
+    [t],
+  );
+  const { mode, scene } = useLabScene<DrinkScene>(stageRef, glRef, async (canvas, ctx) => {
+    const { createDrinkScene } = await import('./drink-scene');
+    return createDrinkScene(canvas, { tier: ctx.tier, reduced: ctx.reduced, config: configRef.current, label: labelOf(configRef.current) });
+  });
+  /** In 3D the drawing is hidden: its motion and its bubbles stop. */
+  const in3d = useRef(false);
+  in3d.current = mode === '3d';
 
   // Springs for the drink: tilt of the surface (slope), its height, and each botanical's fall.
   const motion = useRef<{ tilt: Spring; level: Spring; drops: Map<BotanicalId, { s: Spring; landed: boolean }>; raf: number; last: number } | null>(null);
@@ -127,7 +153,7 @@ export function BeverageExperience({ lang }: { lang: Lang }) {
 
   const wake = useCallback(() => {
     const m = motion.current!;
-    if (reducedRef.current) {
+    if (reducedRef.current || in3d.current) {
       m.tilt.jump(0);
       m.level.jump(m.level.target);
       for (const d of m.drops.values()) d.s.jump(0);
@@ -168,7 +194,8 @@ export function BeverageExperience({ lang }: { lang: Lang }) {
     let field: BubbleField | null = null;
     let visible = false;
     let cancelled = false;
-    const sync = () => field?.setActive(visible && document.visibilityState === 'visible');
+    const sync = () => field?.setActive(visible && document.visibilityState === 'visible' && !in3d.current);
+    syncBubbles.current = sync;
     const io = new IntersectionObserver(([e]) => {
       visible = !!e?.isIntersecting;
       sync();
@@ -188,6 +215,7 @@ export function BeverageExperience({ lang }: { lang: Lang }) {
       document.removeEventListener('visibilitychange', sync);
       field?.dispose();
       bubbles.current = null;
+      syncBubbles.current = () => {};
       const m = motion.current;
       if (m?.raf) cancelAnimationFrame(m.raf);
       if (m) m.raf = 0;
@@ -247,6 +275,15 @@ export function BeverageExperience({ lang }: { lang: Lang }) {
 
   useEffect(() => bubbles.current?.setFizz(config.fizz), [config.fizz]);
 
+  // The 3D drink follows the recipe; it works out itself what to animate from the change.
+  useEffect(() => {
+    if (mode === '3d') scene.current?.setConfig(config, labelOf(config));
+  }, [config, mode, scene, labelOf]);
+  useEffect(() => {
+    if (mode === '3d') scene.current?.setReduced(reduced);
+  }, [reduced, mode, scene]);
+  useEffect(() => syncBubbles.current(), [mode]);
+
   const colour = useMemo(() => tonicColour(config), [config]);
   const label = config.label.trim() || t.houseLabel;
   const botanicalLine = config.botanicals.length ? config.botanicals.map((b) => t.botanicalNames[b]).join(' · ') : t.bases[config.base];
@@ -275,10 +312,11 @@ export function BeverageExperience({ lang }: { lang: Lang }) {
     <section className="bev" aria-labelledby={titleId}>
       <div className="lab-wrap bev__grid">
         <div className="bev__stage-col">
-          <div ref={stageRef} className="lab-stage lab-stage--sticky bev__stage" role="img" aria-label={t.describe(config)}>
+          <div ref={stageRef} className="lab-stage lab-stage--sticky bev__stage" data-mode={mode} role="img" aria-label={t.describe(config)}>
             <TonicBack colour={colour} label={label} bottleLine={t.bottleLine} baseName={t.bases[config.base]} botanicalLine={config.botanicals.length ? botanicalLine : '—'} code={code} bodyRef={bodyRef} level={LEVEL0} />
             <canvas ref={canvasRef} className="bev__bubbles" aria-hidden="true" />
             <TonicFront colour={colour} selected={config.botanicals} refs={artRefs} level={LEVEL0} />
+            <canvas ref={glRef} className="lab-stage__canvas" aria-hidden="true" />
           </div>
           <p className="lab-note bev__hint">{t.stageHint}</p>
         </div>

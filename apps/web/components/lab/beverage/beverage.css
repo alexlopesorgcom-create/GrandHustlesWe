@@ -31,6 +31,21 @@
   height: 100%;
   pointer-events: none;
 }
+/* The 3D drink takes over from the drawing once it is ready; nothing to drag, so no grab cursor. */
+.lab-stage.bev__stage[data-mode='3d'],
+.lab-stage.bev__stage[data-mode='3d']:active {
+  cursor: default;
+}
+.bev__stage .bev__art,
+.bev__stage .bev__bubbles {
+  transition: opacity var(--shv-duration-slow) var(--shv-curve-glide);
+}
+.bev__stage[data-mode='3d'] .bev__art,
+.bev__stage[data-mode='3d'] .bev__bubbles {
+  opacity: 0;
+  /* Under the canvas once it has faded in: the page never shows through between the two. */
+  transition-delay: var(--shv-duration-slow);
+}
 .bev__tint {
   transition:
     fill var(--shv-duration-slow) var(--shv-curve-glide),
