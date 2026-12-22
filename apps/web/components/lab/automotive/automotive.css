@@ -30,17 +30,6 @@
 .car__stage .lab-stage__poster {
   object-fit: contain;
 }
-/* The horizon line of the studio floor. */
-.car__stage::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 62%;
-  height: 1px;
-  background: linear-gradient(to right, transparent, rgba(233, 235, 238, 0.08) 20%, rgba(233, 235, 238, 0.08) 80%, transparent);
-  pointer-events: none;
-}
 .car__views {
   display: flex;
   flex-wrap: wrap;
