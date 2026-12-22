@@ -58,6 +58,19 @@ Al instalar Neon se aceptaron, para el equipo, los términos del Marketplace de 
 No se eliminó ninguno de los anteriores, tampoco el fallido: eliminarlos es irreversible y se deja a
 decisión del propietario.
 
+El proyecto tiene además tres despliegues del 2026-12-17 que no salen de este procedimiento:
+
+| Despliegue | Estado |
+|---|---|
+| `dpl_FEEvqdUvtWmJn1ice3CXQTyrB7sn` | Listo |
+| `dpl_7yCvLEYr5Lz8Vqe9ZZx8U2wyPHZb` | Listo |
+| `dpl_9dSDT9VeEwFZXYQ4TCZYmM5w72sp` | Error: «The specified Root Directory "apps/web" does not exist» |
+
+- Llevan el metadato `demo: shinovare-flow-catalog` y no se crearon con la CLI.
+- El más reciente indica la revisión `3ce04b7`, que no está en los repositorios de este proyecto.
+- Ninguno es de producción ni tiene el alias. No se tocaron: su origen queda por confirmar con el
+  propietario.
+
 ## Cómo publicar un Preview nuevo
 
 Nunca con `--prod`.
