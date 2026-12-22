@@ -15,8 +15,10 @@ dist/
 coverage/
 *.tsbuildinfo
 
-# Tests, reports and Playwright session cookies
+# Tests, reports and Playwright session cookies. The unit tests (`test/` folders) import Vitest, which
+# the deployment does not install.
 tests/
+test/
 test-results/
 playwright-report/
 
