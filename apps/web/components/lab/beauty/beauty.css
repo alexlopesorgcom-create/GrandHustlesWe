@@ -1,0 +1,683 @@
+/*
+ * Barro: a ritual studio built in clay. The ritual is glaze on a dish set on linen; the rest of the
+ * page is quiet blush paper, serif headings and one terracotta accent.
+ */
+.barro {
+  padding-block: var(--shv-space-4) var(--shv-space-6);
+}
+.barro__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 440px);
+  gap: clamp(24px, 3.5vw, 56px);
+  align-items: start;
+}
+.barro__stage-col {
+  position: sticky;
+  top: var(--shv-space-4);
+  display: grid;
+  gap: var(--shv-space-3);
+}
+/* Linen under the dish: a fine weave and soft light from the top left. */
+.barro__stage {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  max-height: calc(100svh - 140px);
+  width: 100%;
+  margin-inline: auto;
+  background-color: #eadbd2;
+  background-image:
+    radial-gradient(120% 90% at 22% 12%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 55%),
+    repeating-linear-gradient(0deg, rgba(43, 31, 29, 0.025) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(43, 31, 29, 0.02) 0 1px, transparent 1px 4px);
+}
+.barro-dial {
+  display: block;
+  width: 88%;
+  height: 88%;
+  overflow: visible;
+  filter: drop-shadow(0 18px 22px rgba(74, 42, 34, 0.18)) drop-shadow(0 2px 3px rgba(74, 42, 34, 0.12));
+}
+.barro-dial__tick {
+  stroke: #2b1f1d;
+  stroke-opacity: 0.22;
+  stroke-width: 1;
+}
+.barro-dial__tick[data-major] {
+  stroke-opacity: 0.5;
+  stroke-width: 1.4;
+}
+.barro-dial__minute {
+  font-family: var(--shv-font-mono);
+  font-size: 10px;
+  fill: #6a544e;
+}
+.barro-dial__seg {
+  transition: opacity var(--shv-duration-base) var(--shv-curve-glide);
+}
+.barro-dial__seg[data-dim] {
+  opacity: 0.32;
+}
+.barro-dial__knob {
+  fill: #fffaf7;
+  stroke: var(--accent-ink);
+  stroke-width: 2.5;
+}
+.barro-dial__total {
+  font-family: var(--shv-font-editorial);
+  font-size: 68px;
+  fill: var(--ink-strong);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.barro-dial__unit {
+  font-family: var(--shv-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  fill: var(--ink-muted);
+}
+.barro-dial__line {
+  font-family: var(--shv-font-mono);
+  font-size: 13px;
+  fill: var(--ink);
+}
+.barro__legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--shv-type-small);
+  color: var(--ink-muted);
+}
+.barro__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.barro__legend i {
+  width: 12px;
+  height: 12px;
+  clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+}
+.barro__legend-extra {
+  background:
+    radial-gradient(circle at 3px 4px, rgba(255, 255, 255, 0.8) 1px, transparent 1.4px),
+    radial-gradient(circle at 8px 9px, rgba(255, 255, 255, 0.7) 0.9px, transparent 1.3px),
+    #b06f61;
+}
+.barro__legend-buffer {
+  background: repeating-linear-gradient(45deg, #f1e5de 0 2px, rgba(156, 91, 78, 0.55) 2px 3.4px);
+}
+
+/* The form */
+.barro__form {
+  display: grid;
+  gap: var(--shv-space-6);
+}
+.barro__form .lab-group + .lab-group {
+  margin-top: 0;
+}
+.barro__rituals .shv-segmented {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.barro__rituals .shv-segmented__item {
+  --c: 10px;
+  --edge: var(--line-strong);
+  --edge-w: 1px;
+  --fill: var(--bg-raised);
+  position: relative;
+  isolation: isolate;
+  display: block;
+  padding: 14px 14px 12px;
+  text-align: left;
+  background: var(--edge);
+  color: var(--ink);
+  box-shadow: none;
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+}
+.barro__rituals .shv-segmented__item::before,
+.barro__extra::before {
+  content: '';
+  position: absolute;
+  inset: var(--edge-w);
+  z-index: -1;
+  background: var(--fill);
+  clip-path: polygon(
+    calc(var(--c) - var(--edge-w) * 0.5) 0,
+    100% 0,
+    100% calc(100% - var(--c) + var(--edge-w) * 0.5),
+    calc(100% - var(--c) + var(--edge-w) * 0.5) 100%,
+    0 100%,
+    0 calc(var(--c) - var(--edge-w) * 0.5)
+  );
+  transition: background-color var(--shv-duration-fast) var(--shv-curve-precise);
+}
+@media (hover: hover) {
+  .barro__rituals .shv-segmented__item:hover {
+    --edge: var(--ink-faint);
+  }
+}
+.barro__rituals .shv-segmented__item[aria-checked='true'] {
+  --edge: var(--accent-ink);
+  --edge-w: 2px;
+  --fill: #fffaf7;
+  background: var(--edge);
+  color: var(--ink);
+}
+/* Clipped corners would cut an outer ring: draw focus inside the card. */
+.barro__rituals .shv-segmented__item:focus-visible,
+.barro__extra:focus-visible,
+.barro__pros .shv-segmented__item:focus-visible,
+.barro__days .shv-segmented__item:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -5px;
+}
+.barro__ritual {
+  display: grid;
+  gap: 4px;
+}
+.barro__ritual-name {
+  font-family: var(--shv-font-editorial);
+  font-size: 1.375rem;
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--ink-strong);
+}
+.barro__ritual-line {
+  font-size: var(--shv-type-small);
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+.barro__ritual-meta {
+  margin-top: 4px;
+  font-family: var(--shv-font-mono);
+  font-size: var(--shv-type-micro);
+  letter-spacing: 0.06em;
+  color: var(--accent-ink);
+}
+.barro__extras {
+  display: grid;
+  gap: 6px;
+}
+.barro__extra {
+  --c: 8px;
+  --edge: var(--line-strong);
+  --edge-w: 1px;
+  --fill: var(--bg-raised);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 14px;
+  text-align: left;
+  background: var(--edge);
+  box-shadow: none;
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+}
+@media (hover: hover) {
+  .barro__extra:hover {
+    --edge: var(--ink-faint);
+    box-shadow: none;
+  }
+}
+.barro__extra[aria-pressed='true'] {
+  --edge: var(--accent-ink);
+  --fill: color-mix(in srgb, var(--accent) 9%, #fffaf7);
+  background: var(--edge);
+  box-shadow: none;
+}
+.barro__extra .shv-chip__mark {
+  color: var(--ink-muted);
+}
+.barro__extra[aria-pressed='true'] .shv-chip__mark {
+  background: var(--accent-ink);
+}
+.barro__extra-name {
+  font-size: var(--shv-type-small);
+  color: var(--ink);
+}
+.barro__extra-meta {
+  font-family: var(--shv-font-mono);
+  font-size: var(--shv-type-micro);
+  font-weight: 400;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+/* Step by step: the same colours as the dial, times once a slot is chosen. */
+.barro__steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.barro__steps li {
+  display: grid;
+  grid-template-columns: 4.2em 12px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--shv-type-small);
+}
+.barro__step-time,
+.barro__step-min {
+  font-family: var(--shv-font-mono);
+  font-size: var(--shv-type-micro);
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.barro__step-dot {
+  width: 12px;
+  height: 12px;
+  clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+}
+.barro__steps li[data-extra] .barro__step-dot {
+  background-image:
+    radial-gradient(circle at 3px 4px, rgba(255, 255, 255, 0.8) 1px, transparent 1.4px),
+    radial-gradient(circle at 8px 9px, rgba(255, 255, 255, 0.7) 0.9px, transparent 1.3px);
+}
+.barro__step-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--ink);
+}
+.barro__step-name em {
+  font-style: normal;
+  font-family: var(--shv-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+.barro__step-buffer .barro__step-dot {
+  background: repeating-linear-gradient(45deg, #f1e5de 0 2px, rgba(156, 91, 78, 0.55) 2px 3.4px);
+}
+.barro__step-buffer .barro__step-name {
+  color: var(--ink-muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='reduced']) .barro__steps li[data-extra] {
+    animation: barro-step var(--shv-duration-slow) var(--shv-curve-enter);
+  }
+}
+@keyframes barro-step {
+  from {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+}
+
+.barro__pros .shv-segmented__item {
+  padding-inline: 6px;
+}
+@container (min-width: 340px) {
+  .lab-options.barro__pros[data-count='4'] .shv-segmented {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.barro__days .shv-segmented {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  width: 100%;
+}
+.barro__days .shv-segmented__item {
+  padding: 8px 2px;
+}
+.barro__day {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.barro__day-name {
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.barro__day-date {
+  font-family: var(--shv-font-editorial);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1;
+}
+.barro__days-placeholder {
+  height: 62px;
+  background: var(--surface);
+}
+.barro__days .lab-label b {
+  font-family: inherit;
+  color: var(--ink-muted);
+}
+
+/* The day's diary: who works when, what is booked, where your ritual would go. */
+.barro-diary {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.barro-diary__scale {
+  position: relative;
+  height: 14px;
+  margin-left: 52px;
+  font-family: var(--shv-font-mono);
+  font-size: 10px;
+  color: var(--ink-muted);
+}
+.barro-diary__scale span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.barro-diary__rows {
+  position: relative;
+  display: grid;
+  gap: 6px;
+}
+.barro-diary__row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.barro-diary__name {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+.barro-diary__row[data-mine] .barro-diary__name {
+  color: var(--ink-strong);
+  font-weight: 600;
+}
+.barro-diary__track {
+  position: relative;
+  height: 24px;
+  overflow: hidden;
+  background: var(--bg-raised);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.barro-diary__track i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.barro-diary__off {
+  background: repeating-linear-gradient(-45deg, rgba(43, 31, 29, 0.07) 0 2px, transparent 2px 6px), var(--surface);
+}
+.barro-diary__busy {
+  background: #d8c4ba;
+  box-shadow:
+    inset 1px 0 0 var(--bg-raised),
+    inset -1px 0 0 var(--bg-raised);
+}
+.barro-diary__you {
+  background: repeating-linear-gradient(45deg, #f1e5de 0 2px, rgba(156, 91, 78, 0.55) 2px 3.4px);
+}
+.barro-diary__you b {
+  display: block;
+  height: 100%;
+  background: var(--accent-fill);
+}
+.barro-diary__past {
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+}
+/* "Now" runs down through every row. */
+.barro-diary__now {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 0;
+  border-left: 1.5px solid var(--accent-ink);
+  pointer-events: none;
+}
+.barro-diary__now span {
+  position: absolute;
+  bottom: 100%;
+  left: 4px;
+  font-family: var(--shv-font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  background: var(--bg);
+  padding-inline: 2px;
+}
+.barro-diary__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-left: 52px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+.barro-diary__key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.barro-diary__key i {
+  display: block;
+  width: 14px;
+  height: 10px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.barro-diary__key .barro-diary__you {
+  background:
+    linear-gradient(90deg, var(--accent-fill) 0 60%, transparent 60%),
+    repeating-linear-gradient(45deg, #f1e5de 0 2px, rgba(156, 91, 78, 0.55) 2px 3.4px);
+}
+.barro-diary__note {
+  flex-basis: 100%;
+}
+
+.barro__slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 6px;
+}
+.barro__slot {
+  min-height: 44px;
+  border: 0;
+  background: var(--bg-raised);
+  color: var(--ink);
+  font-family: var(--shv-font-mono);
+  font-size: var(--shv-type-small);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--line);
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  transition:
+    background-color var(--shv-duration-fast) var(--shv-curve-precise),
+    color var(--shv-duration-fast) var(--shv-curve-precise);
+}
+@media (hover: hover) {
+  .barro__slot:hover {
+    background: var(--surface);
+  }
+}
+.barro__slot[aria-checked='true'] {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  box-shadow: none;
+}
+.barro__slot:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.barro__slots-placeholder {
+  height: 150px;
+  background: var(--surface);
+}
+.barro__empty,
+.barro__notice {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: var(--shv-type-small);
+  background: var(--surface);
+  color: var(--ink);
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+.barro__notice {
+  box-shadow: inset 3px 0 0 var(--accent-ink);
+}
+.barro__total .lab-total__value {
+  margin: 6px 0 0;
+  font-size: var(--shv-type-display-m);
+  line-height: 1;
+}
+.barro__actions {
+  display: flex;
+}
+.barro__actions .shv-btn {
+  flex: 1 1 auto;
+}
+.barro__status:empty {
+  display: none;
+}
+
+/* The request, as a card the studio would receive. */
+.barro-card {
+  position: relative;
+  display: grid;
+  gap: var(--shv-space-4);
+  padding: var(--shv-space-5);
+  background: #fffaf7;
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 14px 30px -18px rgba(74, 42, 34, 0.45);
+  clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+  scroll-margin: var(--shv-space-6);
+}
+.barro-card__head {
+  display: grid;
+  gap: 4px;
+  padding-bottom: var(--shv-space-3);
+  border-bottom: 1px dashed rgba(43, 31, 29, 0.25);
+}
+.barro-card__head h3 {
+  margin: 0;
+  font-family: var(--shv-font-editorial);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ink-strong);
+}
+.barro-card__code {
+  margin: 0;
+  font-family: var(--shv-font-mono);
+  font-size: var(--shv-type-small);
+  letter-spacing: 0.08em;
+  color: var(--accent-ink);
+}
+.barro-card__demo {
+  margin: 0;
+  font-family: var(--shv-font-mono);
+  font-size: var(--shv-type-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.barro-card dl {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.barro-card dl > div {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr);
+  gap: 12px;
+}
+.barro-card dt {
+  font-family: var(--shv-font-mono);
+  font-size: var(--shv-type-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  padding-top: 2px;
+}
+.barro-card dd {
+  margin: 0;
+  color: var(--ink);
+}
+.barro-card__total dd {
+  font-family: var(--shv-font-editorial);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--ink-strong);
+}
+.barro-card__note {
+  margin: 0;
+  font-size: var(--shv-type-small);
+  color: var(--ink-muted);
+}
+.barro-card .shv-btn {
+  justify-self: start;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='reduced']) .barro-card {
+    animation: barro-card var(--shv-duration-slow) var(--shv-curve-enter) both;
+  }
+}
+@keyframes barro-card {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* Phones and tablets: the dish stays at the top while the options scroll under it. */
+@media (max-width: 900px) {
+  .barro__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .barro__stage-col {
+    position: static;
+    display: contents;
+  }
+  .barro__stage {
+    aspect-ratio: auto;
+    height: min(78vw, 38svh);
+    max-height: none;
+  }
+  .barro-dial {
+    width: calc(min(78vw, 38svh) * 0.92);
+    height: auto;
+  }
+  .barro__legend {
+    display: none;
+  }
+  .barro__form {
+    padding-top: var(--shv-space-5);
+  }
+}
+@media (max-width: 520px) {
+  .barro__rituals .shv-segmented {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .barro__rituals .shv-segmented__item {
+    display: grid;
+  }
+  .barro__days .shv-segmented {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .barro-card dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .barro-dial__seg {
+    transition: none;
+  }
+}

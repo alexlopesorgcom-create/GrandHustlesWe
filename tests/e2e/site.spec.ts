@@ -242,17 +242,19 @@ test('sin enlaces rotos en el sitio, el Lab y la guía (ES y EN)', async ({ page
   expect(broken).toEqual([]);
 });
 
-test('lab: solo Atelier Flora es un enlace; el resto muestra su estado', async ({ page }) => {
+test('lab: Flora y las seis experiencias son enlaces; Architecture muestra su estado', async ({ page }) => {
   const w = watchErrors(page);
   await page.goto('/lab');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Prueba la tecnología sin registrarte.');
   const tiles = page.locator('.site-lab > li');
   await expect(tiles).toHaveCount(8);
-  await expect(page.locator('.site-lab a')).toHaveCount(1);
-  const tile = page.locator('.site-lab a');
+  await expect(page.locator('.site-lab a')).toHaveCount(7);
+  const tile = page.locator('.site-lab a').first();
   await expect(tile).toHaveAttribute('href', '/lab/flora');
   await expect(tile).toHaveAccessibleName(/^Atelier Flora .*Abrir/);
-  await expect(tiles.filter({ hasText: 'Luxury' })).toContainText('Planificado');
+  await expect(page.locator('.site-lab a[href="/lab/beauty"]')).toHaveCount(1);
+  await expect(tiles.filter({ hasText: 'Architecture' })).toContainText('Planificado');
+  await expect(tiles.filter({ hasText: 'Architecture' }).locator('a')).toHaveCount(0);
   // What is not available is said plainly.
   await expect(page.getByText('No está publicada en App Store ni en Google Play.')).toBeVisible();
   await expect(page.getByText('Pagos con Stripe o Square').locator('..')).toContainText('Pendiente de credenciales');

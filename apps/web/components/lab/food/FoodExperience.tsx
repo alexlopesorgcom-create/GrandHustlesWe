@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Button, Chip, Field, Segmented, formatMoney } from '@shinovare/design-system/react';
 import type { Lang } from '@/lib/content/site';
 import {
@@ -34,6 +34,7 @@ import {
   type WithoutId,
 } from '@/lib/lab/food';
 import { useMotionReduced } from '../client';
+import { SlotGrid } from '../SlotGrid';
 import { Stepper } from '../Stepper';
 import { KitchenTicket, type TicketData } from './KitchenTicket';
 import './food.css';
@@ -274,7 +275,7 @@ export function FoodExperience({ lang }: { lang: Lang }) {
                 <div className="lab-options" data-count={2}>
                   <Segmented label={t.pickup} value={day.key} onChange={setDayKey} options={days.map((d) => ({ value: d.key, label: dayLabel(d, lang) }))} />
                 </div>
-                <SlotGrid key={day.key} label={`${t.times}, ${dayLabel(day, lang)}`} slots={day.slots} value={pickup?.key === day.key ? pickup.minutes : null} onChange={choose} lang={lang} />
+                <SlotGrid key={day.key} label={`${t.times}, ${dayLabel(day, lang)}`} slots={day.slots} value={pickup?.key === day.key ? pickup.minutes : null} onChange={choose} format={(m) => timeLabel(m, lang)} className="comal__slots" itemClassName="comal__slot" />
               </>
             ) : (
               <div className="comal__slots-wait" aria-hidden="true" />
@@ -402,42 +403,6 @@ function Customizer({ id, lang, draft, onChange, onAdd, money }: { id: string; l
 }
 
 /** Pickup times as a radio group: arrow keys move and choose, Home and End jump. */
-function SlotGrid({ slots, value, onChange, label, lang }: { slots: number[]; value: number | null; onChange: (m: number) => void; label: string; lang: Lang }) {
-  const refs = useRef<Array<HTMLButtonElement | null>>([]);
-  const current = value === null ? -1 : slots.indexOf(value);
-  const tabbable = current >= 0 ? current : 0;
-  const onKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
-    const last = slots.length - 1;
-    const next = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: last }[e.key];
-    if (next === undefined) return;
-    e.preventDefault();
-    const k = Math.max(0, Math.min(last, next));
-    onChange(slots[k]!);
-    refs.current[k]?.focus();
-  };
-  return (
-    <div className="comal__slots" role="radiogroup" aria-label={label}>
-      {slots.map((m, i) => (
-        <button
-          key={m}
-          ref={(el) => {
-            refs.current[i] = el;
-          }}
-          type="button"
-          role="radio"
-          aria-checked={m === value}
-          tabIndex={i === tabbable ? 0 : -1}
-          className="comal__slot"
-          onClick={() => onChange(m)}
-          onKeyDown={(e) => onKey(e, i)}
-        >
-          {timeLabel(m, lang)}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 /** Chile marks. The number is in the label; the marks only show it. */
 function Heat({ n, label }: { n: number; label: string }) {
   return (

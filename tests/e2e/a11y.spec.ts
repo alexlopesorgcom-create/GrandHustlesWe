@@ -30,7 +30,7 @@ async function scan(page: Page, label: string) {
 }
 
 test.describe('público', () => {
-  for (const path of ['/', '/en', '/lab', '/en/lab', '/signature', '/en/signature', '/control/login']) {
+  for (const path of ['/', '/en', '/lab', '/en/lab', '/signature', '/en/signature', '/control/login', '/lab/luxury', '/lab/automotive', '/lab/beverage', '/lab/food', '/lab/fashion', '/lab/beauty', '/en/lab/beauty']) {
     test(`axe ${path}`, async ({ page }) => {
       await page.goto(path);
       await expect(page.getByRole('main')).toBeVisible();

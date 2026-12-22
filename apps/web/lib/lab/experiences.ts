@@ -224,11 +224,14 @@ export const LAB: Record<ExperienceIndustry, LabExperience> = {
   },
 };
 
+/** The experiences that already have a page; Architecture is still planned. */
+export const LAB_LIVE: ExperienceIndustry[] = LAB_ORDER.filter((id) => id !== 'architecture');
+
 export const labHref = (id: ExperienceIndustry, lang: Lang) => (lang === 'es' ? `/lab/${id}` : `/en/lab/${id}`);
 
 /** Neighbours in the Lab order, for the links at the end of each page. */
 export function labNeighbours(id: ExperienceIndustry): { prev: ExperienceIndustry; next: ExperienceIndustry } {
-  const i = LAB_ORDER.indexOf(id);
-  const n = LAB_ORDER.length;
-  return { prev: LAB_ORDER[(i - 1 + n) % n]!, next: LAB_ORDER[(i + 1) % n]! };
+  const i = LAB_LIVE.indexOf(id);
+  const n = LAB_LIVE.length;
+  return { prev: LAB_LIVE[(i - 1 + n) % n]!, next: LAB_LIVE[(i + 1) % n]! };
 }

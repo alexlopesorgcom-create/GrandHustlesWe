@@ -1,4 +1,7 @@
 import type { Lang } from '@/lib/content/site';
+import { clock, dateKey, timeLabel } from './time';
+
+export { clock, dateKey, timeLabel };
 
 /**
  * Casa Comal, a fictional griddle and grill kitchen for the Experience Lab. The menu, the prices,
@@ -256,9 +259,6 @@ export interface PickupDay {
   slots: number[];
 }
 
-const pad = (n: number) => String(n).padStart(2, '0');
-export const dateKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-export const clock = (minutes: number) => `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
 
 /**
  * The next days with pickup times, starting today. A time is offered when the kitchen is open and
@@ -619,10 +619,4 @@ export function dayLabel(day: Pick<PickupDay, 'date' | 'offset'>, lang: Lang): s
   if (day.offset === 1) return t.tomorrow;
   const s = new Intl.DateTimeFormat(lang === 'es' ? 'es-MX' : 'en-US', { weekday: 'short', day: 'numeric' }).format(day.date);
   return s.charAt(0).toUpperCase() + s.slice(1);
-}
-
-/** The time as the page shows it: 24-hour in Spanish, 12-hour in English. */
-export function timeLabel(minutes: number, lang: Lang): string {
-  if (lang === 'es') return clock(minutes);
-  return new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).format(new Date(2000, 0, 1, Math.floor(minutes / 60), minutes % 60));
 }
