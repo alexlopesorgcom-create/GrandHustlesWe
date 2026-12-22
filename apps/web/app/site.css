@@ -2065,9 +2065,12 @@ html[data-motion='reduced'] .site-specimen__window[data-from] > .site-specimen__
   text-overflow: ellipsis;
   color: #545b66;
 }
+/* The status changes like a flip display: each label slides in from below and out at the top, so
+   no label is ever half transparent. */
 .control-poster__chip {
   display: grid;
   justify-items: end;
+  overflow: hidden;
 }
 .control-poster__chip > span {
   grid-area: 1 / 1;
@@ -2079,7 +2082,7 @@ html[data-motion='reduced'] .site-specimen__window[data-from] > .site-specimen__
   white-space: nowrap;
   color: #1d3fcc;
   background: rgba(59, 108, 255, 0.12);
-  opacity: 0;
+  transform: translateY(110%);
   animation: cp-chip 10s var(--shv-curve-glide) infinite both;
 }
 .control-poster__chip > span[data-s='4'] {
@@ -2148,8 +2151,12 @@ html[data-motion='reduced'] .site-specimen__window[data-from] > .site-specimen__
   border-top: 1px solid rgba(22, 24, 28, 0.08);
   color: #545b66;
 }
+/* The stock rolls like a mechanical counter: down when the order reserves two stems (48 → 46), up
+   when the loop starts again. The digits move instead of fading, so they are never half transparent
+   (and never below the contrast of the text around them). */
 .control-poster__count {
   display: grid;
+  overflow: hidden;
   font-family: var(--shv-font-mono);
   font-variant-numeric: tabular-nums;
   color: #16181c;
@@ -2159,7 +2166,7 @@ html[data-motion='reduced'] .site-specimen__window[data-from] > .site-specimen__
   justify-self: end;
 }
 .control-poster__count > span:first-child {
-  opacity: 0;
+  transform: translateY(105%);
   animation: cp-count-before 10s var(--shv-curve-glide) infinite both;
 }
 .control-poster__count > span:last-child {
@@ -2175,12 +2182,12 @@ html[data-motion='reduced'] .site-specimen__window[data-from] > .site-specimen__
 }
 /* At rest (reduced motion) the poster shows the finished order: delivered, every step done. */
 .control-poster__chip > span[data-s='4'] {
-  opacity: 1;
+  transform: none;
 }
 @keyframes cp-chip {
-  0% { opacity: 0; transform: translate3d(0, 5px, 0); }
-  3%, 18% { opacity: 1; transform: none; }
-  21%, 100% { opacity: 0; transform: translate3d(0, -5px, 0); }
+  0% { transform: translateY(110%); }
+  3%, 18% { transform: none; }
+  21%, 100% { transform: translateY(-110%); }
 }
 @keyframes cp-line {
   0%, 2% { transform: scaleX(0); }
@@ -2191,14 +2198,14 @@ html[data-motion='reduced'] .site-specimen__window[data-from] > .site-specimen__
   100% { transform: scaleX(0); }
 }
 @keyframes cp-count-before {
-  0%, 1% { opacity: 1; }
-  5%, 97% { opacity: 0; }
-  100% { opacity: 1; }
+  0%, 1% { transform: none; }
+  5%, 97% { transform: translateY(105%); }
+  100% { transform: none; }
 }
 @keyframes cp-count-after {
-  0%, 1% { opacity: 0; }
-  5%, 97% { opacity: 1; }
-  100% { opacity: 0; }
+  0%, 1% { transform: translateY(-105%); }
+  5%, 97% { transform: none; }
+  100% { transform: translateY(-105%); }
 }
 .control-poster__chip > span[data-s='0'] { animation-delay: 0s; }
 .control-poster__steps li[data-s='0'] .control-poster__dot { animation-name: cp-dot-0; }

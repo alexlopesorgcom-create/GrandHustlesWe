@@ -30,9 +30,10 @@ ha tocado.
 - `MATERIALS` en `@shinovare/design-system`: nombre y acabado de cada material, en español e inglés.
 - `documentMotionReduced` y `onDocumentMotionChange` en `@shinovare/motion-engine`: la preferencia de
   movimiento de la página (la elegida en el pie, o la del sistema), y su cambio en vivo.
-- Pruebas: 7 E2E nuevas (muestra de material, menú, comparación, movimiento reducido, saltos a
-  secciones, póster de Flora y pausa fuera de pantalla) y 3 archivos unitarios (`materials.test.ts`,
-  `flora-layout.test.ts` y `preferences.test.ts`).
+- Pruebas: 8 E2E nuevas (muestra de material, menú, comparación, movimiento reducido, saltos a
+  secciones, póster de Flora, pausa fuera de pantalla y contraste del póster de Control en todo su
+  ciclo) y 3 archivos unitarios (`materials.test.ts`, `flora-layout.test.ts` y
+  `preferences.test.ts`).
 
 - **Skills de Claude Code** en `.claude/skills/`: Impeccable, 12 de Emil Kowalski y 3 de Vercel.
   - Son copias sin modificar, fijadas en un commit, con su licencia.
@@ -94,6 +95,12 @@ ha tocado.
 ### Corregido
 
 - El pie de Evolución ya no queda invisible mientras la sección aún no ha llegado a la pantalla.
+- El póster de Control ya no pierde contraste durante su ciclo:
+  - antes, la cifra de existencias y la etiqueta de estado se fundían, y en mitad del fundido el
+    texto quedaba por debajo de AA (axe lo detectó en el Preview);
+  - ahora la cifra rueda como un contador y el estado cambia como un panel de aletas;
+  - solo se leen en voz alta la cifra actual y el estado final.
+- El build de Vercel ya no revisa los tipos de las pruebas unitarias de la web, que importan Vitest.
 
 ## [0.1.1] — 2026-12-13 · PostgreSQL real y Preview en Vercel
 

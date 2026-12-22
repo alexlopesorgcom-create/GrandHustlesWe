@@ -30,7 +30,7 @@ Se usan solo los cinco de la directiva, sin mezclarlos:
 | Saltos del menú que aterrizan en su sección, también mientras las secciones de abajo aún no se han maquetado | IMPLEMENTADO Y PROBADO |
 | Muestra de material de cada división, con los parámetros reales del material 3D | IMPLEMENTADO Y PROBADO |
 | Comparación «Genérico frente a SIGNATURE» con teclado y posición anunciada | IMPLEMENTADO Y PROBADO |
-| Pósteres del Showcase: el ramo de Flora se dibuja al acercarse, y lo que sale de pantalla deja de animarse | IMPLEMENTADO Y PROBADO |
+| Pósteres del Showcase: el ramo de Flora se dibuja al acercarse, lo que sale de pantalla deja de animarse y el texto del póster de Control mantiene el contraste en todo su ciclo | IMPLEMENTADO Y PROBADO |
 | Movimiento reducido: nada se queda animándose en la portada y la marca se queda en 2D | IMPLEMENTADO Y PROBADO |
 | Animaciones de la renovación: cortes de los títulos, barrido de la muestra, pósteres, objetos del Lab, cifras del estimador y Evolución con el desplazamiento | IMPLEMENTADO, PENDIENTE DE PRUEBAS: revisadas en capturas de Chromium; ninguna prueba automática compara su aspecto, y faltan Safari, Firefox y teléfonos reales |
 | Marca 3D persistente: un lienzo para el hero y Evolución, que gira con un toque | IMPLEMENTADO, PENDIENTE DE PRUEBAS: las pruebas automáticas cubren su versión 2D; el 3D solo se ha visto en Chromium con WebGL por software (`?quality=high`) |

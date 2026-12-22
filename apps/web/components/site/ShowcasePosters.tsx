@@ -49,8 +49,9 @@ export function ControlPoster({ lang }: { lang: Lang }) {
           <strong>#A-1042</strong>
           <span>{lang === 'es' ? 'Ramo de 13 tallos · a domicilio' : '13-stem bouquet · delivery'}</span>
           <span className="control-poster__chip">
+            {/* Only the last status, the one the poster rests on, is read out. */}
             {FLOW.map((s, i) => (
-              <span key={s} data-s={i}>
+              <span key={s} data-s={i} aria-hidden={i < FLOW.length - 1 ? true : undefined}>
                 {label(s)}
               </span>
             ))}
@@ -69,7 +70,8 @@ export function ControlPoster({ lang }: { lang: Lang }) {
         <div className="control-poster__stock">
           <span>{lang === 'es' ? 'Rosa Rubor · existencias' : 'Blush rose · in stock'}</span>
           <span className="control-poster__count">
-            <span>48</span>
+            {/* The count before the order: it rolls away, so only the current one is read out. */}
+            <span aria-hidden="true">48</span>
             <span>46</span>
           </span>
         </div>

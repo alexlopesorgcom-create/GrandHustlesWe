@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { watchErrors } from './helpers';
 
@@ -178,6 +179,38 @@ test('inicio: lo que sale de pantalla deja de animarse y sigue al volver', async
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await expect(poster).not.toHaveAttribute('data-playing', '');
   await expect.poll(states).toMatchObject({ running: 0 });
+});
+
+test('trabajo: el póster de Control mantiene el contraste en todo su ciclo', async ({ page }) => {
+  await page.goto('/?intro=0');
+  const poster = page.locator('.control-poster');
+  await poster.scrollIntoViewIfNeeded();
+  await expect(poster).toHaveAttribute('data-playing', '');
+  // The section fades in when it arrives; sample once the poster is fully opaque.
+  const opacity = () =>
+    poster.evaluate((el) => {
+      let o = 1;
+      for (let e: Element | null = el; e; e = e.parentElement) o *= Number(getComputedStyle(e).opacity);
+      return o;
+    });
+  await expect.poll(opacity).toBe(1);
+  // Every 250 ms of the 10 s loop, frozen at that moment: no label or figure may pass through a
+  // state that fails contrast (a cross-fade leaves text half transparent for a few frames).
+  const failing: string[] = [];
+  for (let t = 0; t < 10_000; t += 250) {
+    await poster.evaluate((root, t) => {
+      for (const a of document.getAnimations()) {
+        const el = (a.effect as KeyframeEffect | null)?.target;
+        if (el instanceof Element && root.contains(el)) {
+          a.pause();
+          a.currentTime = t;
+        }
+      }
+    }, t);
+    const { violations } = await new AxeBuilder({ page }).include('.control-poster').withRules(['color-contrast']).analyze();
+    for (const v of violations) for (const n of v.nodes) failing.push(`${t} ms: ${n.target.join(' ')}`);
+  }
+  expect(failing).toEqual([]);
 });
 
 test('trabajo: el póster de Atelier Flora llega con el envoltorio y dibuja el ramo al acercarse', async ({ page }) => {

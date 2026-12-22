@@ -72,7 +72,7 @@ Cada pieza, qué explica y cómo se mueve:
 | Luz del titular | Que el titular es metal | CSS: una pasada al cargar (`hero-sheen`) y después sigue al puntero (`--sheen`) |
 | Corte de los títulos | Que se entra en una sección nueva | `clip-path` en el ángulo de la costura (33.69°) y una línea de luz en el borde |
 | Muestra de material | El material de cada división | Primero entra la tarjeta con el material anterior quieto; a los 280 ms el nuevo lo barre por la costura (`clip-path`), con una sola sombra fija |
-| Pósteres del Showcase | Qué hace cada demostración antes de abrirla | El ramo se compone tallo a tallo; el pedido avanza de estado. El ramo se dibuja en el cliente al acercarse el póster (`LazyFloraArt`) |
+| Pósteres del Showcase | Qué hace cada demostración antes de abrirla | El ramo se compone tallo a tallo y se dibuja en el cliente al acercarse el póster (`LazyFloraArt`). El pedido avanza de estado como un panel de aletas y las existencias ruedan como un contador: el texto se mueve, no se funde, así que nunca pierde contraste |
 | Objetos del Lab | Qué industria es cada tarjeta | El trazo se dibuja al entrar la tarjeta |
 | Cifras del estimador | Que el resultado cambió | `AnimatedNumber` cuenta hasta el valor nuevo |
 | Evolución | Que la marca se abre por su costura | Animaciones ligadas al desplazamiento (`view-timeline`) |

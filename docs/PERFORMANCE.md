@@ -18,6 +18,9 @@ Medición posterior a la renovación de los gráficos y el movimiento de la port
 
 - **Herramienta y entorno:** los mismos que en la medición del 2026-12-12 (más abajo).
 - **Datos crudos:** [`evidence/performance/performance-2026-12-22.json`](../evidence/performance/performance-2026-12-22.json).
+- **Código medido:** commit `c97f7ce`. Después solo cambió el póster de Control: la cifra y el
+  estado se mueven con `transform` en lugar de fundirse con `opacity`. Las dos propiedades las
+  mueve el compositor.
 
 | Perfil | Página | LCP | CLS | INP (lab) | TBT | FPS al desplazar | Fotograma p95 |
 |---|---|---|---|---|---|---|---|
