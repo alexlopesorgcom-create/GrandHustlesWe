@@ -32,7 +32,7 @@ function seeded(seed: number) {
 }
 
 const piecesOf = (layer: (typeof LAYERS)[number]): Piece[] =>
-  (GARMENTS[layer] as readonly GarmentId[]).flatMap((g) => (GARMENT[g].colours.length ? GARMENT[g].colours.map((colour) => ({ garment: g, colour })) : [{ garment: g, colour: null }]));
+  (GARMENTS[layer] as readonly GarmentId[]).flatMap((g): Piece[] => (GARMENT[g].colours.length ? GARMENT[g].colours.map((colour) => ({ garment: g, colour })) : [{ garment: g, colour: null }]));
 
 describe('Trazo looks (Experience Lab, fictional studio)', () => {
   it('only uses known colours, and every garment belongs to its layer', () => {

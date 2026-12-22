@@ -1,4 +1,4 @@
-import type { Lang } from '@/lib/content/site';
+import type { Lang } from '../content/site';
 
 /**
  * Maison Oblique · Calibre 33 — a fictional watch. Options, demo prices (in cents) and the

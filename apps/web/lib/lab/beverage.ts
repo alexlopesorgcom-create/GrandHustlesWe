@@ -1,4 +1,4 @@
-import type { Lang } from '@/lib/content/site';
+import type { Lang } from '../content/site';
 
 /**
  * Brote — fictional botanical tonics. The recipe (base, botanicals, sweetness, fizz), the colour of

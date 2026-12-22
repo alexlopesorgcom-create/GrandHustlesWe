@@ -1,5 +1,5 @@
 import type { ExperienceIndustry } from '@shinovare/design-system';
-import type { Lang } from '@/lib/content/site';
+import type { Lang } from '../content/site';
 
 /**
  * The Experience Lab pages, one per industry. Every brand, product, price and person in them is

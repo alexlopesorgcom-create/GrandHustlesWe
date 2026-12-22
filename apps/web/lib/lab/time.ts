@@ -1,4 +1,4 @@
-import type { Lang } from '@/lib/content/site';
+import type { Lang } from '../content/site';
 
 /** Times of day for the Lab's demos: minutes from midnight, in the visitor's own time zone. */
 

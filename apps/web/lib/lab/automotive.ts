@@ -1,4 +1,4 @@
-import type { Lang } from '@/lib/content/site';
+import type { Lang } from '../content/site';
 
 /**
  * Boreal GT — a fictional electric coupé. Options, demo prices (in cents) and the configuration

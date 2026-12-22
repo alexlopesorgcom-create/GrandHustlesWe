@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { industryRoles, type ExperienceIndustry } from '@shinovare/design-system';
-import type { Lang } from '@/lib/content/site';
+import type { Lang } from '../content/site';
 import { LAB } from './experiences';
 
 /** Metadata of a Lab page. Fictional brands are kept out of search results, like Atelier Flora. */

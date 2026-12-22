@@ -1,4 +1,4 @@
-import type { Lang } from '@/lib/content/site';
+import type { Lang } from '../content/site';
 
 /**
  * Trazo, a fictional fashion studio for the Experience Lab. Garments, colours and prices are

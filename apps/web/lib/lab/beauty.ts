@@ -1,4 +1,4 @@
-import type { Lang } from '@/lib/content/site';
+import type { Lang } from '../content/site';
 import { dateKey, hash, timeLabel } from './time';
 
 /**

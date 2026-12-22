@@ -1,4 +1,4 @@
-import type { Lang } from '@/lib/content/site';
+import type { Lang } from '../content/site';
 import { clock, dateKey, timeLabel } from './time';
 
 export { clock, dateKey, timeLabel };
