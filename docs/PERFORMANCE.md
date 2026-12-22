@@ -12,6 +12,42 @@ se midió, cómo, y lo que todavía no se ha medido.
 | CLS (desplazamiento de diseño) | ≤ 0.1 |
 | Animación | cerca de 60 FPS en dispositivos compatibles |
 
+## Medición de laboratorio del 2026-12-22 · Brote en 3D
+
+Tanda posterior al vaso y la botella en 3D de Brote (`/lab/beverage`). El script mide ahora esa
+página dos veces: tal como la recibe este navegador y con el 3D forzado (`?quality=high`).
+
+- **Herramienta y entorno:** los mismos que en la medición del 2026-12-12 (más abajo). En Brote se
+  añade el pepino y se cambia la base con el teclado.
+- **Datos crudos:** [`evidence/performance/performance-2026-12-22-brote.json`](../evidence/performance/performance-2026-12-22-brote.json).
+- **Código medido:** commit `4d47f5f`.
+
+| Perfil | Página | LCP | CLS | INP (lab) | TBT | FPS al desplazar | Fotograma p95 |
+|---|---|---|---|---|---|---|---|
+| Escritorio | Lab · Brote | 128 ms | 0 | 32 ms | 0 ms | 59.9 | 16.7 ms |
+| Escritorio | Brote · 3D forzado (`?quality=high`) | 260 ms | 0 | 872 ms | 6 836 ms | 2.7 | 400 ms |
+| Teléfono | Lab · Brote | 772 ms | 0.002 | 80 ms | 219 ms | 59.9 | 16.8 ms |
+| Teléfono | Brote · 3D forzado | 760 ms | 0.002 | 1 128 ms | 8 418 ms | 2.4 | 6 533 ms |
+
+Las demás páginas de la tanda siguen cumpliendo LCP, CLS e INP, y el 3D forzado de la portada sigue
+en 30 FPS en el teléfono. Sus valores están en el JSON.
+
+**Lectura:**
+
+- **Lab · Brote cumple LCP, CLS e INP.** Este navegador solo tiene WebGL por software, así que la
+  página muestra el dibujo, igual que a cualquier visitante en esa situación.
+- **El 3D forzado no cumple el INP ni la fluidez: 2,4–2,7 FPS.** Es el peor caso. El vaso, el
+  líquido y la barra se rasterizan en la CPU, en tres pasadas: la escena, la refracción y el reflejo
+  de la barra. Por eso el Lab no ejecuta el 3D cuando detecta WebGL por software
+  ([DECISIONS.md](DECISIONS.md#d-15)).
+- **El coste está en la rasterización, no en el JavaScript.** En una medición aparte, cronometrando
+  las llamadas de `requestAnimationFrame` en escritorio, cada fotograma ocupa el hilo principal
+  1,4–1,6 ms (mediana; p95 de 2,3 ms como máximo).
+- **Ningún toque compila shaders.** Contando las llamadas a `linkProgram`, la carga enlaza
+  42 programas, y añadir cualquier botánico o cambiar la base no enlaza ninguno. Sin la
+  precompilación, la primera aparición de cada botánico enlazaba 1 o 2 programas en ese momento.
+- **Con una GPU real no se ha medido:** PENDIENTE DE PRUEBAS (ver «Qué no se ha medido»).
+
 ## Medición de laboratorio del 2026-12-22
 
 Medición posterior a la renovación de los gráficos y el movimiento de la portada.
