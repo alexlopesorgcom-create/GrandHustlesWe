@@ -8,6 +8,32 @@ ha tocado.
 
 ### Añadido
 
+- **Portada renovada: gráficos y movimiento** ([MOTION-ENGINE.md](docs/MOTION-ENGINE.md#movimiento-de-la-portada)):
+  - **Marca persistente.** Un único lienzo 3D fijo dibuja el isotipo en cada hueco de la página
+    (hero y Evolución) y gira con un toque. Donde no hay 3D (sin WebGL, WebGL por software o
+    movimiento reducido) queda su gemelo en SVG, `MarkArt`, con los mismos seis materiales.
+  - **Estudio de luz nuevo** para los materiales 3D: *softbox*, suelo gris, tiras que se deslizan
+    al girar el entorno y un acento azul en ángulos rasantes. Titanio pulido con rugosidad 0.1 y
+    platino cepillado con anisotropía 0.6.
+  - **Muestra de material** en Digital World: cada división enseña su material con los parámetros
+    reales del material 3D (una prueba unitaria los compara). Al cambiar de división, el material
+    nuevo barre el anterior por la costura.
+  - **Títulos de sección** que se revelan con un corte en el ángulo de la costura, con la luz en
+    el borde.
+  - **Menú** con barra de progreso de lectura y la sección actual marcada (`aria-current`).
+  - **Pósteres del Showcase**: el ramo de Atelier Flora se compone tallo a tallo y el pedido de
+    Control avanza de estado.
+  - **Experience Lab**: cada tarjeta dibuja su objeto al entrar.
+  - **Estimador** con cifras que cuentan hasta su valor.
+  - **Comparación «Genérico frente a SIGNATURE»** manejable con teclado, con su posición anunciada.
+  - **Evolución**: el desplazamiento abre la marca por la costura y suelta chispas.
+- `MATERIALS` en `@shinovare/design-system`: nombre y acabado de cada material, en español e inglés.
+- `documentMotionReduced` y `onDocumentMotionChange` en `@shinovare/motion-engine`: la preferencia de
+  movimiento de la página (la elegida en el pie, o la del sistema), y su cambio en vivo.
+- Pruebas: 7 E2E nuevas (muestra de material, menú, comparación, movimiento reducido, saltos a
+  secciones, póster de Flora y pausa fuera de pantalla) y 3 archivos unitarios (`materials.test.ts`,
+  `flora-layout.test.ts` y `preferences.test.ts`).
+
 - **Skills de Claude Code** en `.claude/skills/`: Impeccable, 12 de Emil Kowalski y 3 de Vercel.
   - Son copias sin modificar, fijadas en un commit, con su licencia.
   - Se revisaron sus instrucciones, licencias, scripts y red antes de instalarlas.
@@ -42,10 +68,32 @@ ha tocado.
 
 ### Cambiado
 
+- **Rendimiento de la portada** ([PERFORMANCE.md](docs/PERFORMANCE.md#medición-de-laboratorio-del-2026-12-22)):
+  - el ramo del póster de Flora se dibuja en el cliente cuando el póster se acerca, en lugar de
+    llegar en el HTML: unos 14 KB comprimidos menos (el HTML de la portada queda en 29 KB);
+  - las secciones bajo el hero no se maquetan durante la carga y se maquetan una a una cuando la
+    página queda libre ([D-23](docs/DECISIONS.md#d-23));
+  - los cortes de los títulos y el barrido de la muestra se animan con `clip-path`, que el
+    compositor mueve sin repintar; la muestra lleva una sola sombra fija
+    ([D-24](docs/DECISIONS.md#d-24));
+  - el brillo del titular deja de seguir al puntero cuando el hero no está en pantalla, y la luz
+    de la marca 2D se detiene cuando la marca 3D la sustituye;
+  - Digital World responde en dos pasos: la pestaña se marca en el mismo fotograma y el panel se
+    construye justo después, en una transición de React;
+  - la muestra encadena sus dos movimientos: primero entra la tarjeta, con el material anterior
+    quieto, y a los 280 ms barre el nuevo. Las pulsaciones rápidas no llegan a empezar barridos;
+  - las texturas de platino cepillado y grafito mate usan una octava de ruido en lugar de dos.
+    Ningún píxel cambia más de 6/255, y dibujarlas cuesta la mitad.
+- Cambiar la preferencia de movimiento detiene o reanuda el 3D al momento, sin recargar.
+- La escena 3D compila sus sombreadores de forma asíncrona antes de mostrarse.
 - `.gitignore` excluye el estado local de Claude Code y de Impeccable.
 - `.vercelignore` no sube `.claude/`, `.impeccable/`, `claude-skills/` ni `CLAUDE.md`.
 - `CLAUDE.md`: las páginas nuevas o rediseñadas empiezan por `shinovare-design-engine`; las
   librerías que recomiendan las Skills siguen necesitando autorización.
+
+### Corregido
+
+- El pie de Evolución ya no queda invisible mientras la sección aún no ha llegado a la pantalla.
 
 ## [0.1.1] — 2026-12-13 · PostgreSQL real y Preview en Vercel
 

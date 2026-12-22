@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerE
 import { Spring, SPRINGS } from '@shinovare/motion-engine';
 import type { FloraRibbonAttributes, FloraWrapAttributes } from '@shinovare/core/client';
 import { Bow, CardTag, Flower, PaletteDefs, WrapDefs, wrapFill } from './art';
-import { TALL_SPECIES, domeRadius, layoutBouquet, project, type PlacedStem, type StemInstance } from './layout';
+import { TALL_SPECIES, domeRadius, headTransform, layoutBouquet, paperPaths, project, stemPathD, type PlacedStem, type StemInstance } from './layout';
 
 const W = 600;
 const H = 720;
@@ -122,22 +122,11 @@ export function BouquetStage({
       const yy = cyy + pr.y;
       const el = heads.current.get(key);
       if (el) {
-        let t: string;
-        if (tall) {
-          const out = (pr.angle * 180) / Math.PI;
-          const up = -90;
-          const blended = out + (up - out) * 0.35;
-          t = `translate(${x.toFixed(1)} ${yy.toFixed(1)}) rotate(${(blended + 90).toFixed(1)}) scale(${(size * 0.95).toFixed(3)})`;
-        } else {
-          const ang = (pr.angle * 180) / Math.PI;
-          const ratio = 0.5 + 0.5 * Math.max(0, pr.facing);
-          t = `translate(${x.toFixed(1)} ${yy.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${ratio.toFixed(3)} 1) rotate(${(-ang + (a.stem.spin * 180) / Math.PI).toFixed(1)}) scale(${size.toFixed(3)})`;
-        }
-        el.setAttribute('transform', t);
+        el.setAttribute('transform', headTransform(pr, x, yy, size, tall, a.stem.spin));
         el.style.opacity = String(Math.min(1, ap * 1.4));
       }
       depth.push([key, pr.facing + (tall ? -0.6 : 0)]);
-      if (ap > 0.05) d += `M${x.toFixed(1)} ${yy.toFixed(1)}Q${(CX + pr.x * 0.35).toFixed(1)} ${(by - 60).toFixed(1)} ${(CX + pr.x * 0.04).toFixed(1)} ${by.toFixed(1)}`;
+      if (ap > 0.05) d += stemPathD(CX, x, yy, pr.x, by);
     }
     stemPath.current?.setAttribute('d', d);
     for (const k of removed) {
@@ -207,10 +196,7 @@ export function BouquetStage({
   const B = bindY;
   // Paper: two fanned back sheets rising behind the flowers, and two front flaps that cross
   // over the stems and gather at the binding — the way a florist actually wraps a bouquet.
-  const backOuter = `M${CX - 12} ${B} L${CX - R * 1.24} ${cy - R * 0.32} Q${CX - R * 0.78} ${cy - R * 1.5} ${CX - R * 0.04} ${cy - R * 1.26} Q${CX + R * 0.58} ${cy - R * 1.52} ${CX + R * 1.12} ${cy - R * 0.56} L${CX + 12} ${B}Z`;
-  const backInner = `M${CX - 10} ${B} L${CX - R * 1.06} ${cy - R * 0.5} Q${CX - R * 0.42} ${cy - R * 1.36} ${CX + R * 0.22} ${cy - R * 1.18} Q${CX + R * 0.86} ${cy - R * 1.12} ${CX + R * 1.2} ${cy - R * 0.22} L${CX + 10} ${B}Z`;
-  const flapLeft = `M${CX + 10} ${B} L${CX - R * 1.14} ${cy + R * 0.1} C${CX - R * 0.84} ${cy + R * 0.42} ${CX - R * 0.2} ${cy + R * 0.52} ${CX + R * 0.44} ${cy + R * 0.4}Z`;
-  const flapRight = `M${CX - 10} ${B} L${CX + R * 1.14} ${cy + R * 0.08} C${CX + R * 0.82} ${cy + R * 0.38} ${CX + R * 0.22} ${cy + R * 0.5} ${CX - R * 0.4} ${cy + R * 0.34}Z`;
+  const { backOuter, backInner, flapLeft, flapRight, flapLeftEdge, flapRightEdge } = paperPaths(CX, cy, R, B);
   const known = new Map(placed.map((p) => [p.key, p]));
   for (const [k, a] of anims.current) if (!known.has(k)) known.set(k, a.stem);
   const renderOrder = order.length ? order.filter((k) => known.has(k)) : placed.map((p) => p.key);
@@ -286,8 +272,8 @@ export function BouquetStage({
             <path d={`M${CX - 10} ${B} L${CX - R * 0.4} ${cy + R * 0.34}`} stroke="#000000" strokeOpacity={0.14} strokeWidth={4} strokeLinecap="round" />
             <path d={flapRight} fill={wf.right} stroke={wrap.attrs.edge} strokeOpacity={0.6} strokeWidth={0.9} />
             <path d={flapRight} fill={`url(#${wrapId}-tex)`} />
-            <path d={`M${CX - R * 1.14} ${cy + R * 0.1} C${CX - R * 0.84} ${cy + R * 0.42} ${CX - R * 0.2} ${cy + R * 0.52} ${CX + R * 0.44} ${cy + R * 0.4}`} fill="none" stroke="#ffffff" strokeOpacity={0.5} strokeWidth={1.6} />
-            <path d={`M${CX + R * 1.14} ${cy + R * 0.08} C${CX + R * 0.82} ${cy + R * 0.38} ${CX + R * 0.22} ${cy + R * 0.5} ${CX - R * 0.4} ${cy + R * 0.34}`} fill="none" stroke="#ffffff" strokeOpacity={0.62} strokeWidth={1.8} />
+            <path d={flapLeftEdge} fill="none" stroke="#ffffff" strokeOpacity={0.5} strokeWidth={1.6} />
+            <path d={flapRightEdge} fill="none" stroke="#ffffff" strokeOpacity={0.62} strokeWidth={1.8} />
           </g>
         ) : null}
         <g strokeLinecap="round">

@@ -176,7 +176,7 @@
   cursor: pointer;
   box-shadow: inset 0 0 0 1px var(--line-strong);
   clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
-  transition: all var(--shv-duration-base) var(--shv-curve-precise);
+  transition: color var(--shv-duration-base) var(--shv-curve-precise), background-color var(--shv-duration-base) var(--shv-curve-precise), box-shadow var(--shv-duration-base) var(--shv-curve-precise);
 }
 .shv-chip:hover { color: var(--ink-strong); box-shadow: inset 0 0 0 1px var(--ink-faint); }
 .shv-chip[aria-pressed='true'] { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--ink-strong); box-shadow: inset 0 0 0 1px var(--accent); }
@@ -232,7 +232,7 @@
   text-decoration: none;
   color: var(--ink);
   position: relative;
-  transition: color var(--shv-duration-base), padding var(--shv-duration-slow) var(--shv-curve-glide);
+  transition: color var(--shv-duration-base);
 }
 .shv-index__link::before {
   content: '';
@@ -246,7 +246,14 @@
   transform-origin: left;
   transition: transform var(--shv-duration-slow) var(--shv-curve-glide);
 }
-.shv-index__link:hover { padding-left: 14px; color: var(--ink-strong); }
+/* The row slides with a transform, not with padding: hovering never re-lays out the list. */
+.shv-index__num,
+.shv-index__label { transition: transform var(--shv-duration-slow) var(--shv-curve-glide); }
+.shv-index__link:hover { color: var(--ink-strong); }
+@media (hover: hover) {
+  .shv-index__link:hover .shv-index__num,
+  .shv-index__link:hover .shv-index__label { transform: translateX(10px); }
+}
 .shv-index__link:hover::before,
 .shv-index__link:focus-visible::before { transform: scaleX(1); }
 .shv-index__num { font-family: var(--shv-font-mono); font-size: 0.75rem; color: var(--ink-faint); }
@@ -279,13 +286,21 @@
 .shv-laptop__base::before { content: ''; position: absolute; left: 50%; top: 0; width: 16%; height: 5px; transform: translateX(-50%); border-radius: 0 0 6px 6px; background: #3a3e45; }
 
 /* Before / after comparison */
-.shv-compare { position: relative; overflow: hidden; user-select: none; touch-action: pan-y; }
-.shv-compare__after { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--pos, 50%)); }
+.shv-compare { position: relative; display: grid; overflow: hidden; user-select: none; touch-action: pan-y; container-type: inline-size; }
+.shv-compare__pane { grid-area: 1 / 1; position: relative; min-width: 0; min-height: 0; }
+.shv-compare__after { clip-path: inset(0 0 0 var(--pos, 50%)); }
 .shv-compare__handle { position: absolute; top: 0; bottom: 0; left: var(--pos, 50%); width: 2px; margin-left: -1px; background: var(--shv-porcelain-0); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3); pointer-events: none; }
 .shv-compare__handle::after { content: '⟷'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; display: grid; place-items: center; background: var(--shv-porcelain-0); color: #111; font-size: 15px; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
 .shv-compare__range { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
 .shv-compare__range:focus-visible + .shv-compare__handle { box-shadow: 0 0 0 3px var(--focus); }
-.shv-compare__label { position: absolute; bottom: 12px; padding: 4px 8px; background: rgba(0, 0, 0, 0.6); color: #fff; font-family: var(--shv-font-mono); font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.shv-compare__label { position: absolute; bottom: 12px; padding: 4px 8px; background: rgba(0, 0, 0, 0.6); color: #fff; font-family: var(--shv-font-mono); font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
+.shv-compare__label[data-side='before'] { left: 12px; }
+.shv-compare__label[data-side='after'] { right: 12px; }
+@container (max-width: 420px) {
+  .shv-compare__label { bottom: 10px; padding: 3px 6px; font-size: 0.625rem; letter-spacing: 0.06em; }
+  .shv-compare__label[data-side='before'] { left: 10px; }
+  .shv-compare__label[data-side='after'] { right: 10px; }
+}
 
 /* Tables */
 .shv-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }

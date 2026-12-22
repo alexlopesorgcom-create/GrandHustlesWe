@@ -11,7 +11,11 @@ export interface Stage {
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
   tier: PerformanceTier;
-  start(update: (dt: number, t: number) => void): void;
+  /**
+   * Runs `update` every frame while the canvas is on screen and the tab is visible. `render`
+   * replaces the default full-canvas render (for example, one scissored render per DOM slot).
+   */
+  start(update: (dt: number, t: number) => void, render?: () => void): void;
   stop(): void;
   renderOnce(): void;
   dispose(): void;
@@ -54,6 +58,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: { tier: Performance
   let raf: number | null = null;
   let visible = true;
   let update: ((dt: number, t: number) => void) | null = null;
+  let render: (() => void) | null = null;
   let last = 0;
   let slowFrames = 0;
   let frames = 0;
@@ -81,7 +86,10 @@ export function createStage(canvas: HTMLCanvasElement, opts: { tier: Performance
       frames = 0;
     }
     update(dt, now / 1000);
-    renderer.render(scene, camera);
+    // update() may have stopped the loop (nothing left to show): then there is nothing to draw.
+    if (!update) return;
+    if (render) render();
+    else renderer.render(scene, camera);
     raf = requestAnimationFrame(loop);
   };
   const kick = () => {
@@ -104,12 +112,14 @@ export function createStage(canvas: HTMLCanvasElement, opts: { tier: Performance
     camera,
     tier: opts.tier,
     stats,
-    start(fn) {
+    start(fn, draw) {
       update = fn;
+      render = draw ?? null;
       kick();
     },
     stop() {
       update = null;
+      render = null;
       if (raf !== null) cancelAnimationFrame(raf);
       raf = null;
     },

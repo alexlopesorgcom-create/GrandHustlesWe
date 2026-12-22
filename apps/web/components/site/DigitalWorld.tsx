@@ -1,9 +1,11 @@
 'use client';
 
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { startTransition, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { DELIVERY_STATUS, StatusBadge } from '@shinovare/design-system/react';
+import type { MaterialId } from '@shinovare/design-system';
 import type { Division, Lang } from '@/lib/content/site';
 import { DEMOS } from './demos';
+import { MaterialSpecimen } from './MaterialSpecimen';
 
 const TONE_COLOR: Record<string, string> = {
   success: 'var(--shv-signal-success)',
@@ -12,15 +14,29 @@ const TONE_COLOR: Record<string, string> = {
   neutral: 'var(--ink-faint)',
 };
 
-/** 03 DIGITAL WORLD — vertical tablist (arrow keys, Home/End) + panel whose entrance differs per division. */
+/**
+ * 03 DIGITAL WORLD — vertical tablist (arrow keys, Home/End) + panel whose entrance differs per
+ * division. Each panel shows the division's material on a specimen; the material of the previous
+ * division is kept so the new one can sweep across it.
+ *
+ * A press answers in two steps: the tab is selected in the same frame, and the new panel (its
+ * demo, its specimen) is built in a transition right after, so the tab never waits for the panel.
+ * Several quick presses only build the last panel.
+ */
 export function DigitalWorld({ divisions, lang, labels }: { divisions: Division[]; lang: Lang; labels: { demo: string; status: string } }) {
   const [active, setActive] = useState(0);
-  const [seq, setSeq] = useState(0);
+  const [panel, setPanel] = useState<{ i: number; seq: number; from?: MaterialId }>({ i: 0, seq: 0 });
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
+  // The panel on screen: the sweep starts from its material, not from one that was never shown.
+  const onScreen = useRef(0);
+  useEffect(() => {
+    onScreen.current = panel.i;
+  }, [panel.i]);
   const select = (i: number, focus = false) => {
     const n = (i + divisions.length) % divisions.length;
+    const from = n !== onScreen.current ? divisions[onScreen.current]!.material : undefined;
     setActive(n);
-    setSeq((s) => s + 1);
+    startTransition(() => setPanel((p) => ({ i: n, seq: p.seq + 1, from })));
     if (focus) tabs.current[n]?.focus();
   };
   const onKey = (e: KeyboardEvent) => {
@@ -30,7 +46,7 @@ export function DigitalWorld({ divisions, lang, labels }: { divisions: Division[
       select(map[e.key]!, true);
     }
   };
-  const d = divisions[active]!;
+  const d = divisions[panel.i]!;
   const Demo = DEMOS[d.id];
   return (
     <div className="site-world">
@@ -57,20 +73,25 @@ export function DigitalWorld({ divisions, lang, labels }: { divisions: Division[
       </div>
       <div className="site-world__panel">
         <article
-          key={`${d.id}-${seq}`}
+          key={`${d.id}-${panel.seq}`}
           id={`panel-${d.id}`}
           role="tabpanel"
           aria-labelledby={`tab-${d.id}`}
-          className={`site-world__card shv-mat-${d.material === 'polished' ? 'polished' : 'matte'}`}
+          className="site-world__card"
           data-enter={d.transition}
           tabIndex={0}
         >
-          <div className="site-world__head">
-            <h3 className="site-world__title">{d.name}</h3>
-            <StatusBadge status={d.status} lang={lang} />
+          <div className="site-world__top">
+            <div className="site-world__intro">
+              <div className="site-world__head">
+                <h3 className="site-world__title">{d.name}</h3>
+                <StatusBadge status={d.status} lang={lang} />
+              </div>
+              <p className="site-world__identity">{d.identity}</p>
+              <p className="site-world__body">{d.body}</p>
+            </div>
+            <MaterialSpecimen material={d.material} from={panel.from} lang={lang} />
           </div>
-          <p className="site-world__identity">{d.identity}</p>
-          <p className="site-world__body">{d.body}</p>
           <div className="site-world__demo">
             <p className="shv-eyebrow" style={{ margin: 0 }}>
               {labels.demo}

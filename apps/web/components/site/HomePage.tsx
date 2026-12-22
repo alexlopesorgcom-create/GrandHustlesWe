@@ -1,4 +1,4 @@
-import { BeforeAfter, Isotipo, IndexList, LaptopFrame, PhoneFrame, SectionLabel, StatusBadge } from '@shinovare/design-system/react';
+import { BeforeAfter, IndexList, LaptopFrame, PhoneFrame, SectionLabel, StatusBadge } from '@shinovare/design-system/react';
 import { PLANS } from '@shinovare/core/client';
 import { ANCHORS, SITE, divisions, type Lang } from '@/lib/content/site';
 import { SignatureStage, INTRO_GATE_SCRIPT } from './SignatureStage';
@@ -10,6 +10,8 @@ import { ContactForm } from './ContactForm';
 import { LiveEmbed } from './LiveEmbed';
 import { LabGrid } from './LabGrid';
 import { SiteFooter } from './SiteFooter';
+import { MarkArt } from './MarkArt';
+import { ControlPoster, FloraPoster } from './ShowcasePosters';
 
 const usd = (n: number) => `$${n}`;
 
@@ -36,7 +38,7 @@ export function HomePage({ lang }: { lang: Lang }) {
 
       <main id="contenido" className="site-main" tabIndex={-1}>
         {/* 02 IDENTITY */}
-        <section id={a.identity} className="site-hero" aria-labelledby="hero-title">
+        <section id={a.identity} className="site-hero" aria-labelledby="hero-title" data-play>
           <div className="site-wrap site-hero__grid">
             <div className="site-hero__copy">
               <SectionLabel index="01 — 02">{c.identity.eyebrow}</SectionLabel>
@@ -53,7 +55,7 @@ export function HomePage({ lang }: { lang: Lang }) {
               </nav>
             </div>
             <div className="site-hero__mark" data-mark-slot="hero" aria-hidden="true">
-              <Isotipo size={360} title={null} />
+              <MarkArt id="mk-hero" upper="polished" lower="brushed" sheen className="site-hero__art" />
               <span className="site-hero__floor" />
             </div>
           </div>
@@ -63,7 +65,7 @@ export function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         {/* 03 DIGITAL WORLD */}
-        <section id={a.divisions} className="site-section" aria-labelledby="world-title">
+        <section id={a.divisions} className="site-section" aria-labelledby="world-title" data-cv="divisions">
           <div className="site-wrap">
             <header className="site-section__head" data-reveal>
               <div>
@@ -79,7 +81,7 @@ export function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         {/* 04 SHOWCASE */}
-        <section id={a.work} className="site-section" aria-labelledby="work-title">
+        <section id={a.work} className="site-section" aria-labelledby="work-title" data-cv="work">
           <div className="site-wrap">
             <header className="site-section__head" data-reveal>
               <div>
@@ -116,16 +118,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                           src="/lab/flora?embed=1"
                           title="Atelier Flora"
                           cta={c.showcase.loadLive}
-                          poster={
-                            <>
-                              <span className="shv-eyebrow" style={{ color: '#3f5d4a' }}>
-                                Atelier Flora
-                              </span>
-                              <span style={{ fontFamily: 'var(--shv-font-editorial)', fontStyle: 'italic', fontSize: 30, color: '#1f2a24', lineHeight: 1.05 }}>
-                                {lang === 'es' ? 'Compón tu ramo, tallo a tallo.' : 'Compose your bouquet, stem by stem.'}
-                              </span>
-                            </>
-                          }
+                          poster={<FloraPoster lang={lang} />}
                         />
                       </PhoneFrame>
                     ) : item.id === 'control' ? (
@@ -134,12 +127,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                           src="/control/login?embed=1"
                           title="SHINOVARE Control"
                           cta={c.showcase.loadLive}
-                          poster={
-                            <>
-                              <Isotipo size={44} variant="solid" title={null} style={{ color: '#16181c' }} />
-                              <span style={{ color: '#16181c', fontWeight: 600, letterSpacing: '0.24em', fontSize: 12 }}>CONTROL</span>
-                            </>
-                          }
+                          poster={<ControlPoster lang={lang} />}
                         />
                       </LaptopFrame>
                     ) : (
@@ -152,7 +140,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                           label={c.showcase.compareTitle}
                           before={
                             <div className="site-generic">
-                              <strong style={{ fontSize: 26 }}>Welcome to Our Website!</strong>
+                              <strong>Welcome to Our Website!</strong>
                               <span>We are the best solution for your business.</span>
                               <button type="button" tabIndex={-1}>
                                 Learn More
@@ -161,11 +149,8 @@ export function HomePage({ lang }: { lang: Lang }) {
                           }
                           after={
                             <div className="site-signature-sample">
-                              <Isotipo size={40} title={null} />
-                              <span className="shv-eyebrow">SHINOVARE SIGNATURE</span>
-                              <strong style={{ fontSize: 34, fontWeight: 300, letterSpacing: '-0.03em', lineHeight: 0.95, fontVariationSettings: "'wdth' 112" }}>
-                                {lang === 'es' ? 'Materiales, luz y movimiento con intención.' : 'Materials, light and motion with intent.'}
-                              </strong>
+                              <MarkArt id="mk-sample" upper="polished" lower="brushed" className="site-signature-sample__mark" />
+                              <strong>{lang === 'es' ? 'Materiales, luz y movimiento con intención.' : 'Materials, light and motion with intent.'}</strong>
                             </div>
                           }
                         />
@@ -185,7 +170,7 @@ export function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         {/* 05 EXPERIENCE LAB */}
-        <section id={a.lab} className="site-section" aria-labelledby="lab-title">
+        <section id={a.lab} className="site-section" aria-labelledby="lab-title" data-cv="lab">
           <div className="site-wrap">
             <header className="site-section__head" data-reveal>
               <div>
@@ -201,7 +186,7 @@ export function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         {/* 06 BUSINESS */}
-        <section id={a.plans} className="site-section" aria-labelledby="plans-title">
+        <section id={a.plans} className="site-section" aria-labelledby="plans-title" data-cv="plans">
           <div className="site-wrap">
             <header className="site-section__head" data-reveal>
               <div>
@@ -262,7 +247,7 @@ export function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         {/* 07 CONNECTION */}
-        <section id={a.contact} className="site-section" aria-labelledby="contact-title">
+        <section id={a.contact} className="site-section" aria-labelledby="contact-title" data-cv="contact">
           <div className="site-wrap">
             <header className="site-section__head" data-reveal>
               <div>
@@ -278,11 +263,11 @@ export function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         {/* 08 EVOLUTION */}
-        <section id={a.evolution} className="site-evolution" data-evolution aria-labelledby="evo-title">
+        <section id={a.evolution} className="site-evolution" data-evolution aria-labelledby="evo-title" data-cv="evolution">
           <div className="site-evolution__sticky site-wrap">
             <SectionLabel index="08">EVOLUTION</SectionLabel>
             <div className="site-evolution__slot" data-mark-slot="evolution" aria-hidden="true">
-              <Isotipo size={260} title={null} gap={0} />
+              <MarkArt id="mk-evo" upper="polished" lower="brushed" seam className="site-evolution__art" />
             </div>
             <div className="site-evolution__foot">
               <h2 id="evo-title" className="site-evolution__title">

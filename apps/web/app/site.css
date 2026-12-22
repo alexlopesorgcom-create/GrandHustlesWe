@@ -338,7 +338,8 @@ html[data-intro='play'] body {
   transition: opacity 700ms var(--shv-curve-glide);
   filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.55));
 }
-.site-hero__mark[data-3d] > svg {
+/* Where the 3D mark runs, it takes the place of the SVG in every slot. */
+html[data-mark3d] [data-mark-slot] > svg {
   opacity: 0;
 }
 .site-hero__floor {
@@ -402,6 +403,46 @@ html[data-intro='play'] body {
   position: relative;
   padding-block: clamp(88px, 14vh, 168px);
   border-top: 1px solid var(--line);
+}
+/* Sections below the hero are not laid out while the page loads, so the first paint lays out the
+   hero alone (measurements in docs/PERFORMANCE.md). Once the page is idle, Reveal.tsx lays them out
+   one at a time and marks them `data-cv-done`; from then on they are ordinary sections, so the
+   menu's jumps land on real heights, and printing and full-page captures show everything. Until
+   then each one holds its measured height at that width (`--cv-h`, padding and border included),
+   and a section that comes near the viewport is drawn at once anyway. */
+.site-main > [data-cv]:not([data-cv-done]) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto calc(var(--cv-h, 1400px) - 2 * clamp(88px, 14vh, 168px) - 1px);
+}
+[data-cv='divisions'] { --cv-h: 1650px; }
+[data-cv='work'] { --cv-h: 3200px; }
+[data-cv='lab'] { --cv-h: 2000px; }
+[data-cv='plans'] { --cv-h: 3950px; }
+[data-cv='contact'] { --cv-h: 1800px; }
+@media (min-width: 601px) {
+  [data-cv='divisions'] { --cv-h: 1300px; }
+  [data-cv='work'] { --cv-h: 3450px; }
+  [data-cv='lab'] { --cv-h: 1580px; }
+  [data-cv='plans'] { --cv-h: 2560px; }
+  [data-cv='contact'] { --cv-h: 1490px; }
+}
+@media (min-width: 1024px) {
+  [data-cv='divisions'] { --cv-h: 1200px; }
+  [data-cv='work'] { --cv-h: 2450px; }
+  [data-cv='lab'] { --cv-h: 1000px; }
+  [data-cv='plans'] { --cv-h: 1660px; }
+  [data-cv='contact'] { --cv-h: 1220px; }
+}
+/* A smooth jump past sections that are still waiting would draw them on the way and end off target
+   (they change from the held height to the real one mid-scroll); an instant jump never draws them,
+   so it lands exactly. Smooth again once they all have their real height. */
+html:has(.site-main > [data-cv]:not([data-cv-done])) {
+  scroll-behavior: auto;
+}
+@media print {
+  .site-main > [data-cv] {
+    content-visibility: visible;
+  }
 }
 .site-section__head {
   display: grid;
@@ -741,7 +782,7 @@ html[data-intro='play'] body {
   padding: 6px 10px;
   box-shadow: inset 0 0 0 1px var(--line);
   color: var(--ink-faint);
-  transition: all 300ms var(--shv-curve-glide);
+  transition: color 300ms var(--shv-curve-glide), background-color 300ms var(--shv-curve-glide), box-shadow 300ms var(--shv-curve-glide);
 }
 .demo-state span[data-active] {
   color: var(--on-accent);
@@ -827,34 +868,61 @@ html[data-intro='play'] body {
   display: grid;
   gap: 14px;
 }
+/* Each sample is composed in its own half, clear of the 40 px handle, so at the starting position
+   (50 %) both read at a glance; dragging reveals the rest of either. Sizes follow the comparison's
+   width (container units), so the composition holds from a phone to a desktop column. */
+.site-compare .shv-compare {
+  aspect-ratio: 16 / 10;
+}
 .site-generic {
   height: 100%;
   display: grid;
   place-items: center;
   align-content: center;
-  gap: 12px;
-  padding: 24px;
+  gap: clamp(6px, 2cqi, 12px);
+  padding: 6cqi calc(50% + 26px) 12cqi 4cqi;
   background: linear-gradient(135deg, #7f5af0, #2cb1bc);
   color: #fff;
   font-family: Arial, Helvetica, sans-serif;
   text-align: center;
 }
+.site-generic strong {
+  font-size: clamp(14px, 4.4cqi, 24px);
+  line-height: 1.15;
+}
+.site-generic span {
+  font-size: clamp(10px, 2.4cqi, 14px);
+}
 .site-generic button {
   border: 0;
   border-radius: 999px;
-  padding: 10px 22px;
+  padding: 1.6cqi 4cqi;
   background: #fff;
   color: #333;
-  font: 600 14px Arial, sans-serif;
+  font: 600 clamp(10px, 2.3cqi, 14px) Arial, sans-serif;
 }
 .site-signature-sample {
   height: 100%;
   display: grid;
   align-content: end;
-  gap: 10px;
-  padding: 28px;
+  justify-items: end;
+  gap: clamp(8px, 2.6cqi, 16px);
+  padding: 6cqi 5cqi 12cqi calc(50% + 26px);
+  text-align: right;
   background: radial-gradient(90% 80% at 80% 10%, #1a1e26, #07080a 70%);
   color: var(--shv-platinum-50);
+}
+.site-signature-sample__mark {
+  width: clamp(24px, 7cqi, 44px);
+  height: auto;
+}
+.site-signature-sample strong {
+  font-size: clamp(16px, 4.8cqi, 32px);
+  font-weight: 300;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  font-variation-settings: 'wdth' 112;
+  text-wrap: balance;
 }
 @media (max-width: 900px) {
   .site-work {
@@ -932,6 +1000,44 @@ a.site-lab__tile:hover .site-lab__open {
 .site-lab__swatch {
   display: flex;
   gap: 4px;
+}
+/* The object of each experience, in line: drawn on as the tile arrives, lifted on hover. */
+.site-lab__art {
+  position: absolute;
+  z-index: -1;
+  right: 16px;
+  bottom: 50px;
+  width: min(40%, 124px);
+  height: auto;
+  color: var(--tile-ink, var(--ink));
+  opacity: 0.62;
+  pointer-events: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 700ms var(--shv-curve-glide), opacity 700ms var(--shv-curve-glide);
+}
+.site-lab__art .is-accent {
+  stroke: var(--tile-accent, var(--accent));
+}
+@media (hover: hover) {
+  a.site-lab__tile:hover .site-lab__art {
+    transform: translate3d(0, -6px, 0);
+    opacity: 0.9;
+  }
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-lab [data-reveal] .site-lab__art > * {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1500ms var(--shv-curve-glide);
+    transition-delay: calc(var(--d, 0) * 90ms + var(--p, 0) * 110ms + 250ms);
+  }
+  html:not([data-motion='reduced']) .site-lab [data-reveal][data-inview] .site-lab__art > * {
+    stroke-dashoffset: 0;
+  }
 }
 .site-lab__swatch i {
   width: 14px;
@@ -1141,12 +1247,10 @@ a.site-lab__tile:hover .site-lab__open {
   place-items: center;
 }
 .site-evolution__slot > svg {
-  width: 80%;
+  /* Same mark size as the 3D slot fill (62 % of the slot height); the art has room for its sparks. */
+  width: 91.8%;
   height: auto;
   transition: opacity 700ms var(--shv-curve-glide);
-}
-.site-evolution__slot[data-3d] > svg {
-  opacity: 0;
 }
 .site-evolution__title {
   margin: 0;
@@ -1366,4 +1470,784 @@ a.site-lab__tile:hover .site-lab__open {
   margin: 0;
   color: var(--ink-faint);
   max-width: 72ch;
+}
+
+/* ═════════════ SIGNATURE motion · light, seam and materials ═════════════
+   Every effect below explains something (where you are, what a division is made of, how the mark
+   is built) and is CSS-driven: composited properties, paused off screen ([data-play]), static with
+   reduced motion. The JavaScript in Reveal.tsx only switches attributes. */
+
+@property --sheen {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 50%;
+}
+
+/* Nothing animates off screen: a [data-play] region that is not on screen pauses its animations.
+   During the intro the hero waits under the overlay. */
+[data-play]:not([data-playing]) *,
+[data-play]:not([data-playing]) *::before,
+[data-play]:not([data-playing]) *::after,
+html[data-intro='play'] [data-play] *,
+html[data-intro='play'] [data-play] *::before {
+  animation-play-state: paused !important;
+}
+
+/* ── Navigation: reading progress + the section you are in ── */
+.site-nav__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent-fill), var(--accent-ink) 70%, var(--focus));
+  transform-origin: left;
+  transform: scaleX(0);
+  opacity: 0;
+  transition: opacity 400ms var(--shv-curve-glide);
+  pointer-events: none;
+}
+.site-nav[data-scrolled] .site-nav__progress {
+  opacity: 1;
+}
+@supports (animation-timeline: scroll()) {
+  .site-nav__progress {
+    animation: shv-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+@keyframes shv-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+.site-nav__link[aria-current='location'] {
+  color: var(--ink-strong);
+}
+.site-nav__link[aria-current='location']::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* ── 02 IDENTITY: the light crosses the metal once, then follows the pointer ── */
+.site-hero__title {
+  transition: --sheen 900ms var(--shv-curve-glide);
+  animation: hero-sheen 2200ms var(--shv-curve-glide) 250ms backwards;
+}
+@keyframes hero-sheen {
+  from {
+    --sheen: -45%;
+  }
+  to {
+    --sheen: 50%;
+  }
+}
+.site-hero__mark {
+  perspective: 900px;
+}
+.mark-sheen {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transform: translateX(-80px) skewX(-33.69deg);
+  animation: mark-sheen 8s var(--shv-curve-precise) 1.4s infinite;
+}
+@keyframes mark-sheen {
+  0% {
+    transform: translateX(-80px) skewX(-33.69deg);
+  }
+  22%,
+  100% {
+    transform: translateX(300px) skewX(-33.69deg);
+  }
+}
+/* With the 3D mark on, the 2D one waits hidden under it (opacity 0): its light has nothing to
+   cross, and an SVG animation would still be ticking on the main thread. */
+html[data-mark3d] [data-mark-slot] .mark-sheen {
+  animation: none;
+}
+.site-hero__mark[data-flip] .site-hero__art {
+  animation: mark-flip 1100ms var(--shv-curve-glide);
+}
+@keyframes mark-flip {
+  from {
+    transform: rotateY(0);
+  }
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
+/* ── Section titles: revealed by a cut at the seam angle, with the light on its edge ── */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-section__head[data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+  /* The cut is a clip-path, which the compositor animates without repainting the text (a moving
+     mask repaints it every frame, just as the visitor reaches the section and may tap). Once it
+     has crossed, the title is not clipped at all, so the glyphs that overhang its box show whole. */
+  html:not([data-motion='reduced']) .site-section__head[data-reveal]:not([data-inview]) .site-section__title {
+    clip-path: var(--seam-cut-from);
+  }
+  html:not([data-motion='reduced']) .site-section__head[data-reveal][data-inview] .site-section__title {
+    animation: seam-reveal 1150ms var(--shv-curve-seam) backwards;
+  }
+  html:not([data-motion='reduced']) .site-section__head[data-reveal] > div:first-child {
+    position: relative;
+    overflow: clip;
+    padding: 8px 12px 16px;
+    margin: -8px -12px -16px;
+  }
+  html:not([data-motion='reduced']) .site-section__head[data-reveal][data-inview] > div:first-child::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      calc(var(--seam) + 90deg),
+      transparent 48.6%,
+      color-mix(in srgb, var(--accent) 55%, transparent) 49.4%,
+      rgba(238, 240, 242, 0.95) 50%,
+      transparent 50.8%
+    );
+    mix-blend-mode: plus-lighter;
+    animation: seam-light 1150ms var(--shv-curve-seam) backwards;
+  }
+  html:not([data-motion='reduced']) .site-section__head[data-reveal] .shv-eyebrow > span:nth-child(2) {
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 900ms var(--shv-curve-glide) 120ms;
+  }
+  html:not([data-motion='reduced']) .site-section__head[data-reveal][data-inview] .shv-eyebrow > span:nth-child(2) {
+    transform: none;
+  }
+  html:not([data-motion='reduced']) .site-section__head[data-reveal]:not([data-inview]) .site-section__lede {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  html:not([data-motion='reduced']) .site-section__head[data-reveal] .site-section__lede {
+    transition: opacity 800ms var(--shv-curve-glide) 380ms, transform 900ms var(--shv-curve-glide) 380ms;
+  }
+}
+/* Everything left of a line at the seam angle is shown; the line crosses the title from a quarter
+   of its width before it to a quarter after it, measured at mid-height. The line is drawn 2000px
+   tall, so its angle does not depend on the size of the title. */
+.site-section__title {
+  --seam-run: calc(tan(var(--seam)) * 1000px);
+  --seam-cut-from: polygon(-3000px calc(50% - 1000px), calc(-25% + var(--seam-run)) calc(50% - 1000px), calc(-25% - var(--seam-run)) calc(50% + 1000px), -3000px calc(50% + 1000px));
+  --seam-cut-to: polygon(-3000px calc(50% - 1000px), calc(125% + var(--seam-run)) calc(50% - 1000px), calc(125% - var(--seam-run)) calc(50% + 1000px), -3000px calc(50% + 1000px));
+}
+@keyframes seam-reveal {
+  from {
+    clip-path: var(--seam-cut-from);
+  }
+  to {
+    clip-path: var(--seam-cut-to);
+  }
+}
+@keyframes seam-light {
+  0% {
+    transform: translateX(-75%);
+    opacity: 0;
+  }
+  12%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(75%);
+    opacity: 0;
+  }
+}
+
+/* ── 03 DIGITAL WORLD: the material specimen ── */
+.site-world__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(150px, 24%, 228px);
+  gap: clamp(20px, 3vw, 40px);
+  align-items: start;
+}
+.site-world__intro {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+  min-width: 0;
+}
+.site-specimen {
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+.site-specimen__window {
+  --c: var(--shv-chamfer-m);
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 100 / 120;
+  isolation: isolate;
+  overflow: hidden;
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+  background:
+    radial-gradient(70% 52% at 50% 36%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 72%),
+    linear-gradient(to right, rgba(225, 227, 230, 0.055) 1px, transparent 1px) center / 14px 14px,
+    linear-gradient(to bottom, rgba(225, 227, 230, 0.055) 1px, transparent 1px) center / 14px 14px,
+    linear-gradient(180deg, #0b0d11, #07080a);
+  box-shadow: inset 0 0 0 1px rgba(225, 227, 230, 0.12);
+}
+.site-specimen__window > svg {
+  grid-area: 1 / 1;
+  width: 72%;
+  height: auto;
+  transition: opacity 700ms var(--shv-curve-glide);
+}
+/* The shadow is the old drop-shadow (0 18px 22px, 60 % black at the desktop size) in the art's own
+   units, so it keeps its proportion at every size. Glass casts a light one; between glass and an
+   opaque material it changes with the sweep. */
+.site-specimen__shadow {
+  overflow: visible;
+}
+.site-specimen__window[data-material='glass'] > .site-specimen__shadow {
+  opacity: 0.3;
+}
+.site-specimen__window[data-from='glass']:not([data-material='glass']) > .site-specimen__shadow {
+  animation: spec-shadow-from-glass 900ms var(--shv-curve-seam) backwards;
+}
+.site-specimen__window[data-material='glass'][data-from]:not([data-from='glass']) > .site-specimen__shadow {
+  animation: spec-shadow-to-glass 900ms var(--shv-curve-seam) backwards;
+}
+@keyframes spec-shadow-from-glass {
+  from {
+    opacity: 0.3;
+  }
+}
+@keyframes spec-shadow-to-glass {
+  from {
+    opacity: 1;
+  }
+}
+/* The new material sweeps across the old one along the seam angle (78.2 % = tan 33.69° × the art's
+   height / width). The beat after the card arrives is MaterialSpecimen's hold, not a delay here: an
+   animation waiting out a delay already holds its layers. The old material is cut away in step, so
+   a translucent material (glass) never shows the previous one through it. */
+.site-specimen__window[data-from] > .site-specimen__art--to {
+  animation: spec-sweep 900ms var(--shv-curve-seam) both;
+}
+.site-specimen__window[data-from] > .site-specimen__art--from {
+  animation: spec-sweep-out 900ms var(--shv-curve-seam) both;
+}
+@keyframes spec-sweep {
+  from {
+    clip-path: polygon(-100% 0, 0% 0, -78.2% 100%, -100% 100%);
+  }
+  to {
+    clip-path: polygon(-100% 0, 178.2% 0, 100% 100%, -100% 100%);
+  }
+}
+@keyframes spec-sweep-out {
+  from {
+    clip-path: polygon(0% 0, 200% 0, 200% 100%, -78.2% 100%);
+  }
+  to {
+    clip-path: polygon(178.2% 0, 200% 0, 200% 100%, 100% 100%);
+  }
+}
+.site-specimen__light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    calc(var(--seam) + 90deg),
+    transparent 47%,
+    color-mix(in srgb, var(--accent) 60%, transparent) 49.2%,
+    rgba(255, 255, 255, 0.95) 50%,
+    color-mix(in srgb, var(--accent-ink) 50%, transparent) 50.8%,
+    transparent 53%
+  );
+  mix-blend-mode: plus-lighter;
+  opacity: 0;
+  animation: spec-light 900ms var(--shv-curve-seam) backwards;
+}
+@keyframes spec-light {
+  0% {
+    transform: translateX(-62%);
+    opacity: 0;
+  }
+  10%,
+  82% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(62%);
+    opacity: 0;
+  }
+}
+.site-specimen__marks {
+  position: absolute;
+  inset: 9px;
+  pointer-events: none;
+  --m: rgba(225, 227, 230, 0.34);
+  background:
+    linear-gradient(var(--m), var(--m)) left top / 9px 1px no-repeat,
+    linear-gradient(var(--m), var(--m)) left top / 1px 9px no-repeat,
+    linear-gradient(var(--m), var(--m)) right top / 9px 1px no-repeat,
+    linear-gradient(var(--m), var(--m)) right top / 1px 9px no-repeat,
+    linear-gradient(var(--m), var(--m)) left bottom / 9px 1px no-repeat,
+    linear-gradient(var(--m), var(--m)) left bottom / 1px 9px no-repeat,
+    linear-gradient(var(--m), var(--m)) right bottom / 9px 1px no-repeat,
+    linear-gradient(var(--m), var(--m)) right bottom / 1px 9px no-repeat;
+}
+.site-specimen__caption {
+  display: grid;
+  gap: 4px;
+}
+.site-specimen__name {
+  font-weight: 500;
+  font-size: 1rem;
+  color: var(--ink-strong);
+  font-variation-settings: 'wdth' 106;
+}
+.site-specimen__finish {
+  font-family: var(--shv-font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+}
+@media (max-width: 640px) {
+  .site-world__top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .site-specimen {
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+  }
+}
+
+/* ── 08 EVOLUTION: the scroll opens the mark along its seam ── */
+.site-evolution__art .mark-facet,
+.site-evolution__art .mark-seam,
+.site-evolution__art .mark-spark {
+  transform-box: view-box;
+  transform-origin: 50px 60px;
+}
+.site-evolution__art .mark-seam {
+  opacity: 0;
+}
+.site-evolution__art .mark-spark {
+  opacity: 0;
+}
+@supports (animation-timeline: view()) {
+  html:not([data-motion='reduced']) .site-evolution {
+    view-timeline: --shv-evo block;
+  }
+  html:not([data-motion='reduced']) .site-evolution__art .mark-facet--upper {
+    animation: evo-upper linear both;
+    animation-timeline: --shv-evo;
+    animation-range: contain 0% contain 100%;
+  }
+  html:not([data-motion='reduced']) .site-evolution__art .mark-facet--lower {
+    animation: evo-lower linear both;
+    animation-timeline: --shv-evo;
+    animation-range: contain 0% contain 100%;
+  }
+  html:not([data-motion='reduced']) .site-evolution__art .mark-seam {
+    animation: evo-seam linear both;
+    animation-timeline: --shv-evo;
+    animation-range: contain 0% contain 100%;
+  }
+  html:not([data-motion='reduced']) .site-evolution__art .mark-spark {
+    animation: evo-spark linear both;
+    animation-timeline: --shv-evo;
+    animation-range: contain calc(8% + var(--sd) * 30%) contain calc(62% + var(--sd) * 30%);
+  }
+  /* forwards, not both: before its range the text keeps its own style instead of opacity 0, so it
+     is never left invisible while the section is still below the fold (the range starts while the
+     text is under the bottom edge of the viewport, so the switch is never seen). */
+  html:not([data-motion='reduced']) .site-evolution__foot {
+    animation: evo-foot linear forwards;
+    animation-timeline: --shv-evo;
+    animation-range: entry 55% contain 14%;
+  }
+}
+@keyframes evo-upper {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translate(-16.6px, -11.1px) rotate(-3.4deg);
+  }
+}
+@keyframes evo-lower {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translate(16.6px, 11.1px) rotate(-3.4deg);
+  }
+}
+@keyframes evo-seam {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes evo-spark {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--sx), var(--sy));
+  }
+}
+@keyframes evo-foot {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Reduced motion (the visitor's choice or the OS): every effect above rests in its final state. */
+html[data-motion='reduced'] .site-section__title {
+  clip-path: none !important;
+  animation: none !important;
+}
+html[data-motion='reduced'] .site-hero__title,
+html[data-motion='reduced'] .mark-sheen,
+html[data-motion='reduced'] .site-specimen__window > svg,
+html[data-motion='reduced'] .site-specimen__light,
+html[data-motion='reduced'] .site-hero__art {
+  animation: none !important;
+}
+html[data-motion='reduced'] .site-specimen__light,
+html[data-motion='reduced'] .site-specimen__window[data-from] > .site-specimen__art--from {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-hero__title,
+  .mark-sheen,
+  .site-specimen__window > svg,
+  .site-hero__art {
+    animation: none !important;
+  }
+  .site-specimen__light,
+  .site-specimen__window[data-from] > .site-specimen__art--from {
+    display: none;
+  }
+}
+
+/* ── 04 SHOWCASE posters: what each live demo does, before it loads ── */
+.site-live-poster {
+  container-type: size;
+}
+.flora-poster {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.flora-poster__frame {
+  width: min(100%, 236px);
+}
+.flora-poster__art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.flora-poster__eyebrow {
+  color: #3f5d4a;
+}
+.flora-poster__title {
+  font-family: var(--shv-font-editorial);
+  font-style: italic;
+  font-size: 28px;
+  line-height: 1.05;
+  color: #1f2a24;
+  text-wrap: balance;
+}
+/* One stem at a time, crown first, the way the builder places them; the finished bouquet rests,
+   then clears for the next one (10 s). */
+.flora-poster__in {
+  animation-duration: 10s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+}
+.flora-poster__in[data-i='0'] { animation-name: fp-in-0; }
+@keyframes fp-in-0 { 0%, 2.5% { opacity: 0; transform: translate3d(0, -34px, 0); } 9.5%, 86% { opacity: 1; transform: none; } 93%, 100% { opacity: 0; transform: none; } }
+.flora-poster__in[data-i='1'] { animation-name: fp-in-1; }
+@keyframes fp-in-1 { 0%, 5.5% { opacity: 0; transform: translate3d(0, -34px, 0); } 12.5%, 86% { opacity: 1; transform: none; } 93%, 100% { opacity: 0; transform: none; } }
+.flora-poster__in[data-i='2'] { animation-name: fp-in-2; }
+@keyframes fp-in-2 { 0%, 8.5% { opacity: 0; transform: translate3d(0, -34px, 0); } 15.5%, 86% { opacity: 1; transform: none; } 93%, 100% { opacity: 0; transform: none; } }
+.flora-poster__in[data-i='3'] { animation-name: fp-in-3; }
+@keyframes fp-in-3 { 0%, 11.5% { opacity: 0; transform: translate3d(0, -34px, 0); } 18.5%, 86% { opacity: 1; transform: none; } 93%, 100% { opacity: 0; transform: none; } }
+.flora-poster__in[data-i='4'] { animation-name: fp-in-4; }
+@keyframes fp-in-4 { 0%, 14.5% { opacity: 0; transform: translate3d(0, -34px, 0); } 21.5%, 86% { opacity: 1; transform: none; } 93%, 100% { opacity: 0; transform: none; } }
+.flora-poster__in[data-i='5'] { animation-name: fp-in-5; }
+@keyframes fp-in-5 { 0%, 17.5% { opacity: 0; transform: translate3d(0, -34px, 0); } 24.5%, 86% { opacity: 1; transform: none; } 93%, 100% { opacity: 0; transform: none; } }
+.flora-poster__in[data-i='6'] { animation-name: fp-in-6; }
+@keyframes fp-in-6 { 0%, 20.5% { opacity: 0; transform: translate3d(0, -34px, 0); } 27.5%, 86% { opacity: 1; transform: none; } 93%, 100% { opacity: 0; transform: none; } }
+.flora-poster__in[data-i='7'] { animation-name: fp-in-7; }
+@keyframes fp-in-7 { 0%, 23.5% { opacity: 0; transform: translate3d(0, -34px, 0); } 30.5%, 86% { opacity: 1; transform: none; } 93%, 100% { opacity: 0; transform: none; } }
+.flora-poster__in[data-i='8'] { animation-name: fp-in-8; }
+@keyframes fp-in-8 { 0%, 26.5% { opacity: 0; transform: translate3d(0, -34px, 0); } 33.5%, 86% { opacity: 1; transform: none; } 93%, 100% { opacity: 0; transform: none; } }
+.flora-poster__in[data-i='9'] { animation-name: fp-in-9; }
+@keyframes fp-in-9 { 0%, 29.5% { opacity: 0; transform: translate3d(0, -34px, 0); } 36.5%, 86% { opacity: 1; transform: none; } 93%, 100% { opacity: 0; transform: none; } }
+.flora-poster__in[data-i='10'] { animation-name: fp-in-10; }
+@keyframes fp-in-10 { 0%, 32.5% { opacity: 0; transform: translate3d(0, -34px, 0); } 39.5%, 86% { opacity: 1; transform: none; } 93%, 100% { opacity: 0; transform: none; } }
+.flora-poster__in[data-i='11'] { animation-name: fp-in-11; }
+@keyframes fp-in-11 { 0%, 35.5% { opacity: 0; transform: translate3d(0, -34px, 0); } 42.5%, 86% { opacity: 1; transform: none; } 93%, 100% { opacity: 0; transform: none; } }
+.flora-poster__in[data-i='12'] { animation-name: fp-in-12; }
+@keyframes fp-in-12 { 0%, 38.5% { opacity: 0; transform: translate3d(0, -34px, 0); } 45.5%, 86% { opacity: 1; transform: none; } 93%, 100% { opacity: 0; transform: none; } }
+
+.control-poster {
+  width: min(100%, 520px);
+  display: grid;
+  gap: 10px;
+  text-align: left;
+  font-size: 12px;
+  color: #16181c;
+}
+.control-poster__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(22, 24, 28, 0.12);
+}
+.control-poster__brand {
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.24em;
+}
+.control-poster__crumb {
+  margin-left: auto;
+  font-family: var(--shv-font-mono);
+  font-size: 10px;
+  color: #545b66;
+}
+.control-poster__order {
+  --c: 8px;
+  display: grid;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(22, 24, 28, 0.1);
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+}
+.control-poster__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+.control-poster__row strong {
+  font-family: var(--shv-font-mono);
+  font-size: 12px;
+}
+.control-poster__row > span:nth-child(2) {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #545b66;
+}
+.control-poster__chip {
+  display: grid;
+  justify-items: end;
+}
+.control-poster__chip > span {
+  grid-area: 1 / 1;
+  padding: 3px 8px;
+  font-family: var(--shv-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #1d3fcc;
+  background: rgba(59, 108, 255, 0.12);
+  opacity: 0;
+  animation: cp-chip 10s var(--shv-curve-glide) infinite both;
+}
+.control-poster__chip > span[data-s='4'] {
+  color: #116b43;
+  background: rgba(31, 169, 107, 0.14);
+}
+.control-poster__steps {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.control-poster__steps::before,
+.control-poster__steps::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  background: rgba(22, 24, 28, 0.12);
+}
+.control-poster__steps::after {
+  background: #2f5af0;
+  transform-origin: left;
+  transform: scaleX(1);
+  animation: cp-line 10s var(--shv-curve-glide) infinite both;
+}
+.control-poster__steps li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.control-poster__dot {
+  width: 10px;
+  height: 10px;
+  transform: rotate(45deg);
+  background: #2f5af0;
+  box-shadow: 0 0 0 3px #ffffff;
+  animation-duration: 10s;
+  animation-timing-function: var(--shv-curve-glide);
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+}
+/* A long state («En preparación») wraps onto two balanced lines under its dot instead of being cut. */
+.control-poster__step {
+  max-width: 100%;
+  font-family: var(--shv-font-mono);
+  font-size: 9px;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: #545b66;
+}
+.control-poster__stock {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(22, 24, 28, 0.08);
+  color: #545b66;
+}
+.control-poster__count {
+  display: grid;
+  font-family: var(--shv-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: #16181c;
+}
+.control-poster__count > span {
+  grid-area: 1 / 1;
+  justify-self: end;
+}
+.control-poster__count > span:first-child {
+  opacity: 0;
+  animation: cp-count-before 10s var(--shv-curve-glide) infinite both;
+}
+.control-poster__count > span:last-child {
+  animation: cp-count-after 10s var(--shv-curve-glide) infinite both;
+}
+.control-poster__note {
+  margin: 0;
+  font-family: var(--shv-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: #545b66;
+  text-align: center;
+}
+/* At rest (reduced motion) the poster shows the finished order: delivered, every step done. */
+.control-poster__chip > span[data-s='4'] {
+  opacity: 1;
+}
+@keyframes cp-chip {
+  0% { opacity: 0; transform: translate3d(0, 5px, 0); }
+  3%, 18% { opacity: 1; transform: none; }
+  21%, 100% { opacity: 0; transform: translate3d(0, -5px, 0); }
+}
+@keyframes cp-line {
+  0%, 2% { transform: scaleX(0); }
+  20%, 22% { transform: scaleX(0.25); }
+  40%, 42% { transform: scaleX(0.5); }
+  60%, 62% { transform: scaleX(0.75); }
+  80%, 96% { transform: scaleX(1); }
+  100% { transform: scaleX(0); }
+}
+@keyframes cp-count-before {
+  0%, 1% { opacity: 1; }
+  5%, 97% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes cp-count-after {
+  0%, 1% { opacity: 0; }
+  5%, 97% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.control-poster__chip > span[data-s='0'] { animation-delay: 0s; }
+.control-poster__steps li[data-s='0'] .control-poster__dot { animation-name: cp-dot-0; }
+@keyframes cp-dot-0 { 0% { background: #ffffff; box-shadow: inset 0 0 0 1.5px rgba(22, 24, 28, 0.28), 0 0 0 3px #ffffff; } 4%, 96% { background: #2f5af0; box-shadow: inset 0 0 0 1.5px #2f5af0, 0 0 0 3px #ffffff; } 100% { background: #ffffff; box-shadow: inset 0 0 0 1.5px rgba(22, 24, 28, 0.28), 0 0 0 3px #ffffff; } }
+.control-poster__chip > span[data-s='1'] { animation-delay: 2s; }
+.control-poster__steps li[data-s='1'] .control-poster__dot { animation-name: cp-dot-1; }
+@keyframes cp-dot-1 { 0%, 21% { background: #ffffff; box-shadow: inset 0 0 0 1.5px rgba(22, 24, 28, 0.28), 0 0 0 3px #ffffff; } 24%, 96% { background: #2f5af0; box-shadow: inset 0 0 0 1.5px #2f5af0, 0 0 0 3px #ffffff; } 100% { background: #ffffff; box-shadow: inset 0 0 0 1.5px rgba(22, 24, 28, 0.28), 0 0 0 3px #ffffff; } }
+.control-poster__chip > span[data-s='2'] { animation-delay: 4s; }
+.control-poster__steps li[data-s='2'] .control-poster__dot { animation-name: cp-dot-2; }
+@keyframes cp-dot-2 { 0%, 41% { background: #ffffff; box-shadow: inset 0 0 0 1.5px rgba(22, 24, 28, 0.28), 0 0 0 3px #ffffff; } 44%, 96% { background: #2f5af0; box-shadow: inset 0 0 0 1.5px #2f5af0, 0 0 0 3px #ffffff; } 100% { background: #ffffff; box-shadow: inset 0 0 0 1.5px rgba(22, 24, 28, 0.28), 0 0 0 3px #ffffff; } }
+.control-poster__chip > span[data-s='3'] { animation-delay: 6s; }
+.control-poster__steps li[data-s='3'] .control-poster__dot { animation-name: cp-dot-3; }
+@keyframes cp-dot-3 { 0%, 61% { background: #ffffff; box-shadow: inset 0 0 0 1.5px rgba(22, 24, 28, 0.28), 0 0 0 3px #ffffff; } 64%, 96% { background: #2f5af0; box-shadow: inset 0 0 0 1.5px #2f5af0, 0 0 0 3px #ffffff; } 100% { background: #ffffff; box-shadow: inset 0 0 0 1.5px rgba(22, 24, 28, 0.28), 0 0 0 3px #ffffff; } }
+.control-poster__chip > span[data-s='4'] { animation-delay: 8s; }
+.control-poster__steps li[data-s='4'] .control-poster__dot { animation-name: cp-dot-4; }
+@keyframes cp-dot-4 { 0%, 81% { background: #ffffff; box-shadow: inset 0 0 0 1.5px rgba(22, 24, 28, 0.28), 0 0 0 3px #ffffff; } 84%, 96% { background: #2f5af0; box-shadow: inset 0 0 0 1.5px #2f5af0, 0 0 0 3px #ffffff; } 100% { background: #ffffff; box-shadow: inset 0 0 0 1.5px rgba(22, 24, 28, 0.28), 0 0 0 3px #ffffff; } }
+
+/* A small laptop screen (phones) keeps the order and its progress, and drops the details. */
+@container (max-height: 240px) {
+  .control-poster {
+    gap: 6px;
+  }
+  .control-poster__order {
+    gap: 8px;
+    padding: 8px 10px;
+  }
+  .control-poster__stock,
+  .control-poster__step,
+  .control-poster__crumb {
+    display: none;
+  }
+}
+@container (max-height: 200px) {
+  .control-poster__note,
+  .control-poster__row > span:nth-child(2) {
+    display: none;
+  }
+}
+html[data-motion='reduced'] .flora-poster__in,
+html[data-motion='reduced'] .control-poster *,
+html[data-motion='reduced'] .control-poster ::before,
+html[data-motion='reduced'] .control-poster ::after {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flora-poster__in,
+  .control-poster *,
+  .control-poster ::before,
+  .control-poster ::after {
+    animation: none !important;
+  }
 }

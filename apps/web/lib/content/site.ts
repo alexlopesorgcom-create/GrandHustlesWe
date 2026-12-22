@@ -1,4 +1,5 @@
 import type { DeliveryStatus } from '@shinovare/design-system/react';
+import type { MaterialId } from '@shinovare/design-system';
 
 export type Lang = 'es' | 'en';
 
@@ -27,7 +28,8 @@ export interface Division {
   status: DeliveryStatus;
   statusNote: string;
   transition: DivisionTransition;
-  material: 'polished' | 'brushed' | 'glass' | 'carbon' | 'ceramic' | 'matte';
+  /** SIGNATURE material of the division (shown on its specimen, in 2D and in 3D). */
+  material: MaterialId;
 }
 
 /** Order + art direction are shared; copy is per language. */

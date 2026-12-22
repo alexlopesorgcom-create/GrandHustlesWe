@@ -1,6 +1,7 @@
 import { StatusBadge } from '@shinovare/design-system/react';
 import { industries } from '@shinovare/design-system';
 import { SITE, type Lang } from '@/lib/content/site';
+import { LabArt } from './LabArt';
 
 const LAB_SKIN: Record<string, keyof typeof industries> = {
   flora: 'flora',
@@ -27,6 +28,7 @@ export function LabGrid({ lang }: { lang: Lang }) {
         const style = { ['--tile-bg' as string]: skin.surface, ['--tile-ink' as string]: skin.ink, ['--tile-accent' as string]: skin.accent, ['--d' as string]: i % 4 };
         const inner = (
           <>
+            <LabArt id={v.id} />
             <div>
               <p className="site-lab__name">{v.name}</p>
               <p className="site-lab__line">{v.line}</p>

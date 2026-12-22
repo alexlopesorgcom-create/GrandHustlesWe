@@ -14,6 +14,40 @@ export function onReducedMotionChange(cb: (reduced: boolean) => void): () => voi
   return () => mq.removeEventListener('change', h);
 }
 
+/**
+ * The page's own motion setting. A site may store the visitor's choice and write it to
+ * `html[data-motion]` before first paint ('reduced' | 'full'); without that attribute the operating
+ * system preference decides. Every animated feature of the page should ask this, not only the
+ * media query, so the visitor's explicit choice wins in both directions.
+ */
+export function documentMotionReduced(): boolean {
+  if (typeof document === 'undefined') return false;
+  const m = document.documentElement.dataset.motion;
+  if (m === 'reduced') return true;
+  if (m === 'full') return false;
+  return prefersReducedMotion();
+}
+
+/** Calls `cb` when the page's motion setting changes: the html attribute or the OS preference. */
+export function onDocumentMotionChange(cb: (reduced: boolean) => void): () => void {
+  if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return () => undefined;
+  let last = documentMotionReduced();
+  const check = () => {
+    const now = documentMotionReduced();
+    if (now !== last) {
+      last = now;
+      cb(now);
+    }
+  };
+  const mo = new MutationObserver(check);
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] });
+  const off = onReducedMotionChange(check);
+  return () => {
+    mo.disconnect();
+    off();
+  };
+}
+
 export type PerformanceTier = 'low' | 'medium' | 'high';
 
 export interface DeviceSignals {

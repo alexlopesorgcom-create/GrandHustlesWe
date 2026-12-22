@@ -24,6 +24,12 @@ export const ISOTIPO_SEAM: [Pt, Pt] = [
   [44, 69],
 ];
 
+/**
+ * Unit normal of the seam (isotipo coordinates, y down), pointing from the upper facet to the
+ * lower one. Separations, sweeps and light lines all travel along it, in 2D and in 3D.
+ */
+export const ISOTIPO_SEAM_NORMAL: Pt = [18 / Math.hypot(18, 12), 12 / Math.hypot(18, 12)];
+
 export const polygonToPath = (poly: Pt[]) => `M${poly.map(([x, y]) => `${x} ${y}`).join('L')}Z`;
 
 export const ISOTIPO_PATHS = { upper: polygonToPath(ISOTIPO_UPPER), lower: polygonToPath(ISOTIPO_LOWER) };

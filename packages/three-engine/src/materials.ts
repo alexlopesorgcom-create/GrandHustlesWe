@@ -1,50 +1,69 @@
 import * as THREE from 'three';
 
 /**
- * Procedural studio environment rendered into a PMREM cube: long softbox strips produce the
- * clean, banded highlights of product photography on metal; one dim electric-blue strip is
- * SHINOVARE's controlled accent reflection. No HDR download required.
+ * Procedural studio environment rendered into a PMREM cube, drawn as one shader on the inside of a
+ * sphere (directions in degrees: azimuth 0 points at the camera, elevation 0 is the horizon).
+ *
+ * - A key softbox above the horizon, brighter towards its top, and a grey floor below it: front
+ *   faces of polished metal read as chrome (light above, a dark horizon line, grey below), never
+ *   as flat white, and stay legible on the dark page.
+ * - Two narrow vertical strips in front: the highlights that slide across the metal when the scene
+ *   turns `scene.environmentRotation` (the 2D twin is the light band of MarkArt).
+ * - Side strips for bright edges, a back rim, and one dim electric-blue strip at grazing angles:
+ *   SHINOVARE's controlled accent reflection.
+ *
+ * No HDR download required.
  */
 export function createStudioEnvironment(renderer: THREE.WebGLRenderer, opts: { accent?: number; warmth?: number } = {}): THREE.Texture {
   const env = new THREE.Scene();
-  // Room: soft vertical gradient so even "empty" reflections carry form.
+  const w = opts.warmth ?? 0;
   const room = new THREE.Mesh(
-    new THREE.SphereGeometry(30, 32, 16),
+    new THREE.SphereGeometry(30, 64, 32),
     new THREE.ShaderMaterial({
       side: THREE.BackSide,
       depthWrite: false,
-      uniforms: { top: { value: new THREE.Color(0x15171c) }, mid: { value: new THREE.Color(0x07080a) }, bottom: { value: new THREE.Color(0x2a2d33) } },
-      vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader:
-        'uniform vec3 top; uniform vec3 mid; uniform vec3 bottom; varying vec3 vP; void main(){ float y = vP.y; vec3 c = y > 0.0 ? mix(mid, top, smoothstep(0.0, 0.9, y)) : mix(mid, bottom, smoothstep(0.0, -0.9, y)); gl_FragColor = vec4(c, 1.0); }',
+      uniforms: {
+        top: { value: new THREE.Color(0x15171c) },
+        mid: { value: new THREE.Color(0x07080a) },
+        ground: { value: new THREE.Color(0x8a8f98) },
+        key: { value: new THREE.Color(1, 0.98 - w * 0.05, 0.95 - w * 0.12) },
+        accent: { value: new THREE.Color(opts.accent ?? 0x3b6cff) },
+      },
+      vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `
+        uniform vec3 top; uniform vec3 mid; uniform vec3 ground; uniform vec3 key; uniform vec3 accent;
+        varying vec3 vP;
+        // 1 between a and b, with soft edges of width s
+        float band(float x, float a, float b, float s) { return smoothstep(a - s, a + s, x) * (1.0 - smoothstep(b - s, b + s, x)); }
+        void main() {
+          vec3 d = normalize(vP);
+          float el = degrees(asin(clamp(d.y, -1.0, 1.0)));
+          float az = degrees(atan(d.x, d.z));
+          // room: dark, with a soft gradient so even empty reflections carry form
+          vec3 c = el > 0.0 ? mix(mid, top, smoothstep(0.0, 80.0, el)) : mix(mid, top, smoothstep(0.0, -80.0, el));
+          // key softbox above the horizon, brighter towards its top
+          c += key * band(az, -60.0, 60.0, 7.0) * band(el, 3.5, 32.0, 2.5) * mix(1.5, 3.0, smoothstep(3.0, 26.0, el));
+          // grey floor below the horizon, fading towards the ground
+          c += ground * band(az, -70.0, 70.0, 14.0) * band(el, -60.0, -3.0, 2.0) * mix(0.16, 0.62, smoothstep(-55.0, -4.0, el));
+          // two narrow strips in front: the highlights that slide when the studio turns
+          c += vec3(5.0) * (band(az, 22.5, 26.0, 1.0) + band(az, -26.0, -22.5, 1.0)) * band(el, -38.0, 52.0, 5.0);
+          // side strips: bright edges
+          c += vec3(6.5) * band(az, -80.0, -71.0, 1.5) * band(el, -40.0, 55.0, 5.0);
+          c += vec3(4.5) * band(az, 79.0, 87.0, 1.5) * band(el, -40.0, 55.0, 5.0);
+          // back rim
+          c += vec3(3.2) * band(abs(az), 135.0, 181.0, 8.0) * band(el, 27.0, 32.0, 1.5);
+          // controlled electric accent, grazing angles only
+          c += accent * 2.4 * band(az, 125.0, 129.0, 1.0) * band(el, -26.0, 14.0, 3.0);
+          gl_FragColor = vec4(c, 1.0);
+        }`,
     }),
   );
   env.add(room);
-  const strip = (w: number, h: number, intensity: number, color: THREE.ColorRepresentation, pos: [number, number, number], lookAt: [number, number, number] = [0, 0, 0]) => {
-    const m = new THREE.Mesh(
-      new THREE.PlaneGeometry(w, h),
-      new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(intensity), side: THREE.DoubleSide }),
-    );
-    m.position.set(...pos);
-    m.lookAt(...lookAt);
-    env.add(m);
-  };
-  const w = opts.warmth ?? 0;
-  const key = new THREE.Color(1, 0.98 - w * 0.05, 0.95 - w * 0.12);
-  strip(16, 6.5, 4.2, key, [0, 3.5, 10]); // large front-top softbox: the gradient on front faces
-  strip(16, 1.4, 0.9, 0xffffff, [0, -3.4, 10]); // low front fill
-  strip(1.4, 14, 6.5, 0xffffff, [-10, 1, 3]); // left strip: bright edges
-  strip(1.4, 14, 4.5, 0xffffff, [10, 1, 1]); // right strip
-  strip(14, 0.7, 3.2, 0xffffff, [0, 6, -10]); // back rim
-  strip(0.5, 7, 2.4, opts.accent ?? 0x3b6cff, [9, -1, -7]); // controlled electric accent, grazing angles only
   const pmrem = new THREE.PMREMGenerator(renderer);
   const rt = pmrem.fromScene(env, 0.02);
   pmrem.dispose();
-  env.traverse((o) => {
-    const mesh = o as THREE.Mesh;
-    mesh.geometry?.dispose();
-    (mesh.material as THREE.Material | undefined)?.dispose?.();
-  });
+  room.geometry.dispose();
+  room.material.dispose();
   return rt.texture;
 }
 
@@ -100,8 +119,8 @@ export function brushedRoughnessTexture(): THREE.CanvasTexture {
 export type MaterialName = 'polishedTitanium' | 'brushedPlatinum' | 'opticalGlass' | 'ceramic' | 'carbonFiber' | 'matteGraphite' | 'obsidian';
 
 export const MATERIAL_LABELS: Record<MaterialName, { es: string; en: string; note: string }> = {
-  polishedTitanium: { es: 'Titanio pulido', en: 'Polished titanium', note: 'metalness 1 · roughness 0.16' },
-  brushedPlatinum: { es: 'Platino cepillado', en: 'Brushed platinum', note: 'anisotropía 0.85 · mapa de rugosidad' },
+  polishedTitanium: { es: 'Titanio pulido', en: 'Polished titanium', note: 'metalness 1 · roughness 0.1' },
+  brushedPlatinum: { es: 'Platino cepillado', en: 'Brushed platinum', note: 'anisotropía 0.6 · mapa de rugosidad' },
   opticalGlass: { es: 'Cristal óptico', en: 'Optical glass', note: 'transmisión 1 · IOR 1.52 · dispersión' },
   ceramic: { es: 'Cerámica', en: 'Ceramic', note: 'clearcoat 1 · sheen bajo' },
   carbonFiber: { es: 'Fibra de carbono', en: 'Carbon fibre', note: 'sarga 2×2 · clearcoat' },
@@ -112,9 +131,9 @@ export const MATERIAL_LABELS: Record<MaterialName, { es: string; en: string; not
 export function createMaterial(name: MaterialName): THREE.MeshPhysicalMaterial {
   switch (name) {
     case 'polishedTitanium':
-      return new THREE.MeshPhysicalMaterial({ color: 0xd9dce1, metalness: 1, roughness: 0.16, envMapIntensity: 1.15 });
+      return new THREE.MeshPhysicalMaterial({ color: 0xd9dce1, metalness: 1, roughness: 0.1, envMapIntensity: 1.15 });
     case 'brushedPlatinum':
-      return new THREE.MeshPhysicalMaterial({ color: 0xcfd3d9, metalness: 1, roughness: 0.32, anisotropy: 0.85, anisotropyRotation: Math.PI / 2, roughnessMap: brushedRoughnessTexture(), envMapIntensity: 1.1 });
+      return new THREE.MeshPhysicalMaterial({ color: 0x9aa1ab, metalness: 1, roughness: 0.32, anisotropy: 0.6, anisotropyRotation: Math.PI / 2, roughnessMap: brushedRoughnessTexture(), envMapIntensity: 1.1 });
     case 'opticalGlass':
       return new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.03, transmission: 1, thickness: 0.8, ior: 1.52, dispersion: 0.4, envMapIntensity: 1.2, specularIntensity: 1, attenuationColor: new THREE.Color(0xdfe8ff), attenuationDistance: 2.5 });
     case 'ceramic':

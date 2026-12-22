@@ -1,6 +1,6 @@
 # Estado del proyecto — funciones reales, pendientes y bloqueos
 
-Fecha: 2026-12-13 · Rama: `claude/shinovare-project-genesis-ulsneq`
+Fecha: 2026-12-22 · Rama: `claude/shinovare-project-genesis-ulsneq`
 
 ## Estados
 
@@ -26,6 +26,14 @@ Se usan solo los cinco de la directiva, sin mezclarlos:
 | BUSINESS: planes con límites y estimador de proyecto | IMPLEMENTADO Y PROBADO |
 | CONNECTION: formulario que guarda la solicitud y dice exactamente qué pasó (aviso por correo enviado, no configurado o fallido) | IMPLEMENTADO Y PROBADO |
 | EVOLUTION | IMPLEMENTADO Y PROBADO |
+| Menú con barra de progreso de lectura y la sección actual marcada (`aria-current`) | IMPLEMENTADO Y PROBADO |
+| Saltos del menú que aterrizan en su sección, también mientras las secciones de abajo aún no se han maquetado | IMPLEMENTADO Y PROBADO |
+| Muestra de material de cada división, con los parámetros reales del material 3D | IMPLEMENTADO Y PROBADO |
+| Comparación «Genérico frente a SIGNATURE» con teclado y posición anunciada | IMPLEMENTADO Y PROBADO |
+| Pósteres del Showcase: el ramo de Flora se dibuja al acercarse, y lo que sale de pantalla deja de animarse | IMPLEMENTADO Y PROBADO |
+| Movimiento reducido: nada se queda animándose en la portada y la marca se queda en 2D | IMPLEMENTADO Y PROBADO |
+| Animaciones de la renovación: cortes de los títulos, barrido de la muestra, pósteres, objetos del Lab, cifras del estimador y Evolución con el desplazamiento | IMPLEMENTADO, PENDIENTE DE PRUEBAS: revisadas en capturas de Chromium; ninguna prueba automática compara su aspecto, y faltan Safari, Firefox y teléfonos reales |
+| Marca 3D persistente: un lienzo para el hero y Evolución, que gira con un toque | IMPLEMENTADO, PENDIENTE DE PRUEBAS: las pruebas automáticas cubren su versión 2D; el 3D solo se ha visto en Chromium con WebGL por software (`?quality=high`) |
 | Versión en inglés completa | IMPLEMENTADO Y PROBADO |
 | Escena 3D en GPU reales | IMPLEMENTADO, PENDIENTE DE PRUEBAS (ver [PERFORMANCE.md](PERFORMANCE.md)) |
 
@@ -52,8 +60,9 @@ Estados de las divisiones, tal como los muestra el sitio:
 | Tokens (fuente única, de la que se genera el CSS), dos temas y roles semánticos | IMPLEMENTADO Y PROBADO |
 | Contraste AA calculado para cada combinación de texto y fondo | IMPLEMENTADO Y PROBADO |
 | Componentes React accesibles y guía viva `/signature` | IMPLEMENTADO Y PROBADO |
-| Materiales: titanio, cerámica, cristal óptico, carbono, cepillado, mate (CSS y 3D) | IMPLEMENTADO, PENDIENTE DE PRUEBAS (la apariencia 3D en GPU reales) |
-| Motor de movimiento: curvas, resortes, ticker, scroll, niveles de calidad | IMPLEMENTADO Y PROBADO |
+| Materiales: titanio, cerámica, cristal óptico, carbono, cepillado, mate (CSS, SVG y 3D) | IMPLEMENTADO, PENDIENTE DE PRUEBAS (la apariencia 3D en GPU reales) |
+| Nombres y acabados de los materiales (`MATERIALS`), iguales a los parámetros del material 3D | IMPLEMENTADO Y PROBADO |
+| Motor de movimiento: curvas, resortes, ticker, scroll, niveles de calidad y la preferencia de movimiento de la página, seguida en vivo | IMPLEMENTADO Y PROBADO |
 | Detección de WebGL por software y versión estática | IMPLEMENTADO Y PROBADO |
 | Variantes por industria (Automotive, Horology, Beverage, Food, Fashion, Beauty, Architecture) | PLANIFICADO (solo existen sus tokens) |
 

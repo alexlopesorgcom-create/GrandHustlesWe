@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Chip, Field, Segmented, Notice } from '@shinovare/design-system/react';
 import { INDUSTRIES, MODULES, PLANS, estimateProject, type IndustryId, type ModuleId } from '@shinovare/core/client';
 import type { Lang } from '@/lib/content/site';
+import { AnimatedNumber } from './AnimatedNumber';
 
 const usd = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
 
@@ -66,15 +67,21 @@ export function Estimator({ lang, title }: { lang: Lang; title: string }) {
           {t('Estimación orientativa', 'Indicative estimate')}
         </p>
         <p className="site-estimator__figure">
-          {est.starterEligible ? t('Desarrollo bonificado', 'Gifted development') : `${usd(est.setupUsd.low)} – ${usd(est.setupUsd.high)}`}
+          {est.starterEligible ? (
+            t('Desarrollo bonificado', 'Gifted development')
+          ) : (
+            <>
+              <AnimatedNumber value={est.setupUsd.low} format={usd} /> – <AnimatedNumber value={est.setupUsd.high} format={usd} />
+            </>
+          )}
           <small>{t('Inversión inicial', 'Initial investment')}</small>
         </p>
         <div className="site-grid-2">
           <p className="site-estimator__figure" style={{ fontSize: 26 }}>
-            {est.hours.low}–{est.hours.high} h<small>{t('Horas de trabajo', 'Work hours')}</small>
+            <AnimatedNumber value={est.hours.low} />–<AnimatedNumber value={est.hours.high} /> h<small>{t('Horas de trabajo', 'Work hours')}</small>
           </p>
           <p className="site-estimator__figure" style={{ fontSize: 26 }}>
-            {est.weeks.low}–{est.weeks.high}
+            <AnimatedNumber value={est.weeks.low} />–<AnimatedNumber value={est.weeks.high} />
             <small>{t('Semanas', 'Weeks')}</small>
           </p>
         </div>

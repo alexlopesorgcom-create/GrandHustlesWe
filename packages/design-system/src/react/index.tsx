@@ -228,12 +228,20 @@ export function BeforeAfter({ before, after, labels = ['Antes', 'Después'], lab
   const [pos, setPos] = useState(50);
   return (
     <div className="shv-compare" style={{ '--pos': `${pos}%` } as CSSProperties}>
-      <div aria-hidden="true">{before}</div>
-      <div className="shv-compare__after" aria-hidden="true">
-        {after}
+      {/* Both panes share one grid cell, so the taller one sets the height and neither is cut off.
+          Each label lives in its own pane: the divider hides it instead of piling it on the other. */}
+      <div className="shv-compare__pane" aria-hidden="true">
+        {before}
+        <span className="shv-compare__label" data-side="before">
+          {labels[0]}
+        </span>
       </div>
-      <span className="shv-compare__label" style={{ left: 12 }} aria-hidden="true">{labels[0]}</span>
-      <span className="shv-compare__label" style={{ right: 12 }} aria-hidden="true">{labels[1]}</span>
+      <div className="shv-compare__pane shv-compare__after" aria-hidden="true">
+        {after}
+        <span className="shv-compare__label" data-side="after">
+          {labels[1]}
+        </span>
+      </div>
       <input className="shv-compare__range" type="range" min={0} max={100} value={pos} aria-label={label} aria-valuetext={`${pos}% ${labels[1]}`} onChange={(e) => setPos(Number(e.target.value))} />
       <span className="shv-compare__handle" aria-hidden="true" />
     </div>

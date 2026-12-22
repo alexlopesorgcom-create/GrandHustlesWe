@@ -66,6 +66,133 @@ test('digital world: once divisiones con teclado y estado real', async ({ page }
   await expect(panel.locator('.shv-status').filter({ hasText: /^(Implementado y probado|Implementado, pendiente de pruebas|En desarrollo|Pendiente de credenciales|Planificado)$/ })).toHaveCount(1);
 });
 
+test('digital world: la muestra enseña el material de cada división con sus parámetros reales', async ({ page }) => {
+  await page.goto('/?intro=0#divisiones');
+  const tabs = page.getByRole('tablist', { name: 'Divisiones de SHINOVARE' }).getByRole('tab');
+  const specimen = page.getByRole('tabpanel').getByRole('figure').filter({ hasText: 'Material' });
+  // Studio is ceramic; Control is brushed platinum. The numbers are the 3D material's own values.
+  await expect(specimen).toContainText('Cerámica');
+  await expect(specimen).toContainText('clearcoat 1 · sheen 0.15');
+  await tabs.nth(1).click();
+  await expect(specimen).toContainText('Platino cepillado');
+  await expect(specimen).toContainText('anisotropía 0.6 · roughness 0.32');
+});
+
+test('inicio: el menú marca la sección que se está leyendo', async ({ page }) => {
+  await page.goto('/?intro=0');
+  const nav = page.getByRole('navigation', { name: 'Principal' });
+  const goTo = (id: string) => page.evaluate((id) => document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' }), id);
+  await goTo('lab');
+  await expect(nav.getByRole('link', { name: 'Lab' })).toHaveAttribute('aria-current', 'location');
+  await goTo('planes');
+  await expect(nav.getByRole('link', { name: 'Planes' })).toHaveAttribute('aria-current', 'location');
+  await expect(nav.locator('[aria-current]')).toHaveCount(1);
+});
+
+test('trabajo: la comparación se mueve con el teclado y anuncia su posición', async ({ page }) => {
+  await page.goto('/?intro=0#trabajo');
+  const slider = page.getByRole('slider', { name: 'Genérico frente a SIGNATURE' });
+  await expect(slider).toHaveAttribute('aria-valuetext', '50% SHINOVARE SIGNATURE');
+  await slider.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(slider).toHaveAttribute('aria-valuetext', '51% SHINOVARE SIGNATURE');
+});
+
+test('inicio: con movimiento reducido no queda nada animándose y la marca se queda en 2D', async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  const w = watchErrors(page);
+  // quality=high would force the 3D scene; reduced motion still wins.
+  await page.goto('/?quality=high');
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
+  // Walk the page so every reveal, poster and scroll scene has been on screen once.
+  for (const id of ['divisiones', 'trabajo', 'lab', 'planes', 'contacto', 'evolucion']) {
+    await page.evaluate((id) => document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' }), id);
+    await page.waitForTimeout(150);
+  }
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.waitForTimeout(400);
+  // Time-based animations only: a scroll-linked indicator (the reading progress) follows the hand.
+  const running = await page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter((a) => a.playState === 'running' && a.timeline === document.timeline)
+      .map((a) => (a as CSSAnimation).animationName ?? (a as CSSTransition).transitionProperty ?? 'script'),
+  );
+  expect(running).toEqual([]);
+  expect(await page.locator('html').getAttribute('data-mark3d')).toBeNull();
+  await expect.poll(() => page.locator('[data-mark-slot="hero"] > svg').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
+  w.expectNone();
+  await context.close();
+});
+
+test('inicio: un salto a una sección aterriza en ella, también antes de que se maqueten las de abajo', async ({ page }) => {
+  // The sections below the hero are laid out after load, one per idle moment. A slower CPU keeps
+  // that window open long enough to jump inside it.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await page.goto('/?intro=0', { waitUntil: 'domcontentloaded' });
+  // An in-page link, as the menu has (on phones the menu's own links sit in a closed panel).
+  const jump = (id: string) =>
+    page.evaluate((id) => {
+      const a = document.createElement('a');
+      a.href = `#${id}`;
+      a.textContent = id;
+      document.body.append(a);
+      a.click();
+      a.remove();
+    }, id);
+  const top = (id: string) => page.evaluate((id) => Math.round(document.getElementById(id)!.getBoundingClientRect().top), id);
+  await jump('planes');
+  await expect.poll(() => top('planes')).toBe(0);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  await expect(page.locator('main [data-cv]:not([data-cv-done])')).toHaveCount(0);
+  for (const id of ['contacto', 'trabajo', 'evolucion', 'divisiones']) {
+    await jump(id);
+    await expect.poll(() => top(id)).toBe(0);
+  }
+});
+
+test('inicio: lo que sale de pantalla deja de animarse y sigue al volver', async ({ page }) => {
+  await page.goto('/?intro=0');
+  // Wait for the sections below the hero to be laid out, so their animations exist.
+  await expect(page.locator('main [data-cv]:not([data-cv-done])')).toHaveCount(0);
+  const poster = page.locator('.control-poster');
+  // Animations inside the poster by play state (CSS animations of its elements and pseudo-elements).
+  const states = () =>
+    poster.evaluate((root) => {
+      const mine = document.getAnimations().filter((a) => {
+        const t = (a.effect as KeyframeEffect | null)?.target;
+        return t instanceof Element && root.contains(t);
+      });
+      return { running: mine.filter((a) => a.playState === 'running').length, paused: mine.filter((a) => a.playState === 'paused').length };
+    });
+  await expect(page.locator('.site-hero')).toHaveAttribute('data-playing', '');
+  await expect(poster).not.toHaveAttribute('data-playing', '');
+  await expect.poll(states).toMatchObject({ running: 0 });
+  expect((await states()).paused).toBeGreaterThan(0);
+  await poster.scrollIntoViewIfNeeded();
+  await expect(poster).toHaveAttribute('data-playing', '');
+  await expect.poll(async () => (await states()).running).toBeGreaterThan(0);
+  await expect(page.locator('.site-hero')).not.toHaveAttribute('data-playing', '');
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect(poster).not.toHaveAttribute('data-playing', '');
+  await expect.poll(states).toMatchObject({ running: 0 });
+});
+
+test('trabajo: el póster de Atelier Flora llega con el envoltorio y dibuja el ramo al acercarse', async ({ page }) => {
+  const w = watchErrors(page);
+  await page.goto('/?intro=0');
+  const poster = page.locator('.flora-poster');
+  // The HTML carries the wrap alone, which is also the first frame of the animation.
+  await expect(poster.locator('.flora-poster__art')).toHaveCount(1);
+  await expect(poster.locator('.flora-poster__in')).toHaveCount(0);
+  await poster.scrollIntoViewIfNeeded();
+  await expect(poster.locator('.flora-poster__in').first()).toBeAttached();
+  expect(await poster.locator('.flora-poster__in').count()).toBeGreaterThan(10);
+  w.expectNone();
+});
+
 test('sin enlaces rotos en el sitio, el Lab y la guía (ES y EN)', async ({ page, request }) => {
   const seen = new Set<string>();
   for (const start of ['/', '/en', '/lab', '/en/lab', '/signature', '/en/signature']) {

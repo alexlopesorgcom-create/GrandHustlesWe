@@ -116,3 +116,41 @@ export function project(p: Pick<PlacedStem, 'lx' | 'ly' | 'lz'>, yaw: number, ti
   const z2 = y1 * st + z1 * ct;
   return { x: x1 * radius, y: -y2 * radius * 0.92, facing: z2, angle: Math.atan2(-y2, x1) };
 }
+
+/**
+ * Paper of a wrapped bouquet: two fanned back sheets rising behind the flowers, and two front flaps
+ * that cross over the stems and gather at the binding (the way a florist wraps). Shared by the live
+ * stage and the static poster on the home page.
+ */
+export function paperPaths(cx: number, cy: number, R: number, B: number) {
+  // A tenth of a unit is below a device pixel at any size the paper is drawn; full doubles only
+  // add bytes to the page.
+  const x = (k: number, dx = 0) => +(cx + R * k + dx).toFixed(1);
+  const y = (k: number) => +(cy + R * k).toFixed(1);
+  const b = +B.toFixed(1);
+  return {
+    backOuter: `M${x(0, -12)} ${b} L${x(-1.24)} ${y(-0.32)} Q${x(-0.78)} ${y(-1.5)} ${x(-0.04)} ${y(-1.26)} Q${x(0.58)} ${y(-1.52)} ${x(1.12)} ${y(-0.56)} L${x(0, 12)} ${b}Z`,
+    backInner: `M${x(0, -10)} ${b} L${x(-1.06)} ${y(-0.5)} Q${x(-0.42)} ${y(-1.36)} ${x(0.22)} ${y(-1.18)} Q${x(0.86)} ${y(-1.12)} ${x(1.2)} ${y(-0.22)} L${x(0, 10)} ${b}Z`,
+    flapLeft: `M${x(0, 10)} ${b} L${x(-1.14)} ${y(0.1)} C${x(-0.84)} ${y(0.42)} ${x(-0.2)} ${y(0.52)} ${x(0.44)} ${y(0.4)}Z`,
+    flapRight: `M${x(0, -10)} ${b} L${x(1.14)} ${y(0.08)} C${x(0.82)} ${y(0.38)} ${x(0.22)} ${y(0.5)} ${x(-0.4)} ${y(0.34)}Z`,
+    flapLeftEdge: `M${x(-1.14)} ${y(0.1)} C${x(-0.84)} ${y(0.42)} ${x(-0.2)} ${y(0.52)} ${x(0.44)} ${y(0.4)}`,
+    flapRightEdge: `M${x(1.14)} ${y(0.08)} C${x(0.82)} ${y(0.38)} ${x(0.22)} ${y(0.5)} ${x(-0.4)} ${y(0.34)}`,
+  };
+}
+
+/** SVG transform of one flower head at its projected position (`size` already includes its scale). */
+export function headTransform(pr: Projected, x: number, y: number, size: number, tall: boolean, spin: number): string {
+  if (tall) {
+    const out = (pr.angle * 180) / Math.PI;
+    const blended = out + (-90 - out) * 0.35;
+    return `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(blended + 90).toFixed(1)}) scale(${(size * 0.95).toFixed(3)})`;
+  }
+  const ang = (pr.angle * 180) / Math.PI;
+  const ratio = 0.5 + 0.5 * Math.max(0, pr.facing);
+  return `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${ratio.toFixed(3)} 1) rotate(${(-ang + (spin * 180) / Math.PI).toFixed(1)}) scale(${size.toFixed(3)})`;
+}
+
+/** Stem curve from a head down to the binding. */
+export function stemPathD(cx: number, x: number, y: number, prx: number, B: number): string {
+  return `M${x.toFixed(1)} ${y.toFixed(1)}Q${(cx + prx * 0.35).toFixed(1)} ${(B - 60).toFixed(1)} ${(cx + prx * 0.04).toFixed(1)} ${B.toFixed(1)}`;
+}

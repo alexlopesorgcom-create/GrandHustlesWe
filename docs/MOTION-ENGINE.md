@@ -24,8 +24,14 @@ Paquetes:
    - no hay *parallax*;
    - las revelaciones aparecen sin desplazamiento;
    - el 3D queda estático.
-4. **Fuera de pantalla no se anima.** El escenario 3D se pausa con `IntersectionObserver` y con
-   `visibilitychange`.
+4. **Fuera de pantalla no se anima.**
+   - El escenario 3D se pausa con `IntersectionObserver` y con `visibilitychange`.
+   - Cada región `[data-play]` recibe `data-playing` mientras está en pantalla (con un margen del
+     10 %). Si no lo tiene, el CSS pausa todas las animaciones de su interior.
+   - El brillo del titular solo sigue al puntero con el hero en pantalla.
+5. **El movimiento se queda en el compositor** mientras alguien puede tocar la página:
+   `transform`, `opacity` y `clip-path`, no máscaras ni filtros animados
+   ([DECISIONS.md](DECISIONS.md#d-24)).
 
 ## API del motor de movimiento
 
@@ -38,7 +44,7 @@ Paquetes:
 | `geometry` | Punto en polígono, remuestreo de contornos para *morphing*, muestreo de puntos dentro de un polígono, desplazamientos escalonados para vistas explosionadas |
 | `dom` | Progreso de *scroll*, revelado al entrar en vista, división de texto, puntero magnético, FLIP, View Transitions con alternativa, vibración háptica donde exista |
 | `react` | `useReducedMotion`, `useInView`, `useScrollProgress`, `useReveal`, `useFrame` |
-| `preferences` | Movimiento reducido, señales del dispositivo y decisión del nivel de calidad |
+| `preferences` | Movimiento reducido, señales del dispositivo y decisión del nivel de calidad. `documentMotionReduced()` lee la preferencia de la página (`html[data-motion]`, la elegida en el pie; si no hay, la del sistema) y `onDocumentMotionChange()` avisa cuando cambia |
 
 ## Niveles de calidad (`decideTier`)
 
@@ -56,12 +62,30 @@ Paquetes:
 - **Señal de renderizado por software:** se añadió tras medir una tarea de ≈1.1 s al iniciar el 3D
   en CPU. Ver [DECISIONS.md](DECISIONS.md#d-15).
 
+## Movimiento de la portada
+
+Cada pieza, qué explica y cómo se mueve:
+
+| Pieza | Qué explica | Técnica |
+|---|---|---|
+| Marca persistente (`signature-scene.ts`, `MarkArt.tsx`) | La identidad: el mismo isotipo acompaña al visitante del hero a Evolución | Un lienzo WebGL fijo dibuja el isotipo en cada hueco `[data-mark-slot]`, con un recorte por hueco. Sin 3D, el SVG del hueco, con los mismos materiales. Un toque lo hace girar |
+| Luz del titular | Que el titular es metal | CSS: una pasada al cargar (`hero-sheen`) y después sigue al puntero (`--sheen`) |
+| Corte de los títulos | Que se entra en una sección nueva | `clip-path` en el ángulo de la costura (33.69°) y una línea de luz en el borde |
+| Muestra de material | El material de cada división | Primero entra la tarjeta con el material anterior quieto; a los 280 ms el nuevo lo barre por la costura (`clip-path`), con una sola sombra fija |
+| Pósteres del Showcase | Qué hace cada demostración antes de abrirla | El ramo se compone tallo a tallo; el pedido avanza de estado. El ramo se dibuja en el cliente al acercarse el póster (`LazyFloraArt`) |
+| Objetos del Lab | Qué industria es cada tarjeta | El trazo se dibuja al entrar la tarjeta |
+| Cifras del estimador | Que el resultado cambió | `AnimatedNumber` cuenta hasta el valor nuevo |
+| Evolución | Que la marca se abre por su costura | Animaciones ligadas al desplazamiento (`view-timeline`) |
+
+Con movimiento reducido todo queda en su estado final: sin intro, sin 3D animado, sin cortes ni
+barridos, y el ramo del póster terminado.
+
 ## Motor 3D
 
 | Pieza | Función |
 |---|---|
 | `createStage` | Renderizador con nivel de calidad, pausa fuera de pantalla, limitador de densidad y liberación de recursos |
-| `createStudioEnvironment` | Iluminación de estudio procedimental (PMREM), sin texturas HDR externas |
+| `createStudioEnvironment` | Iluminación de estudio procedimental (PMREM), sin texturas HDR externas: *softbox* superior, suelo gris, dos tiras frontales que se deslizan al girar `scene.environmentRotation`, tiras laterales, contraluz y un acento azul rasante |
 | `createMaterial` | Materiales PBR: titanio pulido, metal cepillado, cerámica, cristal óptico, fibra de carbono, mate; texturas generadas en tiempo de ejecución |
 | `createIsotipo` | Isotipo extruido a partir de la geometría de los tokens, con la costura como plano de corte |
 | `createFormation` | Partículas con sombreador GLSL propio que forman el isotipo |

@@ -7,13 +7,28 @@ import {
   createStudioEnvironment,
   isotipoParticleTargets,
 } from '@shinovare/three-engine';
-import { clamp, easeInOutCubic, smoothstep, Spring, SPRINGS, type PerformanceTier } from '@shinovare/motion-engine';
+import {
+  clamp,
+  documentMotionReduced,
+  easeInOutCubic,
+  onDocumentMotionChange,
+  smoothstep,
+  Spring,
+  SPRINGS,
+  type PerformanceTier,
+} from '@shinovare/motion-engine';
 
 /**
  * The SHINOVARE mark as one persistent WebGL scene behind the page. The mark does not live in a
  * box: it follows DOM "slots" ([data-mark-slot]) so it sits exactly where the SVG fallback is,
  * scrolls with the content, forms from particles in the intro and separates along its seam in
  * the closing scene. Rendering stops whenever no slot is on screen.
+ *
+ * The studio light that the metal reflects turns slowly and follows the pointer, so reflections
+ * slide across the facets as they would on a real piece (the 2D twin is the light band of MarkArt).
+ * With reduced motion (the visitor's choice or the operating system, also when it changes while
+ * the page is open) the mark rests: no idle motion, no turn, no separation, and frames are drawn
+ * only when the page scrolls or resizes, to keep the mark in its slot.
  */
 export interface SceneController {
   playIntro(ms: number): Promise<void>;
@@ -63,12 +78,22 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
   const placeS = new Spring(1, SPRINGS.heavy);
   const glow = new Spring(0.35, SPRINGS.snappy);
   const separation = new Spring(0, SPRINGS.gentle);
+  const envYaw = new Spring(0, SPRINGS.gentle);
+  const envTilt = new Spring(0, SPRINGS.gentle);
   let pointer = { x: 0, y: 0 };
-  let intro: { start: number; ms: number; done: () => void } | null = null;
+  let reduced = documentMotionReduced();
+  let restFrames = 0;
+  const root = document.documentElement;
+  const heroSlot = document.querySelector<HTMLElement>('[data-mark-slot="hero"]');
+  const evoSlot = document.querySelector<HTMLElement>('[data-mark-slot="evolution"]');
+  const evoSection = document.querySelector<HTMLElement>('[data-evolution]');
+  let intro: { start: number; ms: number; done: () => void } | null = null; // start < 0: not drawn yet
   let introExit = 0; // seconds since intro ended (for the glide to the hero slot)
   let visibleFrames = 0;
   let placedOnce = false;
   let disposed = false;
+  let evoActive = false; // the closing section is on screen: its scroll drives the mark
+  let compiling = 0; // shader programs still compiling; the loop waits for them
 
   const visibleHeight = () => 2 * CAMERA_Z * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
 
@@ -90,29 +115,43 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
   }
 
   function evolutionProgress(): number {
-    const section = document.querySelector('[data-evolution]');
-    if (!section) return 0;
-    const r = section.getBoundingClientRect();
+    if (!evoSection) return 0;
+    const r = evoSection.getBoundingClientRect();
     return clamp(-r.top / Math.max(1, r.height - window.innerHeight), 0, 1);
   }
 
+  // The pointer only feeds the springs: nothing is written to the document on pointer moves.
   const onPointer = (e: PointerEvent) => {
     pointer = { x: (e.clientX / window.innerWidth) * 2 - 1, y: (e.clientY / window.innerHeight) * 2 - 1 };
-    document.documentElement.style.setProperty('--sheen', `${Math.round(30 + ((pointer.x + 1) / 2) * 40)}%`);
   };
   window.addEventListener('pointermove', onPointer, { passive: true });
 
-  // Tap / click on a slot: the seam flashes and the mark turns.
-  const onSlotPress = () => {
+  // Tap / click on a slot (one delegated listener): the seam flashes and the mark turns.
+  const onPress = (e: PointerEvent) => {
+    if (reduced || !(e.target instanceof Element) || !e.target.closest('[data-mark-slot]')) return;
     glow.set(1.6);
     rotY.velocity += 5;
     setTimeout(() => glow.set(0.35), 260);
     wake();
   };
-  const slots = Array.from(document.querySelectorAll('[data-mark-slot]'));
-  for (const s of slots) s.addEventListener('pointerdown', onSlotPress);
+  document.addEventListener('pointerdown', onPress);
 
-  const onScroll = () => wake();
+  const offMotion = onDocumentMotionChange((r) => {
+    reduced = r;
+    if (r && intro) {
+      const done = intro.done;
+      intro = null;
+      introExit = 2;
+      done();
+    }
+    restFrames = 0;
+    wake();
+  });
+
+  const onScroll = () => {
+    restFrames = 0;
+    wake();
+  };
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
 
@@ -132,6 +171,7 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
     let meshOpacity = 1;
 
     if (intro) {
+      if (intro.start < 0) intro.start = performance.now();
       const k = clamp((performance.now() - intro.start) / intro.ms, 0, 1);
       const h = visibleHeight();
       const size = Math.min(vh * 0.42, window.innerWidth * 0.5);
@@ -150,18 +190,18 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
       }
     } else {
       introExit += dt;
-      const evo = slotPlacement(document.querySelector('[data-mark-slot="evolution"]'));
-      const hero = slotPlacement(document.querySelector('[data-mark-slot="hero"]'));
+      const evo = slotPlacement(evoSlot);
+      const hero = slotPlacement(heroSlot);
       if (hero?.visible) {
         target = hero;
         separation.set(0);
       } else if (evo?.visible) {
         target = evo;
         const p = evolutionProgress();
-        const arc = Math.sin(Math.PI * p);
+        const arc = reduced ? 0 : Math.sin(Math.PI * p);
         separation.set(arc * 1.15);
-        rotY.set(pointer.x * 0.2 + arc * 0.55 + (p - 0.5) * 0.4);
-        rotX.set(-arc * 0.12 + pointer.y * 0.1);
+        rotY.set(reduced ? 0 : pointer.x * 0.2 + arc * 0.55 + (p - 0.5) * 0.4);
+        rotX.set(reduced ? 0 : -arc * 0.12 + pointer.y * 0.1);
         glow.set(0.35 + arc * 0.9);
       }
       if (formation && formation.points.visible) {
@@ -193,7 +233,7 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
     }
     // While gliding out of the intro use springs; afterwards track the slot tightly so the
     // mark scrolls with the page without lag.
-    const gliding = intro !== null || introExit < 1.4;
+    const gliding = !reduced && (intro !== null || introExit < 1.4);
     for (const s of [placeX, placeY, placeS]) {
       if (gliding) s.step(dt);
       else s.jump(s.target);
@@ -201,41 +241,66 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
     pivot.position.set(placeX.value, placeY.value, 0);
     pivot.scale.setScalar(placeS.value);
 
-    if (!intro && !document.querySelector('[data-mark-slot="evolution"]')?.matches('[data-active]')) {
-      rotY.set(pointer.x * 0.42 + Math.sin(t * 0.35) * 0.14);
-      rotX.set(pointer.y * 0.22 + Math.sin(t * 0.27) * 0.05);
+    if (!intro && !evoActive) {
+      rotY.set(reduced ? 0 : pointer.x * 0.42 + Math.sin(t * 0.35) * 0.14);
+      rotX.set(reduced ? 0 : pointer.y * 0.14 + Math.sin(t * 0.27) * 0.05);
     }
-    rotX.step(dt);
-    rotY.step(dt);
-    glow.step(dt);
-    separation.step(dt);
+    // The studio turns a little on its own and follows the pointer: reflections slide over the metal.
+    // Its tilt offsets part of the mark's own tilt, so the face stays chrome while the pointer is
+    // low on the page (over the actions) instead of turning to gunmetal.
+    envYaw.set(reduced ? 0 : pointer.x * 0.55 + Math.sin(t * 0.16) * 0.3);
+    envTilt.set(reduced ? 0 : pointer.y * 0.1);
+    for (const s of [rotX, rotY, glow, separation, envYaw, envTilt]) {
+      if (reduced) s.jump(s.target);
+      else s.step(dt);
+    }
+    scene.environmentRotation.set(envTilt.value, envYaw.value, 0);
     spin.rotation.set(rotX.value, rotY.value, 0);
     mark.setSeparation(Math.max(0, separation.value));
     (mark.seam.material as THREE.MeshBasicMaterial).opacity = clamp(glow.value, 0, 1.6) * meshOpacity * 0.6;
     setOpacity(meshOpacity, particleOpacity);
+    // At rest nothing changes between frames: draw two more, then wait for a scroll or resize.
+    if (reduced && !intro && ++restFrames > 2) stage.stop();
   }
 
   function wake() {
-    if (disposed) return;
+    if (disposed || compiling > 0) return;
     stage.start(update);
   }
 
-  // First frame: compile shaders, then reveal.
-  stage.start(update);
-  requestAnimationFrame(() => {
-    if (disposed) return;
-    canvas.dataset.ready = '';
-    for (const s of slots) (s as HTMLElement).dataset['3d'] = '';
-    opts.onReady?.();
-  });
+  // Shader programs compile in parallel where the browser allows it (KHR_parallel_shader_compile)
+  // and the loop starts only when they are ready, so no frame stalls on a compile. The 3D mark
+  // replaces the SVG in its slots in the same frame as its first drawing: the page never shows a gap.
+  function warm(target: THREE.Object3D) {
+    compiling++;
+    const parallel = renderer.extensions.has('KHR_parallel_shader_compile');
+    const compiled = parallel
+      ? renderer.compileAsync(target, camera, scene)
+      : new Promise<void>((resolve) =>
+          setTimeout(() => {
+            if (!disposed) renderer.compile(target, camera, scene);
+            resolve();
+          }, 0),
+        );
+    void compiled
+      .catch(() => undefined)
+      .then(() => {
+        compiling--;
+        if (disposed || compiling > 0) return;
+        wake();
+        if (canvas.dataset.ready !== undefined) return;
+        requestAnimationFrame(() => {
+          if (disposed) return;
+          canvas.dataset.ready = '';
+          root.dataset.mark3d = '';
+          opts.onReady?.();
+        });
+      });
+  }
+  warm(scene);
 
-  // Evolution slot gets data-active while its section is on screen (stops idle sway there).
-  const evoSection = document.querySelector('[data-evolution]');
-  const evoSlot = document.querySelector('[data-mark-slot="evolution"]') as HTMLElement | null;
   const io = new IntersectionObserver(([e]) => {
-    if (!evoSlot) return;
-    if (e?.isIntersecting) evoSlot.dataset.active = '';
-    else delete evoSlot.dataset.active;
+    evoActive = !!e?.isIntersecting;
     wake();
   });
   if (evoSection) io.observe(evoSection);
@@ -249,8 +314,8 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
         }
         formation.points.visible = true;
         placedOnce = false;
-        intro = { start: performance.now(), ms, done: resolve };
-        wake();
+        intro = { start: -1, ms, done: resolve };
+        warm(formation.points);
       });
     },
     skipIntro() {
@@ -265,10 +330,12 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
     dispose() {
       disposed = true;
       io.disconnect();
+      offMotion();
       window.removeEventListener('pointermove', onPointer);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
-      for (const s of slots) s.removeEventListener('pointerdown', onSlotPress);
+      document.removeEventListener('pointerdown', onPress);
+      delete root.dataset.mark3d;
       stage.dispose();
     },
   };

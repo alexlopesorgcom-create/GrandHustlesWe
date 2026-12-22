@@ -69,6 +69,25 @@ Escala fluida con `clamp()`: `display-xl` (3.1–9.25 rem) … `micro` (0.6875 r
 | Duraciones | 90, 160, 260, 520, 1200 ms (instantánea → cinematográfica) |
 | Curvas | `glide`, `precise`, `enter`, `exit`, `seam` (cúbicas Bézier compartidas con el motor de movimiento) |
 | Puntos de corte | 640, 900, 1200, 1600 px |
+| Costura | 33.69° desde la vertical (`--seam`): el corte del isotipo, que repiten los títulos, la muestra de material y la luz de la marca |
+
+### Materiales
+
+`MATERIALS` (`@shinovare/design-system`) da el nombre y el acabado de los seis materiales en
+español e inglés. Los acabados son los parámetros del material 3D de `@shinovare/three-engine`, y
+`materials.test.ts` comprueba que coinciden.
+
+| Material | Acabado |
+|---|---|
+| Titanio pulido | metalness 1 · roughness 0.1 |
+| Platino cepillado | anisotropía 0.6 · roughness 0.32 |
+| Cristal óptico | IOR 1.52 · dispersión 0.4 |
+| Fibra de carbono | sarga 2×2 · clearcoat 1 |
+| Cerámica | clearcoat 1 · sheen 0.15 |
+| Grafito mate | roughness 0.85 · sin reflejos |
+
+En 2D, `MarkArt` (en la web) pinta el isotipo en cualquiera de ellos con SVG: es el gemelo del
+isotipo 3D y lo sustituye donde no hay 3D.
 
 ### Variantes por industria
 
@@ -100,7 +119,7 @@ React (`@shinovare/design-system/react`) y clases CSS (`.shv-*`):
 | `Segmented`, `Switch`, `Chip` | `Segmented`: grupo `radiogroup` con foco itinerante y flechas. `Switch`: botón con `role="switch"` y `aria-checked`. `Chip`: botón con `aria-pressed` |
 | `StatusBadge` | Los cinco estados de la directiva más Real / Prototipo / Concepto (`DELIVERY_STATUS`) |
 | `Notice`, `ToastProvider` / `useToast` | Avisos con `role="note"`, o `alert` si son de peligro; notificaciones en una región `role="status"` con `aria-live="polite"` |
-| `PhoneFrame`, `LaptopFrame`, `BeforeAfter` | Marcos de presentación que no desbordan en pantallas pequeñas |
+| `PhoneFrame`, `LaptopFrame`, `BeforeAfter` | Marcos de presentación que no desbordan en pantallas pequeñas. `BeforeAfter` es un `slider` que se mueve con las flechas y anuncia su posición (`aria-valuetext`); los dos paneles comparten celda, así que el más alto fija la altura, y cada etiqueta vive en su panel |
 | `Isotipo`, `Wordmark` | Marca con nombre accesible único |
 | `IndexList`, `SectionLabel` | Navegación y numeración editorial |
 | `formatMoney` | Moneda con `Intl.NumberFormat` |

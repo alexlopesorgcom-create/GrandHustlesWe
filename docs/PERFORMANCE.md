@@ -12,6 +12,86 @@ se midió, cómo, y lo que todavía no se ha medido.
 | CLS (desplazamiento de diseño) | ≤ 0.1 |
 | Animación | cerca de 60 FPS en dispositivos compatibles |
 
+## Medición de laboratorio del 2026-12-22
+
+Medición posterior a la renovación de los gráficos y el movimiento de la portada.
+
+- **Herramienta y entorno:** los mismos que en la medición del 2026-12-12 (más abajo).
+- **Datos crudos:** [`evidence/performance/performance-2026-12-22.json`](../evidence/performance/performance-2026-12-22.json).
+
+| Perfil | Página | LCP | CLS | INP (lab) | TBT | FPS al desplazar | Fotograma p95 |
+|---|---|---|---|---|---|---|---|
+| Escritorio | Inicio | 188 ms | 0 | 96 ms | 28 ms | 59.9 | 16.8 ms |
+| Escritorio | Inicio · 3D forzado (`?quality=high`) | 180 ms | 0 | 104 ms | 1 437 ms | 59.9 | 33.4 ms |
+| Escritorio | Atelier Flora | 196 ms | 0 | 56 ms | 0 ms | 59.9 | 16.8 ms |
+| Escritorio | SIGNATURE | 176 ms | 0 | 32 ms | 34 ms | 59.9 | 16.8 ms |
+| Escritorio | Experience Lab | 116 ms | 0 | — | 0 ms | 59.9 | 16.7 ms |
+| Escritorio | Control · acceso | 188 ms | 0 | 16 ms | 8 ms | 59.9 | 16.7 ms |
+| Teléfono | Inicio | 816 ms | 0 | 64 ms | 351 ms | 59.9 | 16.7 ms |
+| Teléfono | Inicio · 3D forzado | 828 ms | 0 | 72 ms | 2 035 ms | 30.0 | 50.0 ms |
+| Teléfono | Atelier Flora | 1 004 ms | 0.025 | 96 ms | 309 ms | 59.9 | 16.7 ms |
+| Teléfono | SIGNATURE | 1 040 ms | 0.012 | 56 ms | 388 ms | 59.9 | 16.7 ms |
+| Teléfono | Experience Lab | 788 ms | 0 | — | 222 ms | 59.9 | 16.7 ms |
+| Teléfono | Control · acceso | 776 ms | 0.03 | 32 ms | 182 ms | 59.9 | 16.7 ms |
+
+**Lectura:**
+
+- En estas condiciones, **todas las páginas cumplen LCP, CLS e INP**.
+- El 3D forzado en el teléfono sigue en 30 FPS. Por eso la portada no ejecuta el 3D cuando detecta
+  WebGL por software ([DECISIONS.md](DECISIONS.md#d-15)).
+- **Esta máquina varía de una tanda a otra.** El mismo día, sin cambios en esa página, el TBT de
+  Control · acceso en el teléfono midió 131, 251 y 182 ms en tres tandas. Por eso esta tabla no se
+  compara fila a fila con la del 2026-12-12. La comparación con la versión anterior se hizo
+  intercalando las dos versiones en la misma tanda (abajo).
+
+### Comparación con la versión anterior (Inicio)
+
+- **Versiones:** la anterior a la renovación (commit `dec6a94`) y la final, servidas a la vez.
+- **Método:** se midieron por turnos, con el guion de `measure-performance.mjs`: desplazarse a
+  Digital World y pulsar tres divisiones. Mediana de las ejecuciones.
+
+| Perfil | Ejecuciones | LCP | TBT | INP (lab) |
+|---|---|---|---|---|
+| Teléfono | 9 | 964 → **848 ms** | 531 → **395 ms** | 160 → **64 ms** |
+| Escritorio | 7 | 208 → 228 ms | 50 → 41 ms | 64 → 96 ms |
+
+Dónde se va el tiempo del clic más lento en una división. Son datos de Event Timing, mediana de 5
+ejecuciones:
+
+| Perfil | Versión | INP | Espera | Procesamiento | Presentación |
+|---|---|---|---|---|---|
+| Teléfono | anterior | 136 ms | 15 ms | 48 ms | 69 ms |
+| Teléfono | final | 72 ms | 25 ms | 17 ms | 18 ms |
+| Escritorio | anterior | 56 ms | 3 ms | 11 ms | 42 ms |
+| Escritorio | final | 88 ms | 2 ms | 2 ms | 82 ms |
+
+**Lectura:**
+
+- **En el teléfono, la portada carga antes y responde antes.** El clic ya no espera a que React
+  construya el panel: la pestaña se marca en el primer fotograma y el panel se construye justo
+  después, en una transición.
+- **En el escritorio, el INP sube de 64 a 96 ms** y sigue dentro del objetivo.
+  - El procesamiento baja a 2 ms. Casi todo el tiempo es presentar el fotograma: dibujar la tarjeta
+    que entra, que ahora lleva la muestra de material, y componerla.
+  - En esta máquina el compositor trabaja en la CPU.
+  - Con una GPU real esa parte debería costar mucho menos, pero no se ha medido.
+- **El LCP de escritorio sube 20 ms.** La portada tiene más contenido:
+  - antes, 18.6 KB de HTML comprimido y 722 elementos;
+  - ahora, 29.0 KB y 1 156 elementos.
+
+### Técnicas de la renovación
+
+| Técnica | Qué se midió |
+|---|---|
+| Las secciones bajo el hero se maquetan después de la carga, una por momento libre ([D-23](DECISIONS.md#d-23)) | El primer pintado maqueta solo el hero. Las secciones quedan maquetadas entre 0.2 y 0.3 s después de la carga, y entre 0.9 y 1.4 s con la CPU 4× más lenta (4 cargas de cada caso). Una prueba E2E comprueba que los saltos del menú aterrizan antes y después |
+| El ramo del póster de Flora se dibuja en el cliente al acercarse | El HTML de la portada pasó de 43 a 29 KB comprimido |
+| Cortes de los títulos y barrido de la muestra con `clip-path` ([D-24](DECISIONS.md#d-24)) | En una prueba aislada en Chromium 158, una animación de `mask-position` repintó 122 veces en un segundo y la misma con `clip-path`, ninguna |
+| Una sola sombra fija en la muestra | Quitar las dos sombras del barrido bajó el clic unos 40 ms en el teléfono (una tanda, de 232 a 192 ms). La sombra fija que las sustituye no se vuelve a dibujar durante el barrido |
+| La pestaña primero; el panel, en una transición de React | INP del teléfono: de 184 a 72 ms en una tanda intercalada |
+| El barrido, después de la entrada de la tarjeta (280 ms) | Sin medición propia. Saca las capas del barrido de los primeros fotogramas del clic, y las pulsaciones rápidas no llegan a empezar barridos |
+| Texturas de cepillado y mate con una octava de ruido | La mitad del cálculo del ruido. En capturas a densidad 2, ningún píxel cambia más de 6/255 |
+| Fuera de pantalla, nada se anima (`[data-play]`) | Una prueba E2E comprueba que el póster se detiene al salir de pantalla y sigue al volver |
+
 ## Medición de laboratorio del 2026-12-12
 
 - **Herramienta:** `node scripts/measure-performance.mjs http://localhost:3000 --runs=3`.
@@ -80,7 +160,8 @@ Cada técnica de la sección 17 de la directiva, con su estado:
 |---|---|
 | Carga diferida del 3D | IMPLEMENTADO Y PROBADO: la escena se importa dinámicamente después de la hidratación, y la prueba E2E de la intro la carga |
 | Niveles de detalle adaptativos | IMPLEMENTADO Y PROBADO: tres niveles, partículas 9 000 / 16 000 y densidad de píxeles 1–2 con ajuste en marcha ([MOTION-ENGINE.md](MOTION-ENGINE.md)) |
-| Pausa fuera de pantalla | IMPLEMENTADO, PENDIENTE DE PRUEBAS: `IntersectionObserver` y `visibilitychange`, sin prueba automática propia |
+| Pausa fuera de pantalla de las animaciones CSS | IMPLEMENTADO Y PROBADO: regiones `[data-play]`; una prueba E2E comprueba que el póster se detiene al salir de pantalla y sigue al volver |
+| Pausa fuera de pantalla del 3D | IMPLEMENTADO, PENDIENTE DE PRUEBAS: `IntersectionObserver` y `visibilitychange`, sin prueba automática propia |
 | Alternativa sin WebGL | IMPLEMENTADO Y PROBADO: isotipo estático |
 | Movimiento reducido | IMPLEMENTADO Y PROBADO (E2E) |
 | Texturas comprimidas | No aplica todavía: no se cargan texturas; se generan en tiempo de ejecución. KTX2 está planificado para los configuradores con modelos GLB |

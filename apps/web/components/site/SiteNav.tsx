@@ -7,6 +7,7 @@ import type { SiteCopy } from '@/lib/content/site';
 export function SiteNav({ copy, anchors, home }: { copy: SiteCopy['nav']; anchors: { divisions: string; work: string; lab: string; plans: string; contact: string }; home: string }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [current, setCurrent] = useState<string | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -15,6 +16,26 @@ export function SiteNav({ copy, anchors, home }: { copy: SiteCopy['nav']; anchor
     window.addEventListener('scroll', on, { passive: true });
     return () => window.removeEventListener('scroll', on);
   }, []);
+
+  // Which section is under the reading line (40 % from the top): its link reads as the current location.
+  useEffect(() => {
+    const ids = [anchors.divisions, anchors.work, anchors.lab, anchors.plans, anchors.contact];
+    const sections = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
+    if (!sections.length) return;
+    const visible = new Set<string>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) visible.add(e.target.id);
+          else visible.delete(e.target.id);
+        }
+        setCurrent(ids.find((id) => visible.has(id)) ?? null);
+      },
+      { rootMargin: '-40% 0px -59% 0px' },
+    );
+    for (const s of sections) io.observe(s);
+    return () => io.disconnect();
+  }, [anchors.divisions, anchors.work, anchors.lab, anchors.plans, anchors.contact]);
 
   useEffect(() => {
     if (!open) return;
@@ -28,12 +49,12 @@ export function SiteNav({ copy, anchors, home }: { copy: SiteCopy['nav']; anchor
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
-  const links: Array<[string, string]> = [
-    [copy.divisions, `${home}#${anchors.divisions}`],
-    [copy.work, `${home}#${anchors.work}`],
-    [copy.lab, `${home}#${anchors.lab}`],
-    [copy.plans, `${home}#${anchors.plans}`],
-    [copy.contact, `${home}#${anchors.contact}`],
+  const links: Array<[string, string, string]> = [
+    [copy.divisions, `${home}#${anchors.divisions}`, anchors.divisions],
+    [copy.work, `${home}#${anchors.work}`, anchors.work],
+    [copy.lab, `${home}#${anchors.lab}`, anchors.lab],
+    [copy.plans, `${home}#${anchors.plans}`, anchors.plans],
+    [copy.contact, `${home}#${anchors.contact}`, anchors.contact],
   ];
 
   return (
@@ -41,15 +62,16 @@ export function SiteNav({ copy, anchors, home }: { copy: SiteCopy['nav']; anchor
       <a className="shv-skip-link" href="#contenido">
         {copy.skip}
       </a>
+      <span className="site-nav__progress" aria-hidden="true" />
       <div className="site-wrap site-nav__inner">
         <a className="site-nav__brand" href={home} aria-label="SHINOVARE GROUP — inicio">
           <Wordmark size={13} />
         </a>
         <nav aria-label="Principal">
           <ul className="site-nav__links" id="site-menu">
-            {links.map(([label, href]) => (
+            {links.map(([label, href, id]) => (
               <li key={href}>
-                <a className="site-nav__link" href={href} onClick={() => setOpen(false)}>
+                <a className="site-nav__link" href={href} aria-current={current === id ? 'location' : undefined} onClick={() => setOpen(false)}>
                   {label}
                 </a>
               </li>

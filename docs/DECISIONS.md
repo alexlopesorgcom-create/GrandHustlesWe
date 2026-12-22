@@ -261,3 +261,44 @@ cámara, biometría, almacenamiento seguro y notificaciones con módulos manteni
 
 Flutter solo se justificaría con requisitos gráficos o de rendimiento que React Native no cubra.
 Ver [MOBILE.md](MOBILE.md).
+
+<a id="d-23"></a>
+## D-23 · Las secciones de la portada se maquetan después de la carga
+
+Las secciones bajo el hero llevan `content-visibility: auto` mientras la página carga, cada una con
+la altura medida a ese ancho. El primer pintado solo maqueta el hero. Al terminar la carga,
+`Reveal.tsx` maqueta una sección por cada momento libre y la marca con `data-cv-done`, y desde ahí
+son secciones normales. Un salto a una sección antes de ese momento maqueta primero las que faltan,
+y mientras falte alguna los saltos son instantáneos, de modo que aterrizan en su sitio.
+
+Mantener `content-visibility` para siempre ahorraba unos 30 ms más de INP en el laboratorio
+(teléfono). Se descartó por dos motivos:
+
+- las capturas de página completa dejaban en blanco las secciones que no estaban en pantalla;
+- los saltos dependían de tamaños recordados, que se quedan viejos al girar el teléfono.
+
+Mediciones en [PERFORMANCE.md](PERFORMANCE.md#medición-de-laboratorio-del-2026-12-22).
+
+<a id="d-24"></a>
+## D-24 · El movimiento de la portada se queda en el compositor
+
+Lo que se mueve mientras alguien puede tocar la página se anima con propiedades que el compositor
+mueve sin repintar: `transform`, `opacity` y `clip-path`.
+
+En Chromium 158, una animación de `mask-position` repintaba el texto en cada fotograma (122
+pintados por segundo); la misma animación con `clip-path` no repintaba ninguno. Por eso el corte de
+los títulos y el barrido de la muestra de material usan `clip-path`.
+
+Por la misma razón la muestra lleva **una** sombra fija debajo de la pieza, en lugar de un
+`drop-shadow` en cada una de las dos piezas que el barrido recorta. Ese desenfoque se recalculaba en
+cada fotograma del barrido. En una tanda del teléfono del laboratorio, quitar las dos sombras bajó el
+clic en una división unos 40 ms. La sombra fija que las sustituye no se vuelve a dibujar durante el
+barrido.
+
+Y por la misma razón los dos movimientos de una división se turnan: primero entra la tarjeta y,
+a los 280 ms, el material barre. Una entrada que contiene las capas del barrido hay que redibujarla
+entera en cada fotograma. La espera la lleva el componente (`MaterialSpecimen`), no un
+`animation-delay`: una animación de CSS que espera ya tiene sus capas, y retrasarla 380 ms no
+cambió nada en la medición.
+
+En Safari y Firefox no se ha comprobado qué propiedades mueve el compositor.
