@@ -141,40 +141,6 @@
   font-size: var(--shv-type-small);
   color: var(--ink-muted);
 }
-.bev__stepper {
-  --c: var(--shv-chamfer-s);
-  display: inline-flex;
-  align-items: center;
-  background: var(--surface);
-  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
-}
-.bev__step {
-  width: 44px;
-  height: 44px;
-  border: 0;
-  background: none;
-  color: var(--ink-strong);
-  font-size: 1.25rem;
-  cursor: pointer;
-}
-.bev__step:hover:not(:disabled) {
-  background: var(--surface-2);
-}
-.bev__step:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
-}
-.bev__step:disabled {
-  color: var(--ink-faint);
-  cursor: not-allowed;
-}
-.bev__count {
-  min-width: 2.5ch;
-  text-align: center;
-  font-family: var(--shv-font-mono);
-  font-size: 1rem;
-  color: var(--ink-strong);
-}
 .bev__per {
   margin-left: auto;
   font-family: var(--shv-font-mono);

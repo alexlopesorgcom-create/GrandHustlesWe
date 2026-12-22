@@ -32,6 +32,7 @@ import {
   type TonicConfig,
 } from '@/lib/lab/beverage';
 import { replaceQuery, useMotionReduced } from '../client';
+import { Stepper } from '../Stepper';
 import { copyCurrentLink } from '../useLabScene';
 import { BotanicalIcon, TonicBack, TonicFront } from './TonicArt';
 import { GLASS, liquidPaths } from './geometry';
@@ -376,17 +377,7 @@ export function BeverageExperience({ lang }: { lang: Lang }) {
             </div>
             <div className="bev__cases">
               <span className="bev__cases-label">{t.cases}</span>
-              <div className="bev__stepper">
-                <button type="button" className="bev__step" aria-label={t.fewer} onClick={() => setCases(config.cases - 1)} disabled={config.cases <= 1}>
-                  −
-                </button>
-                <output className="bev__count" aria-live="polite">
-                  {config.cases}
-                </output>
-                <button type="button" className="bev__step" aria-label={t.more} onClick={() => setCases(config.cases + 1)} disabled={config.cases >= MAX_CASES}>
-                  +
-                </button>
-              </div>
+              <Stepper value={config.cases} min={1} max={MAX_CASES} onChange={setCases} label={t.cases} fewer={t.fewer} more={t.more} />
               <span className="bev__per">
                 {money(casePrice(config))} {t.perCase}
               </span>

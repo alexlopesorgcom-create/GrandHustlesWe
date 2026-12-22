@@ -496,3 +496,46 @@
   flex: none;
   margin-right: 0;
 }
+
+/* Quantity stepper, shared by the experiences. */
+.lab-stepper {
+  --c: var(--shv-chamfer-s);
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+}
+.lab-stepper__btn {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--ink-strong);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+@media (hover: hover) {
+  .lab-stepper__btn:hover:not([aria-disabled='true']) {
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+  }
+}
+.lab-stepper__btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.lab-stepper__btn[aria-disabled='true'] {
+  color: var(--ink-faint);
+  cursor: not-allowed;
+}
+.lab-stepper__count {
+  min-width: 2.5ch;
+  text-align: center;
+  font-family: var(--shv-font-mono);
+  font-size: 1rem;
+  color: var(--ink-strong);
+  font-variant-numeric: tabular-nums;
+}
