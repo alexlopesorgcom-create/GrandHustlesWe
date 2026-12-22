@@ -1,6 +1,6 @@
 # Despliegue de Preview en Vercel
 
-Fecha: 2026-12-22 · Rama: `claude/shinovare-project-genesis-ulsneq` · Preview: `450a7da` · Producción: `a11a933`
+Fecha: 2026-12-22 · Rama: `claude/shinovare-project-genesis-ulsneq` · Preview: `c8502c0` · Producción: `258dcbe`
 
 ## Enlace
 
@@ -58,7 +58,8 @@ Al instalar Neon se aceptaron, para el equipo, los términos del Marketplace de 
 
 | Despliegue | Código | Estado |
 |---|---|---|
-| `dpl_5ixYopUwH2fkNECauRnBfqeCKoTe` | `258dcbe` | **Actual**: el alias apunta aquí. Es el mismo código que la producción actual |
+| `dpl_AMNZqiqYPsaDAmHw3acvHHnoH3jz` | `c8502c0` | **Actual**: el alias apunta aquí. Trae Brote en 3D, que **no está en producción** |
+| `dpl_5ixYopUwH2fkNECauRnBfqeCKoTe` | `258dcbe` | Anterior. Sigue en su propia URL. Es el mismo código que la producción actual |
 | `dpl_3yCDkPJCe2H5nxd3Xe2anmnieoLw` | `450a7da` | Anterior. Sigue en su propia URL |
 | `dpl_AK1H4aJzWsK3YAyD5Z9hLT1Y7QMy` | `2219c74` | Anterior. Sigue en su propia URL. En su póster de Control, la cifra de existencias baja del contraste AA durante un instante de cada ciclo (corregido en `450a7da`) |
 | `dpl_7j78zjqeauqA3gZxbznqTXMYzBdt` | `c97f7ce` | **Falló en la compilación** y no sirve la web: `next build` revisaba los tipos de `apps/web/test/`, que importa Vitest, y Vercel no lo instala. Corregido en `2219c74` |
@@ -106,7 +107,22 @@ subida: importan Vitest, y `next build` revisa los tipos de todo lo que incluye 
 `npm run build` en local no lo detecta, porque allí Vitest sí está instalado. `npm run typecheck`
 revisa esas pruebas desde el tsconfig de la raíz.
 
-## Verificación del Preview actual (2026-12-22)
+## Verificación del Preview actual (2026-12-22, código `c8502c0`)
+
+| Comprobación | Resultado |
+|---|---|
+| Alias | Apunta a `dpl_AMNZqiqYPsaDAmHw3acvHHnoH3jz`, según la API de Vercel |
+| `/`, `/en`, `/lab`, `/lab/beverage`, `/en/lab/beverage`, `/lab/automotive`, `/api/health` | 200 |
+| Pruebas del sitio, con el mismo comando que en la verificación anterior | **20 de 20** superadas (1,7 min), entre ellas las dos nuevas de Brote en 3D |
+| Brote con el 3D forzado (`?quality=high`), en Chromium con GPU por software: escritorio en español y en inglés, iPhone 13 emulado | El 3D sustituye al dibujo en los tres casos y la etiqueta sale en el idioma de la página. La consola no registra errores, tampoco de la CSP |
+
+- En local, contra `next start` con el mismo código: tipos, 184 pruebas unitarias, 94 de 94 E2E,
+  `audit-ui` sin problemas y la medición de rendimiento ([PERFORMANCE.md](PERFORMANCE.md)).
+- Como antes, no se repitieron contra el Preview las pruebas que escriben en su base de datos.
+- Esta versión no cambia el servidor, las sesiones ni la seguridad, así que no se repitieron las
+  comprobaciones de cabeceras, cookies y API.
+
+## Verificación anterior (2026-12-22, código `450a7da`)
 
 | Comprobación | Resultado |
 |---|---|
