@@ -74,6 +74,9 @@ export async function heroStill(ctx: Ctx): Promise<void> {
   pivot.position.set(px, py, 0);
   pivot.scale.setScalar(s);
   const spin = new THREE.Group();
+  // --opt rx=… ry=…: the mark turned as the live scene turns it toward the pointer, to study how
+  // its faces catch the light (the photograph itself is shot at rest).
+  spin.rotation.set(Number(ctx.opts.rx ?? 0), Number(ctx.opts.ry ?? 0), 0);
   pivot.add(spin);
   const { mark } = markModel('polishedTitanium', 'brushedPlatinum');
   spin.add(mark.group);

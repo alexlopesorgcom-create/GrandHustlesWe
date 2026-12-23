@@ -106,6 +106,18 @@ de tarjetas llega con la página, sin entrada: la entrada espera a los scripts y
 principal (medición en [PERFORMANCE.md](PERFORMANCE.md)). En pantallas más estrechas esas tarjetas
 quedan debajo del texto inicial y conservan su entrada.
 
+**La luz de la marca en vivo.** Las caras pulidas de la S son espejos planos. Cuando la marca gira,
+su reflejo gira el doble, y el *softbox* que las ilumina en la fotografía es estrecho. Con el estudio
+quieto, el vaivén y el puntero llevaban las caras a la parte oscura del estudio la mitad del tiempo, y
+la S cromada de la fotografía pasaba a gris plomo en cuanto llegaba el 3D. En el teléfono y en
+Evolución ocurría siempre, porque allí la S está centrada y en la fotografía está a la derecha.
+
+Ahora el estudio gira con la marca, 1,86 veces su giro. Además se gira y se inclina el ángulo que hay
+entre el sitio de la S en el encuadre y el de la fotografía. Así la S conserva la luz de la fotografía
+en el hero del escritorio, en el del teléfono y en Evolución, y los reflejos todavía se deslizan un
+poco. Para estudiar esos ángulos, `scripts/render-stills.mjs --preview <carpeta> hero` acepta
+`--opt ry=…`, `rx=…`, `yaw=…` y `tilt=…`.
+
 `webglAvailable()` y el script previo al pintado deciden antes del primer fotograma si la intro
 corre. Así nunca aparece una pantalla negra en equipos sin capacidad.
 

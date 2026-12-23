@@ -26,8 +26,9 @@ import {
  * scrolls with the content, forms from particles in the intro and separates along its seam in
  * the closing scene. Rendering stops whenever no slot is on screen.
  *
- * The studio light that the metal reflects turns slowly and follows the pointer, so reflections
- * slide across the facets as they would on a real piece. In the hero the mark stands on the black
+ * The mark turns toward the pointer, and the studio light that the metal reflects turns with it
+ * (ENV_FOLLOW): the faces keep the softbox of the photograph whichever way the mark faces, while
+ * the reflections slide a little across them. In the hero the mark stands on the black
  * mirror of the page's studio: its reflection and contact shadow are drawn here, matching the
  * photograph that is the first paint (scripts/stills/mark.ts renders it with these values).
  * With reduced motion (the visitor's choice or the operating system, also when it changes while
@@ -46,6 +47,24 @@ const MARK_HEIGHT = 2.4; // world units at scale 1 (isotipo is 2 × 2.4)
 const SLOT_FILL = 0.62; // mark height / slot height, matches the SVG fallback; a slot can set data-mark-fill
 /** Studio turn at rest, as in the hero photograph (scripts/stills/mark.ts, HERO.envYaw). */
 const ENV_YAW = -0.16;
+/**
+ * How far the studio turns with the mark. The faces are flat mirrors, so a turn of the mark turns
+ * their reflection by twice as much, and the softbox that lights them in the photograph is narrow:
+ * with the studio still, a quarter turn of the pointer carried the faces to the dark of the studio.
+ * Turning the studio by 1.86 times the mark's angle leaves 0.14 of it: the faces stay in the
+ * softbox whichever way the mark faces, and the reflections still slide a little. Measured with
+ * `node scripts/render-stills.mjs --preview DIR --opt ry=… --opt yaw=… hero`: the polished face is
+ * bright while 2 × turn − studio turn stays between 0.08 and 0.33 rad (0.16 at rest).
+ */
+const ENV_FOLLOW = 1.86;
+/**
+ * Where the mark stands in the hero photograph: the pivot of the hero slot in a 1440 × 900 window
+ * (scripts/stills/mark.ts, HERO.slot), in world units. Which part of the studio a face reflects
+ * also depends on where the mark stands in the frame: centred, as in a phone's hero or in the
+ * closing scene, the faces saw the dark side of the studio. The studio turns and tilts by the angle
+ * between the mark's place and this one, so the faces keep the softbox of the photograph anywhere.
+ */
+const PHOTO_PIVOT = { x: 2.3221, y: 0.3007 };
 /** The hero floor in the mark's space (its foot) and the mirror (scripts/stills/mark.ts, HERO). */
 const FLOOR = -MARK_HEIGHT / 2 - 0.004;
 const MIRROR = { strength: 0.34, falloff: 1.25 };
@@ -99,7 +118,6 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
   const placeS = new Spring(1, SPRINGS.heavy);
   const glow = new Spring(0.35, SPRINGS.snappy);
   const separation = new Spring(0, SPRINGS.gentle);
-  const envYaw = new Spring(ENV_YAW, SPRINGS.gentle);
   const envTilt = new Spring(0, SPRINGS.gentle);
   let pointer = { x: 0, y: 0 };
   let reduced = documentMotionReduced();
@@ -270,16 +288,17 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
       rotY.set(reduced ? 0 : pointer.x * 0.42 + Math.sin(t * 0.35) * 0.14);
       rotX.set(reduced ? 0 : pointer.y * 0.14 + Math.sin(t * 0.27) * 0.05);
     }
-    // The studio turns a little on its own and follows the pointer: reflections slide over the metal.
-    // Its tilt offsets part of the mark's own tilt, so the face stays chrome while the pointer is
-    // low on the page (over the actions) instead of turning to gunmetal.
-    envYaw.set(ENV_YAW + (reduced ? 0 : pointer.x * 0.55 + Math.sin(t * 0.16) * 0.3));
+    // The studio's tilt offsets part of the mark's own tilt, so the face stays chrome while the
+    // pointer is low on the page (over the actions) instead of turning to gunmetal. Its turn follows
+    // the mark's (ENV_FOLLOW), and both make up for the mark's place in the frame (PHOTO_PIVOT).
     envTilt.set(reduced ? 0 : pointer.y * 0.1);
-    for (const s of [rotX, rotY, glow, separation, envYaw, envTilt]) {
+    for (const s of [rotX, rotY, glow, separation, envTilt]) {
       if (reduced) s.jump(s.target);
       else s.step(dt);
     }
-    scene.environmentRotation.set(envTilt.value, envYaw.value, 0);
+    const awayX = Math.atan2(placeX.value, CAMERA_Z) - Math.atan2(PHOTO_PIVOT.x, CAMERA_Z);
+    const awayY = Math.atan2(placeY.value, CAMERA_Z) - Math.atan2(PHOTO_PIVOT.y, CAMERA_Z);
+    scene.environmentRotation.set(envTilt.value - awayY, ENV_YAW + rotY.value * ENV_FOLLOW + awayX, 0);
     spin.rotation.set(rotX.value, rotY.value, 0);
     mark.setSeparation(Math.max(0, separation.value));
     // The floor appears once the mark has landed in the hero (after the intro's glide).
