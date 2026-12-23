@@ -68,7 +68,7 @@ Cada pieza, qué explica y cómo se mueve:
 
 | Pieza | Qué explica | Técnica |
 |---|---|---|
-| Marca persistente (`signature-scene.ts`) | La identidad: el mismo isotipo acompaña al visitante del hero a Evolución | Un lienzo WebGL fijo, por encima del contenido, dibuja el isotipo en cada hueco `[data-mark-slot]` (`data-mark-fill` fija su tamaño). En el hero se apoya en el suelo de espejo del estudio, con su reflejo (`createMirrorReflection`) y su sombra de contacto. Sin 3D, la fotografía del hueco, hecha con la misma geometría, luz y cámara (`scripts/render-stills.mjs`), así que el relevo no se nota. Un toque lo hace girar |
+| Marca persistente (`signature-scene.ts`) | La identidad: el mismo isotipo acompaña al visitante del hero a Evolución | Un lienzo WebGL fijo, por encima del contenido, dibuja el isotipo en cada hueco `[data-mark-slot]` (`data-mark-fill` fija su tamaño). En el hero cuelga en el aire de la calle nocturna, como un rótulo: sin reflejo ni sombra de contacto, y con un 20 % menos de luz que en Evolución para que la farola siga siendo lo más brillante del encuadre (la fotografía del hueco recorta su reflejo y baja su brillo lo mismo). Sin 3D, la fotografía del hueco, hecha con la misma geometría, luz y cámara (`scripts/render-stills.mjs`), así que el relevo no se nota. Un toque lo hace girar |
 | Luz del titular | Que el titular es metal | CSS: una pasada al cargar (`hero-sheen`) y después sigue al puntero (`--sheen`) |
 | Corte de los títulos | Que se entra en una sección nueva | `clip-path` en el ángulo de la costura (33.69°) y una línea de luz en el borde |
 | Muestra de material | El material de cada división | Primero entra la tarjeta con el material anterior quieto; a los 280 ms el nuevo lo barre por la costura (`clip-path`), con una sola sombra fija |
@@ -76,14 +76,15 @@ Cada pieza, qué explica y cómo se mueve:
 | Objetos del Lab | Qué industria es cada tarjeta | Una fotografía del objeto en la superficie de la tarjeta, con una luz suave encima (la farola de la portada); al pasar el puntero o al enfocarla, esa luz sube, la foto se acerca un 3.5 % y la luz de la costura la cruza |
 | Cifras del estimador | Que el resultado cambió | `AnimatedNumber` cuenta hasta el valor nuevo |
 | Evolución | Que la marca se abre por su costura | Animaciones ligadas al desplazamiento (`view-timeline`): en 3D lo hace la escena; sin 3D se separan las fotografías de las dos piezas y se enciende la luz de la costura |
-| Luz nocturna (`studio-light.ts`) | Que la marca está en la calle, de noche, bajo la luz (hero) o bajo dos focos (Evolución) | Dos lienzos 2D. Detrás de la marca, una capa quieta que se pinta una vez por tamaño: en el hero, una farola de dos cabezas a la derecha de la marca (poste, brazo y cabezas con chaflanes en grafito, lentes encendidas y su halo) y otra más pequeña y tenue al fondo de la calle, al otro lado; sus haces (degradado cónico y máscara radial con la misma caída que lee la lluvia) y, en el suelo mojado, el charco de luz y el reflejo alargado de cada lente. En Evolución, dos focos sobre la marca. Delante, la lluvia: unas 680 gotas (220 en pantallas estrechas, donde el lienzo va a un píxel por píxel CSS porque se envía a la pantalla en cada fotograma; algo más de la mitad en Evolución) que caen inclinadas hacia la izquierda, como un trazo corto según su velocidad, tenues en la oscuridad y brillantes al cruzar la luz, dibujadas en seis niveles de brillo con un trazo por nivel; las cercanas caen más rápido y llegan más abajo del horizonte. Unas 120 motas flotan dentro de los haces y el puntero que cruza la luz las remueve. Se detiene fuera de pantalla, en pestañas ocultas y mientras suena la intro; con movimiento reducido queda un fotograma fijo |
-| Encendido de la farola | Que la luz de la escena se enciende | CSS: al acabar la intro (o al llegar al hero), la capa de la farola se enciende con un solo parpadeo en 1.5 s (`lamp-on`) y la lluvia aparece 450 ms después (`rain-in`). Las dos son animaciones de opacidad que la intro y la salida de pantalla pausan; con movimiento reducido no hay ninguna |
+| Calle nocturna (`night-street.ts`) | Que la marca está en la calle, de noche, bajo la luz | Un lienzo WebGL 2 detrás del contenido del hero, sin dependencias: una farola de dos cabezas LED a la derecha de la marca y otra más pequeña al fondo de la calle, en aire con niebla y nieve que cae. La niebla se ilumina por dispersión simple desde cada cabeza (muestreo equiangular), calculada una vez por tamaño en una textura de coma flotante; una copia pequeña y desenfocada hace de dispersión múltiple. Cada haz tiene un borde definido, así que el cono se ve en el aire. Los postes son geometría, iluminados por sus cabezas y por la niebla que los rodea. La nieve: unos miles de copos en una sola llamada, cada uno un trazo tan largo como lo que recorre con el obturador abierto, desenfocado según su distancia a la farola y encendido donde le da la luz. Acabado de cine: el destello de las cabezas en el objetivo, curva fílmica, negros profundos, grano y viñeta. En pantallas estrechas el poste crece en lugar de agrandarse la escena. Al acabar la intro (o al llegar al hero) la farola cercana se enciende con un parpadeo y después aparece la nieve. Compila sus programas sin esperar al controlador donde existe `KHR_parallel_shader_compile`, y dibuja menos píxeles (hasta la mitad por lado) cuando los fotogramas llegan tarde durante 1,5 s. Se detiene fuera de pantalla, en pestañas ocultas y mientras suena la intro; si el movimiento pasa a reducido, queda un fotograma fijo |
+| Fotografía de la calle | Lo mismo, sin WebGL | Donde no deben correr escenas WebGL (nivel `low`: GPU por software, poca memoria, ahorro de datos o movimiento reducido al cargar) o no pueden (sin WebGL 2, o la GPU rechaza los programas), una imagen de la misma escena (`NIGHT_STILLS`) ocupa su sitio: la ancha en escritorio y la alta en teléfonos, escalada y movida para que el poste quede donde lo pondría la escena viva. Con ahorro de datos no se descarga y queda la noche en CSS |
+| Focos de Evolución (`studio-light.ts`) | Que la marca se abre bajo la luz | Dos lienzos 2D. Detrás de la marca, una capa quieta que se pinta una vez por tamaño: dos focos sobre la marca, con sus haces (degradado cónico y máscara radial con la misma caída que lee la lluvia). Delante, la lluvia: unas 370 gotas (120 en pantallas estrechas, donde el lienzo va a un píxel por píxel CSS porque se envía a la pantalla en cada fotograma) que caen inclinadas hacia la izquierda, como un trazo corto según su velocidad, tenues en la oscuridad y brillantes al cruzar la luz, dibujadas en seis niveles de brillo con un trazo por nivel. Unas 120 motas (60 en pantallas estrechas) flotan dentro de los haces y el puntero que cruza la luz las remueve. Se detiene fuera de pantalla, en pestañas ocultas y mientras suena la intro; con movimiento reducido queda un fotograma fijo |
 | Titular de Evolución | Que la frase se lee a medida que la marca se abre | Cada palabra (`Words`) se enciende con el mismo `view-timeline` de la escena, con un desfase por palabra (`--i`) |
 | Nombre del pie | Cierre de la página | `SHINOVARE` en la serif a todo el ancho; sube desde el borde de la página al entrar el pie (`animation-timeline: view()`) |
 
 Con movimiento reducido todo queda en su estado final: sin intro, sin 3D animado, sin cortes ni
-barridos, el ramo del póster terminado, las palabras encendidas y el polvo quieto (un solo
-fotograma, siempre el mismo: las motas salen de un generador con semilla).
+barridos, la calle nocturna en su fotografía, el ramo del póster terminado, las palabras encendidas
+y el polvo quieto (un solo fotograma, siempre el mismo: las motas salen de un generador con semilla).
 
 ## Motor 3D
 
@@ -103,6 +104,18 @@ luz de área y el desenfoque del espejo). Así salen la marca del hero, sus dos 
 muestras de material y cinco portadas del Lab (objetos modelados en código, en
 `scripts/stills/props.ts`). Las portadas de reloj, coche y bebida salen de sus escenas 3D con
 `scripts/lab-posters.mjs covers`. No se descarga nada: ni modelos, ni HDR, ni texturas.
+
+**La fotografía de la calle.** `scripts/render-night.mjs` dibuja la calle nocturna con su propio
+código WebGL 2 en Chromium sin ventana (64 muestras de niebla por píxel y cabeza, la nieve quieta a
+los 9,4 s) y guarda dos WebP en `public/images/night/`:
+
+- la ancha, para escritorio: 2700 × 1250 (30 KB). Es el hero de 1440 × 900 ensanchado a 2,16:1, con
+  2 m de cielo sobre la farola, los que enseña una pantalla de 2560 × 1440;
+- la alta, para teléfonos: 780 × 2400 (27 KB), con el poste más alto de las pantallas estrechas.
+
+La página elige una según el diseño, la escala y la mueve para que el poste caiga donde lo pondría
+la escena viva y, si eso dejara un borde del hero sin cubrir, la mueve los pocos píxeles que hacen
+falta. `test/night-street.test.ts` lo comprueba con siete tamaños medidos en el navegador.
 
 Las imágenes con transparencia (la marca y sus piezas) pierden al guardarse la cola invisible de los
 degradados: los píxeles con alfa 1 o 2 de 255 pasan a transparentes. WebP guarda el alfa sin

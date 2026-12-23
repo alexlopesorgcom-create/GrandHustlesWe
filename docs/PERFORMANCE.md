@@ -12,6 +12,60 @@ se midió, cómo, y lo que todavía no se ha medido.
 | CLS (desplazamiento de diseño) | ≤ 0.1 |
 | Animación | cerca de 60 FPS en dispositivos compatibles |
 
+## Medición de laboratorio del 2026-12-23 · calle nocturna en WebGL
+
+Tanda posterior a la calle nocturna en WebGL 2: la farola de dos cabezas y la del fondo en niebla
+iluminada, con nieve, detrás de la marca. Donde no deben correr escenas WebGL (nivel `low`, que en
+este entorno, con GPU por software, es el de todas las páginas salvo las de 3D forzado), el hero
+muestra la fotografía de la misma escena.
+
+- **Herramienta y entorno:** los mismos que en las tandas anteriores. Tres pasadas por página
+  (`--runs=3`); la tabla da la mediana.
+- **Datos crudos:** [`evidence/performance/performance-2026-12-23-14b13a1.json`](../evidence/performance/performance-2026-12-23-14b13a1.json).
+- **Código medido:** commit `14b13a1`.
+
+| Perfil | Página | LCP | CLS | INP (lab) | TBT | FPS al desplazar | Fotograma p95 |
+|---|---|---|---|---|---|---|---|
+| Escritorio | Inicio (`/en`) | 200 ms | 0 | 64 ms | 31 ms | 59.9 | 16.8 ms |
+| Escritorio | Inicio · 3D forzado (`?quality=high`) | 188 ms | 0 | 136 ms | 3 020 ms | 59.9 | 99.9 ms |
+| Escritorio | Atelier Flora | 180 ms | 0 | 40 ms | 0 ms | 59.9 | 16.7 ms |
+| Escritorio | SIGNATURE | 176 ms | 0 | 24 ms | 31 ms | 59.9 | 16.7 ms |
+| Escritorio | Experience Lab | 192 ms | 0 | — | 0 ms | 59.9 | 16.8 ms |
+| Escritorio | Lab · Brote | 148 ms | 0 | 40 ms | 0 ms | 59.9 | 16.7 ms |
+| Escritorio | Brote · 3D forzado | 156 ms | 0 | 792 ms | 5 859 ms | 3.2 | 366.6 ms |
+| Escritorio | Control · acceso | 180 ms | 0 | 16 ms | 0 ms | 59.9 | 16.7 ms |
+| Teléfono | Inicio (`/en`) | 1 140 ms | 0.008 | 64 ms | 301 ms | 59.9 | 16.7 ms |
+| Teléfono | Inicio · 3D forzado | 1 112 ms | 0.008 | 152 ms | 2 774 ms | 30.0 | 116.6 ms |
+| Teléfono | Atelier Flora | 1 320 ms | 0.025 | 144 ms | 326 ms | 59.9 | 16.7 ms |
+| Teléfono | SIGNATURE | 1 184 ms | 0.013 | 72 ms | 432 ms | 59.9 | 16.7 ms |
+| Teléfono | Experience Lab | 964 ms | 0.001 | — | 224 ms | 59.9 | 16.8 ms |
+| Teléfono | Lab · Brote | 976 ms | 0.002 | 104 ms | 262 ms | 59.9 | 33.3 ms |
+| Teléfono | Brote · 3D forzado | 996 ms | 0.002 | 1 064 ms | 7 643 ms | 0.3 | 5 699.8 ms |
+| Teléfono | Control · acceso | 920 ms | 0.03 | 32 ms | 133 ms | 59.9 | 16.8 ms |
+
+**Lectura:**
+
+- **Todas las páginas cumplen LCP, CLS e INP**, salvo Brote con el 3D forzado, el mismo peor caso
+  de las tandas anteriores. El LCP de Inicio sigue siendo la fotografía de la marca.
+- **La primera versión de la calle subió el TBT de Inicio y se corrigió antes de publicarla.** Con
+  el commit `bca150a`
+  ([`performance-2026-12-23-bca150a.json`](../evidence/performance/performance-2026-12-23-bca150a.json))
+  el TBT de Inicio fue de 482 ms en escritorio y 775 ms en el teléfono, porque en el nivel `low` el
+  hero todavía dibujaba un fotograma WebGL. Una traza mostró una tarea de unos 400 ms: al enviar el
+  fotograma, el compositor por software esperaba (`ReadPixels`) a que SwiftShader compilara y
+  ejecutara los seis programas de la escena. Medido paso a paso, con la primera llamada de cada
+  programa: la niebla tardó de 167 a 262 ms, los postes de 97 a 113, la nieve de 111 a 137 y el
+  acabado de 105 a 136. El nivel `low` significa que no hay escenas WebGL, así que ahora ahí se ve la
+  fotografía: TBT de 31 ms en escritorio y 301 ms en el teléfono. El hero en Canvas 2D de `4209ce8`
+  daba 75 y 419 ms.
+- **3D forzado (`?quality=high` con GPU por software, el peor caso):** la primera medición de la
+  calle viva dio 30 FPS en escritorio. Con la resolución adaptativa la página vuelve a 59,9 FPS al
+  desplazarse, con un fotograma p95 de 99,9 ms. En el teléfono da 30 FPS (10 con `4209ce8`), y el
+  INP baja a 152 ms (216 ms en la primera medición). El TBT, de 3 020 ms en escritorio (1 609 con
+  `4209ce8`), es el arranque de los programas WebGL ejecutados en la CPU.
+- **Sin medir:** GPU reales, Safari y teléfonos reales. En un equipo con GPU la escena se compila y
+  se dibuja en el proceso de la GPU; aquí no se puede comprobar cuánto cuesta.
+
 ## Medición de laboratorio del 2026-12-23 · portada nocturna
 
 Tanda posterior a la portada nocturna: la S en una calle mojada bajo una farola de dos cabezas, con

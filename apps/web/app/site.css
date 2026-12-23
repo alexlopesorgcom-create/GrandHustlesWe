@@ -161,8 +161,8 @@ html[data-motion='reduced'] [data-reveal] {
 }
 
 /* ───────────── 3D stage (fixed, behind content) ───────────── */
-/* Above the content: the mark is drawn only inside its slots, and the hero's studio (the wall,
-   the horizon, the floor) is part of the page, so it has to sit under the mark and its reflection. */
+/* Above the content: the mark is drawn only inside its slots, and the hero's night (the street, the
+   lamps, the snow) is part of the page, so it has to sit under the mark. */
 .site-stage {
   position: fixed;
   inset: 0;
@@ -308,7 +308,7 @@ html[data-intro='play'] body {
   display: grid;
   justify-items: center;
   gap: clamp(10px, 1.7vh, 20px);
-  /* The words start on the street, just under the mark's foot, over its reflection. */
+  /* The words start just under the mark's foot. */
   margin-top: calc(var(--slot-w) * -0.06);
 }
 /* The title is set like a film poster: the editorial serif on one line, its last words in italic.
