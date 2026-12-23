@@ -46,8 +46,8 @@ html[data-motion='reduced'] [data-reveal] {
 }
 .site-nav[data-scrolled] {
   background: color-mix(in srgb, var(--bg) 72%, transparent);
-  backdrop-filter: blur(18px) saturate(1.2);
   -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
   border-bottom-color: var(--line);
 }
 .site-nav__inner {
@@ -120,8 +120,8 @@ html[data-motion='reduced'] [data-reveal] {
     gap: 0;
     padding: 8px var(--site-pad) 24px;
     background: color-mix(in srgb, var(--bg) 94%, transparent);
-    backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
     border-bottom: 1px solid var(--line);
     transform: translateY(-8px);
     opacity: 0;

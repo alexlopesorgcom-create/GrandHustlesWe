@@ -400,8 +400,8 @@
   overflow: clip;
   clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
   touch-action: pan-y;
-  user-select: none;
   -webkit-user-select: none;
+  user-select: none;
   outline: none;
 }
 .lab-stage:focus-visible::after {
