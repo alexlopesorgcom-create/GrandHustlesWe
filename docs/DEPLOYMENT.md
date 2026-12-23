@@ -1,6 +1,6 @@
 # Despliegue de Preview en Vercel
 
-Fecha: 2026-12-23 · Rama: `claude/shinovare-project-genesis-ulsneq` · Preview: `4209ce8` · Producción: `4209ce8`
+Fecha: 2026-12-23 · Rama: `claude/shinovare-project-genesis-ulsneq` · Preview: `aa9a679` · Producción: `4209ce8`
 
 ## Enlace
 
@@ -67,7 +67,9 @@ Al instalar Neon se aceptaron, para el equipo, los términos del Marketplace de 
 
 | Despliegue | Código | Estado |
 |---|---|---|
-| `dpl_8dKLbQHa3zgDiBhpZ9jaJZkwV1n4` | `4209ce8` | **Actual**: el alias apunta aquí. Trae la portada nocturna (la S bajo una farola, con lluvia) y la luz sobre las portadas del Lab, que **no están en producción** |
+| `dpl_3XkK4tUHuWW4U1hattF35AfgSy9A` | `aa9a679` | **Actual**: el alias apunta aquí. Trae la calle nocturna en WebGL (niebla, nieve y dos farolas) con la S pequeña dentro de la luz, que **no está en producción** |
+| `dpl_BsgR1SDVVFkUJ2Y8ZjifWnc1jmAL` | `6d19b14` | Anterior. Sigue en su propia URL. Primera calle nocturna en WebGL, con la S grande |
+| `dpl_8dKLbQHa3zgDiBhpZ9jaJZkwV1n4` | `4209ce8` | Anterior. Sigue en su propia URL. Es el mismo código que la producción actual (la portada nocturna en Canvas 2D) |
 | `dpl_FmpT1hhDXBkVcFVBE3piARLae5Kw` | `48e475c` | Anterior. Sigue en su propia URL. Abre en inglés y trae el acabado editorial con la luz de estudio, que **no están en producción** |
 | `dpl_EjruBsF4sXAccfdqQrb7aCwU8u39` | `1f61251` | Anterior. Sigue en su propia URL. Primer Preview del acabado editorial. En Chrome la barra superior no tenía cristal esmerilado, igual que en las versiones anteriores y en la producción, y los titulares se veían a través de ella (corregido en `48e475c`) |
 | `dpl_6939UgdUkpXUMFNSJMJwfAVnRBs1` | `f64d9c0` | Anterior. Sigue en su propia URL. Trae el rediseño «Estudio de materiales» y Brote en 3D, que **no están en producción** |
@@ -121,7 +123,24 @@ subida: importan Vitest, y `next build` revisa los tipos de todo lo que incluye 
 `npm run build` en local no lo detecta, porque allí Vitest sí está instalado. `npm run typecheck`
 revisa esas pruebas desde el tsconfig de la raíz.
 
-## Verificación del Preview actual (2026-12-23, código `4209ce8`)
+## Verificación del Preview actual (2026-12-23, código `aa9a679`)
+
+| Comprobación | Resultado |
+|---|---|
+| Alias | Apunta a `dpl_3XkK4tUHuWW4U1hattF35AfgSy9A`, según la API de Vercel. El de producción sigue en `dpl_GZrUdwBKfYNZPFRe3BNQfJ9aFrP7` (`4209ce8`) |
+| `/` | 307 a `/en`, con la consulta intacta |
+| `/en`, `/es`, `/lab`, `/en/lab`, `/signature`, `/lab/flora`, `/control/login`, `/api/health`, `/og/shinovare.jpg` y las dos fotografías de la calle (`/images/night/`) | 200, con `X-Robots-Tag: noindex, nofollow` |
+| Imágenes servidas | La de compartir y las dos fotografías de la calle son idénticas, byte a byte, a las del repositorio |
+| Pruebas del sitio, solo lectura: `E2E_BASE_URL=<enlace> npx playwright test tests/e2e/site.spec.ts --project desktop --no-deps --grep-invert "contacto:" --trace off` | **21 de 21** superadas (1,7 min). No escriben en la base de datos del Preview |
+| Portada en 1440 × 900 y en un iPhone 13 emulado: la escena WebGL (`?quality=high`), la fotografía y el movimiento reducido, en Chromium con GPU por software | Se ven como se esperaba: la S dentro de la luz de la farola, la farola lejana junto al rótulo en escritorio y ninguna en el teléfono. La consola no registra errores. Capturas en `evidence/screenshots/night-street/` |
+
+- En local, contra `next start` con el mismo código: tipos, 207 pruebas unitarias, 95 de 95 E2E,
+  `audit-ui` sin problemas y la medición de [PERFORMANCE.md](PERFORMANCE.md).
+- El Preview anterior, `dpl_BsgR1SDVVFkUJ2Y8ZjifWnc1jmAL` (`6d19b14`), se verificó igual: las
+  mismas rutas en 200, las imágenes idénticas a las del repositorio y 21 de 21 pruebas del sitio en
+  solo lectura.
+
+## Verificación anterior (2026-12-23, código `4209ce8`)
 
 | Comprobación | Resultado |
 |---|---|
