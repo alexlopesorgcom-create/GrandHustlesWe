@@ -86,8 +86,9 @@ español e inglés. Los acabados son los parámetros del material 3D de `@shinov
 | Cerámica | clearcoat 1 · sheen 0.15 |
 | Grafito mate | roughness 0.85 · sin reflejos |
 
-En 2D, `MarkArt` (en la web) pinta el isotipo en cualquiera de ellos con SVG: es el gemelo del
-isotipo 3D y lo sustituye donde no hay 3D.
+Donde no hay 3D, el isotipo se muestra en fotografías renderizadas con estos mismos materiales y el
+mismo estudio (`scripts/render-stills.mjs`): la marca del hero, sus dos piezas y las seis muestras.
+`MarkArt` (SVG) queda para el tamaño de logotipo, donde un render no aporta nada.
 
 ### Variantes por industria
 

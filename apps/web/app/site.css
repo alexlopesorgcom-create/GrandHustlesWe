@@ -149,12 +149,14 @@ html[data-motion='reduced'] [data-reveal] {
 }
 
 /* ───────────── 3D stage (fixed, behind content) ───────────── */
+/* Above the content: the mark is drawn only inside its slots, and the hero's studio (the wall,
+   the horizon, the floor) is part of the page, so it has to sit under the mark and its reflection. */
 .site-stage {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 1;
+  z-index: 3;
   pointer-events: none;
   opacity: 0;
   transition: opacity 900ms var(--shv-curve-glide);
@@ -261,6 +263,20 @@ html[data-intro='play'] body {
   align-items: center;
   padding-top: calc(var(--nav-h) + 24px);
   padding-bottom: 48px;
+  /* The studio reaches past the mark's slot to the edges of the window. */
+  overflow: clip;
+  isolation: isolate;
+}
+/* The studio's falloff: the light lives around the mark, the corners go to black. */
+.site-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 70% 46%, transparent 40%, rgba(0, 0, 0, 0.55) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent 30%);
 }
 .site-hero__grid {
   display: grid;
@@ -325,31 +341,71 @@ html[data-intro='play'] body {
   max-width: 560px;
 }
 .site-hero__mark {
+  --slot-w: min(100%, 470px, 54svh);
   position: relative;
   aspect-ratio: 100 / 120;
-  width: min(100%, 440px);
+  width: var(--slot-w);
   justify-self: center;
-  display: grid;
-  place-items: center;
+  /* Room under the slot for the mark's reflection on the floor. */
+  margin-bottom: calc(var(--slot-w) * 0.3);
 }
-.site-hero__mark > svg {
-  width: 72%;
+/* The photograph covers the slot and the floor around it (scripts/stills/mark.ts, HERO.box). */
+.site-hero__poster {
+  position: absolute;
+  left: -25%;
+  top: 0;
+  width: 150%;
+  max-width: none;
   height: auto;
   transition: opacity 700ms var(--shv-curve-glide);
-  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.55));
 }
-/* Where the 3D mark runs, it takes the place of the SVG in every slot. */
-html[data-mark3d] [data-mark-slot] > svg {
+.site-hero__poster > img {
+  width: 100%;
+  height: auto;
+}
+/* Where the 3D mark runs, it takes the place of the picture in every slot. */
+html[data-mark3d] [data-mark-slot] > svg,
+html[data-mark3d] [data-mark-slot] > .site-mark-poster {
   opacity: 0;
 }
-.site-hero__floor {
+/* The studio. Its horizon sits at the mark's foot (93 % of the slot: the mark fills 86 % of it). */
+.site-hero__studio {
   position: absolute;
-  bottom: -6%;
-  left: 18%;
-  right: 18%;
-  height: 10%;
-  background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0.7), transparent 70%);
+  inset: 0;
+  z-index: -1;
   pointer-events: none;
+}
+.site-hero__wall,
+.site-hero__floor,
+.site-hero__horizon {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+}
+/* A soft box above the mark lights the wall behind it, brightest where the wall meets the floor. */
+.site-hero__wall {
+  bottom: 7%;
+  width: 280%;
+  height: 120%;
+  background: radial-gradient(50% 100% at 50% 100%, rgba(176, 190, 214, 0.16), rgba(120, 136, 164, 0.07) 45%, transparent 100%);
+}
+/* The black mirror: the wall's light pool repeated under the horizon, then the floor goes dark. */
+.site-hero__floor {
+  top: 93%;
+  width: 280%;
+  height: 60%;
+  background:
+    radial-gradient(50% 100% at 50% 0%, rgba(176, 190, 214, 0.1), rgba(120, 136, 164, 0.04) 40%, transparent 100%),
+    linear-gradient(180deg, rgba(2, 3, 4, 0.7), transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+}
+.site-hero__horizon {
+  top: 93%;
+  width: 400%;
+  height: 1px;
+  /* Brightest behind the mark, gone before it reaches the text. */
+  background: linear-gradient(90deg, transparent 18%, rgba(226, 232, 242, 0.06) 32%, rgba(232, 238, 246, 0.34) 50%, rgba(226, 232, 242, 0.06) 68%, transparent 82%);
 }
 .site-hero__scroll {
   position: absolute;
@@ -389,9 +445,9 @@ html[data-mark3d] [data-mark-slot] > svg {
     grid-template-columns: 1fr;
   }
   .site-hero__mark {
+    --slot-w: min(62vw, 300px, 40svh);
     order: -1;
-    width: min(46vw, 220px);
-    justify-self: start;
+    justify-self: center;
   }
   .site-hero__scroll {
     display: none;
@@ -416,22 +472,26 @@ html[data-mark3d] [data-mark-slot] > svg {
 }
 [data-cv='divisions'] { --cv-h: 1650px; }
 [data-cv='work'] { --cv-h: 3200px; }
-[data-cv='lab'] { --cv-h: 2000px; }
+[data-cv='lab'] { --cv-h: 1900px; }
 [data-cv='plans'] { --cv-h: 3950px; }
 [data-cv='contact'] { --cv-h: 1800px; }
 @media (min-width: 601px) {
   [data-cv='divisions'] { --cv-h: 1300px; }
   [data-cv='work'] { --cv-h: 3450px; }
-  [data-cv='lab'] { --cv-h: 1580px; }
+  [data-cv='lab'] { --cv-h: 1160px; }
   [data-cv='plans'] { --cv-h: 2560px; }
   [data-cv='contact'] { --cv-h: 1490px; }
 }
 @media (min-width: 1024px) {
   [data-cv='divisions'] { --cv-h: 1200px; }
   [data-cv='work'] { --cv-h: 2450px; }
-  [data-cv='lab'] { --cv-h: 1000px; }
-  [data-cv='plans'] { --cv-h: 1660px; }
+  [data-cv='plans'] { --cv-h: 2090px; }
   [data-cv='contact'] { --cv-h: 1220px; }
+}
+/* The Lab and the plans have their own step: both go to four columns from 1101 px. */
+@media (min-width: 1101px) {
+  [data-cv='lab'] { --cv-h: 1320px; }
+  [data-cv='plans'] { --cv-h: 1700px; }
 }
 /* A smooth jump past sections that are still waiting would draw them on the way and end off target
    (they change from the held height to the real one mid-scroll); an instant jump never draws them,
@@ -939,13 +999,25 @@ html:has(.site-main > [data-cv]:not([data-cv-done])) {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 2px;
 }
+/* Every tile fills its row, whatever the length of its neighbour's text. */
+.site-lab > li {
+  display: grid;
+}
+/* On /lab the first row of four is in the first screen of a wide window: it comes with the page.
+   Its entrance would wait for the scripts and hold back the page's main picture (LCP). Narrower
+   windows keep the entrance: there the first tiles are below the opening text. */
+@media (min-width: 1101px) {
+  .site-lab > li[data-lead]:not([data-inview]) {
+    opacity: 1;
+    transform: none;
+  }
+}
 .site-lab__tile {
   position: relative;
-  min-height: 260px;
-  padding: 22px;
+  padding: 0 22px 22px;
   display: grid;
-  align-content: space-between;
-  gap: 18px;
+  grid-template-rows: auto 1fr auto;
+  gap: 16px;
   color: var(--tile-ink, var(--ink));
   background: var(--tile-bg, var(--surface));
   text-decoration: none;
@@ -956,7 +1028,8 @@ html:has(.site-main > [data-cv]:not([data-cv-done])) {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 1;
+  pointer-events: none;
   background: linear-gradient(calc(var(--seam) + 90deg), transparent 30%, color-mix(in srgb, var(--tile-accent, #fff) 26%, transparent) 50%, transparent 70%);
   transform: translateX(-100%);
   transition: transform 900ms var(--shv-curve-glide);
@@ -1001,42 +1074,30 @@ a.site-lab__tile:hover .site-lab__open {
   display: flex;
   gap: 4px;
 }
-/* The object of each experience, in line: drawn on as the tile arrives, lifted on hover. */
-.site-lab__art {
-  position: absolute;
-  z-index: -1;
-  right: 16px;
-  bottom: 50px;
-  width: min(40%, 124px);
-  height: auto;
-  color: var(--tile-ink, var(--ink));
-  opacity: 0.62;
-  pointer-events: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform 700ms var(--shv-curve-glide), opacity 700ms var(--shv-curve-glide);
+/* The object of each experience, photographed on the tile's own surface (its edges are that
+   colour, so the picture has no frame). The light of the hover crosses the picture too. */
+.site-lab__cover {
+  display: block;
+  margin-inline: -22px;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  background: var(--tile-bg);
 }
-.site-lab__art .is-accent {
-  stroke: var(--tile-accent, var(--accent));
+.site-lab__cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 900ms var(--shv-curve-glide);
+}
+.site-lab__body,
+.site-lab__foot {
+  position: relative;
+  z-index: 2;
 }
 @media (hover: hover) {
-  a.site-lab__tile:hover .site-lab__art {
-    transform: translate3d(0, -6px, 0);
-    opacity: 0.9;
-  }
-}
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  html:not([data-motion='reduced']) .site-lab [data-reveal] .site-lab__art > * {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    transition: stroke-dashoffset 1500ms var(--shv-curve-glide);
-    transition-delay: calc(var(--d, 0) * 90ms + var(--p, 0) * 110ms + 250ms);
-  }
-  html:not([data-motion='reduced']) .site-lab [data-reveal][data-inview] .site-lab__art > * {
-    stroke-dashoffset: 0;
+  a.site-lab__tile:hover .site-lab__cover img {
+    transform: scale(1.035);
   }
 }
 .site-lab__swatch i {
@@ -1045,17 +1106,40 @@ a.site-lab__tile:hover .site-lab__open {
   display: block;
   box-shadow: inset 0 0 0 1px rgba(127, 127, 127, 0.35);
 }
+/* Two columns and one: the picture beside the text, so eight tiles stay a short scroll. */
 @media (max-width: 1100px) {
   .site-lab {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .site-lab__tile {
+    grid-template-columns: minmax(0, 44%) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    column-gap: 16px;
+    row-gap: 10px;
+    padding: 0 16px 0 0;
+  }
+  .site-lab__cover {
+    grid-row: 1 / span 2;
+    margin: 0;
+    align-self: stretch;
+    aspect-ratio: auto;
+    min-height: 132px;
+  }
+  .site-lab__body {
+    align-self: end;
+    padding-top: 14px;
+  }
+  .site-lab__foot {
+    padding-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .site-lab__name {
+    font-size: 1.3rem;
   }
 }
 @media (max-width: 560px) {
   .site-lab {
     grid-template-columns: 1fr;
-  }
-  .site-lab__tile {
-    min-height: 190px;
   }
 }
 
@@ -1246,11 +1330,32 @@ a.site-lab__tile:hover .site-lab__open {
   display: grid;
   place-items: center;
 }
-.site-evolution__slot > svg {
-  /* Same mark size as the 3D slot fill (62 % of the slot height); the art has room for its sparks. */
-  width: 91.8%;
-  height: auto;
+/* Same mark size as the 3D slot fill (62 % of the slot height): each facet picture frames the mark's
+   box with 8 % around it (scripts/stills/mark.ts), so the picture is 71.9 % of the slot height. */
+.site-evolution__art {
+  position: relative;
+  width: 81.8%;
+  aspect-ratio: 960 / 1012;
   transition: opacity 700ms var(--shv-curve-glide);
+}
+.site-evolution__facet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* The light inside the seam, across the cut (56.31° = 90° minus the seam angle). */
+.site-evolution__seam {
+  position: absolute;
+  left: 47%;
+  top: 50%;
+  width: 34%;
+  height: 2px;
+  translate: -50% -50%;
+  rotate: -56.31deg;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95) 30%, rgba(255, 255, 255, 0.95) 70%, transparent);
+  filter: drop-shadow(0 0 5px var(--accent));
+  opacity: 0;
 }
 .site-evolution__title {
   margin: 0;
@@ -1542,9 +1647,6 @@ html[data-intro='play'] [data-play] *::before {
     --sheen: 50%;
   }
 }
-.site-hero__mark {
-  perspective: 900px;
-}
 .mark-sheen {
   transform-box: fill-box;
   transform-origin: 50% 50%;
@@ -1564,17 +1666,6 @@ html[data-intro='play'] [data-play] *::before {
    cross, and an SVG animation would still be ticking on the main thread. */
 html[data-mark3d] [data-mark-slot] .mark-sheen {
   animation: none;
-}
-.site-hero__mark[data-flip] .site-hero__art {
-  animation: mark-flip 1100ms var(--shv-curve-glide);
-}
-@keyframes mark-flip {
-  from {
-    transform: rotateY(0);
-  }
-  to {
-    transform: rotateY(360deg);
-  }
 }
 
 /* ── Section titles: revealed by a cut at the seam angle, with the light on its edge ── */
@@ -1695,36 +1786,11 @@ html[data-mark3d] [data-mark-slot] .mark-sheen {
     linear-gradient(180deg, #0b0d11, #07080a);
   box-shadow: inset 0 0 0 1px rgba(225, 227, 230, 0.12);
 }
-.site-specimen__window > svg {
+.site-specimen__window > img {
   grid-area: 1 / 1;
-  width: 72%;
-  height: auto;
-  transition: opacity 700ms var(--shv-curve-glide);
-}
-/* The shadow is the old drop-shadow (0 18px 22px, 60 % black at the desktop size) in the art's own
-   units, so it keeps its proportion at every size. Glass casts a light one; between glass and an
-   opaque material it changes with the sweep. */
-.site-specimen__shadow {
-  overflow: visible;
-}
-.site-specimen__window[data-material='glass'] > .site-specimen__shadow {
-  opacity: 0.3;
-}
-.site-specimen__window[data-from='glass']:not([data-material='glass']) > .site-specimen__shadow {
-  animation: spec-shadow-from-glass 900ms var(--shv-curve-seam) backwards;
-}
-.site-specimen__window[data-material='glass'][data-from]:not([data-from='glass']) > .site-specimen__shadow {
-  animation: spec-shadow-to-glass 900ms var(--shv-curve-seam) backwards;
-}
-@keyframes spec-shadow-from-glass {
-  from {
-    opacity: 0.3;
-  }
-}
-@keyframes spec-shadow-to-glass {
-  from {
-    opacity: 1;
-  }
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 /* The new material sweeps across the old one along the seam angle (78.2 % = tan 33.69° × the art's
    height / width). The beat after the card arrives is MaterialSpecimen's hold, not a delay here: an
@@ -1825,41 +1891,24 @@ html[data-mark3d] [data-mark-slot] .mark-sheen {
 }
 
 /* ── 08 EVOLUTION: the scroll opens the mark along its seam ── */
-.site-evolution__art .mark-facet,
-.site-evolution__art .mark-seam,
-.site-evolution__art .mark-spark {
-  transform-box: view-box;
-  transform-origin: 50px 60px;
-}
-.site-evolution__art .mark-seam {
-  opacity: 0;
-}
-.site-evolution__art .mark-spark {
-  opacity: 0;
-}
 @supports (animation-timeline: view()) {
   html:not([data-motion='reduced']) .site-evolution {
     view-timeline: --shv-evo block;
   }
-  html:not([data-motion='reduced']) .site-evolution__art .mark-facet--upper {
+  html:not([data-motion='reduced']) .site-evolution__facet--upper {
     animation: evo-upper linear both;
     animation-timeline: --shv-evo;
     animation-range: contain 0% contain 100%;
   }
-  html:not([data-motion='reduced']) .site-evolution__art .mark-facet--lower {
+  html:not([data-motion='reduced']) .site-evolution__facet--lower {
     animation: evo-lower linear both;
     animation-timeline: --shv-evo;
     animation-range: contain 0% contain 100%;
   }
-  html:not([data-motion='reduced']) .site-evolution__art .mark-seam {
+  html:not([data-motion='reduced']) .site-evolution__seam {
     animation: evo-seam linear both;
     animation-timeline: --shv-evo;
     animation-range: contain 0% contain 100%;
-  }
-  html:not([data-motion='reduced']) .site-evolution__art .mark-spark {
-    animation: evo-spark linear both;
-    animation-timeline: --shv-evo;
-    animation-range: contain calc(8% + var(--sd) * 30%) contain calc(62% + var(--sd) * 30%);
   }
   /* forwards, not both: before its range the text keeps its own style instead of opacity 0, so it
      is never left invisible while the section is still below the fold (the range starts while the
@@ -1870,22 +1919,28 @@ html[data-mark3d] [data-mark-slot] .mark-sheen {
     animation-range: entry 55% contain 14%;
   }
 }
+/* The old SVG moved each facet 16.6 × 11.1 of its 100 × 120 units: here 12.6 % × 8 % of a picture
+   that frames 2.64 × 2.78 mark units. */
 @keyframes evo-upper {
   0%,
   100% {
-    transform: none;
+    translate: 0 0;
+    rotate: 0deg;
   }
   50% {
-    transform: translate(-16.6px, -11.1px) rotate(-3.4deg);
+    translate: -12.6% -8%;
+    rotate: -3.4deg;
   }
 }
 @keyframes evo-lower {
   0%,
   100% {
-    transform: none;
+    translate: 0 0;
+    rotate: 0deg;
   }
   50% {
-    transform: translate(16.6px, 11.1px) rotate(-3.4deg);
+    translate: 12.6% 8%;
+    rotate: -3.4deg;
   }
 }
 @keyframes evo-seam {
@@ -1895,19 +1950,6 @@ html[data-mark3d] [data-mark-slot] .mark-sheen {
   }
   50% {
     opacity: 1;
-  }
-}
-@keyframes evo-spark {
-  0% {
-    opacity: 0;
-    transform: none;
-  }
-  30% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(var(--sx), var(--sy));
   }
 }
 @keyframes evo-foot {
@@ -1928,9 +1970,8 @@ html[data-motion='reduced'] .site-section__title {
 }
 html[data-motion='reduced'] .site-hero__title,
 html[data-motion='reduced'] .mark-sheen,
-html[data-motion='reduced'] .site-specimen__window > svg,
-html[data-motion='reduced'] .site-specimen__light,
-html[data-motion='reduced'] .site-hero__art {
+html[data-motion='reduced'] .site-specimen__window > img,
+html[data-motion='reduced'] .site-specimen__light {
   animation: none !important;
 }
 html[data-motion='reduced'] .site-specimen__light,
@@ -1940,8 +1981,7 @@ html[data-motion='reduced'] .site-specimen__window[data-from] > .site-specimen__
 @media (prefers-reduced-motion: reduce) {
   .site-hero__title,
   .mark-sheen,
-  .site-specimen__window > svg,
-  .site-hero__art {
+  .site-specimen__window > img {
     animation: none !important;
   }
   .site-specimen__light,

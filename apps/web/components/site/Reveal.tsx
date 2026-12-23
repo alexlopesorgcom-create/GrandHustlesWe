@@ -88,25 +88,6 @@ export function Reveal() {
       });
     }
 
-    const heroSlot = document.querySelector<HTMLElement>('[data-mark-slot="hero"]');
-    if (heroSlot) {
-      // With the 3D mark running, the scene answers the tap itself.
-      const onPress = () => {
-        if (documentMotionReduced() || document.documentElement.hasAttribute('data-mark3d')) return;
-        heroSlot.removeAttribute('data-flip');
-        void heroSlot.offsetWidth; // restart the animation on a second tap
-        heroSlot.setAttribute('data-flip', '');
-      };
-      const onEnd = (e: AnimationEvent) => {
-        if (e.animationName === 'mark-flip') heroSlot.removeAttribute('data-flip');
-      };
-      heroSlot.addEventListener('pointerdown', onPress);
-      heroSlot.addEventListener('animationend', onEnd);
-      cleanups.push(() => {
-        heroSlot.removeEventListener('pointerdown', onPress);
-        heroSlot.removeEventListener('animationend', onEnd);
-      });
-    }
 
     const waiting = [...document.querySelectorAll<HTMLElement>('[data-cv]:not([data-cv-done])')];
     if (waiting.length) {

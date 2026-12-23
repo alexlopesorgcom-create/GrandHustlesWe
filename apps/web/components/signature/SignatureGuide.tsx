@@ -333,8 +333,17 @@ export function SignatureGuide({ lang }: { lang: Lang }) {
             <ul className="sg-materials">
               {MATERIALS.map((m, i) => (
                 <li key={m} data-reveal style={{ ['--d' as string]: i % 3 }}>
-                  <div className={`sg-material${m === 'glass' ? ' sg-material--glass' : ''}`}>
-                    <div className={`sg-material__plate shv-mat-${m}`} aria-hidden="true" />
+                  {/* The CSS plate next to the same material rendered by the 3D engine (the photograph
+                      of the specimen bench, scripts/render-stills.mjs), as the lede says. */}
+                  <div className="sg-material-pair">
+                    <div className={`sg-material${m === 'glass' ? ' sg-material--glass' : ''}`}>
+                      <div className={`sg-material__plate shv-mat-${m}`} aria-hidden="true" />
+                      <span className="sg-material__tag">CSS</span>
+                    </div>
+                    <div className="sg-material__render">
+                      <img src={`/images/materials/${m}-360.webp`} srcSet={`/images/materials/${m}-360.webp 360w, /images/materials/${m}.webp 640w`} sizes="(max-width: 760px) 40vw, 180px" width={640} height={768} alt="" loading="lazy" decoding="async" />
+                      <span className="sg-material__tag">WebGL</span>
+                    </div>
                   </div>
                   <p className="sg-material__name">{t.materials.items[m][0]}</p>
                   <p className="sg-material__use">{t.materials.items[m][1]}</p>

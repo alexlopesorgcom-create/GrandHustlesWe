@@ -50,7 +50,7 @@ Paquetes:
 
 | Nivel | Cuándo | Qué se muestra |
 |---|---|---|
-| `low` | Sin WebGL; **WebGL por software** (SwiftShader, llvmpipe, Basic Render Driver o un contexto con `failIfMajorPerformanceCaveat` que falla); ahorro de datos; movimiento reducido; ≤ 2 núcleos; ≤ 2 GB de memoria | Isotipo estático en SVG/CSS; sin escena WebGL |
+| `low` | Sin WebGL; **WebGL por software** (SwiftShader, llvmpipe, Basic Render Driver o un contexto con `failIfMajorPerformanceCaveat` que falla); ahorro de datos; movimiento reducido; ≤ 2 núcleos; ≤ 2 GB de memoria | Las fotografías del isotipo (renderizadas con el mismo motor 3D); sin escena WebGL |
 | `medium` | Solo WebGL 1; pantallas táctiles con ≤ 4 núcleos o ≤ 4 GB; pantallas de más de 2 millones de píxeles sin un equipo potente | WebGL con antialiasing, densidad de píxeles ≤ 1.5 y 9 000 partículas |
 | `high` | ≥ 8 núcleos y ≥ 8 GB sin pantalla táctil, y el resto de equipos con pantallas de tamaño normal | WebGL con antialiasing, densidad ≤ 2 y 16 000 partículas |
 
@@ -68,14 +68,14 @@ Cada pieza, qué explica y cómo se mueve:
 
 | Pieza | Qué explica | Técnica |
 |---|---|---|
-| Marca persistente (`signature-scene.ts`, `MarkArt.tsx`) | La identidad: el mismo isotipo acompaña al visitante del hero a Evolución | Un lienzo WebGL fijo dibuja el isotipo en cada hueco `[data-mark-slot]`, con un recorte por hueco. Sin 3D, el SVG del hueco, con los mismos materiales. Un toque lo hace girar |
+| Marca persistente (`signature-scene.ts`) | La identidad: el mismo isotipo acompaña al visitante del hero a Evolución | Un lienzo WebGL fijo, por encima del contenido, dibuja el isotipo en cada hueco `[data-mark-slot]` (`data-mark-fill` fija su tamaño). En el hero se apoya en el suelo de espejo del estudio, con su reflejo (`createMirrorReflection`) y su sombra de contacto. Sin 3D, la fotografía del hueco, hecha con la misma geometría, luz y cámara (`scripts/render-stills.mjs`), así que el relevo no se nota. Un toque lo hace girar |
 | Luz del titular | Que el titular es metal | CSS: una pasada al cargar (`hero-sheen`) y después sigue al puntero (`--sheen`) |
 | Corte de los títulos | Que se entra en una sección nueva | `clip-path` en el ángulo de la costura (33.69°) y una línea de luz en el borde |
 | Muestra de material | El material de cada división | Primero entra la tarjeta con el material anterior quieto; a los 280 ms el nuevo lo barre por la costura (`clip-path`), con una sola sombra fija |
 | Pósteres del Showcase | Qué hace cada demostración antes de abrirla | El ramo se compone tallo a tallo y se dibuja en el cliente al acercarse el póster (`LazyFloraArt`). El pedido avanza de estado como un panel de aletas y las existencias ruedan como un contador: el texto se mueve, no se funde, así que nunca pierde contraste |
-| Objetos del Lab | Qué industria es cada tarjeta | El trazo se dibuja al entrar la tarjeta |
+| Objetos del Lab | Qué industria es cada tarjeta | Una fotografía del objeto en la superficie de la tarjeta; al pasar el puntero se acerca un 3.5 % y la luz de la costura la cruza |
 | Cifras del estimador | Que el resultado cambió | `AnimatedNumber` cuenta hasta el valor nuevo |
-| Evolución | Que la marca se abre por su costura | Animaciones ligadas al desplazamiento (`view-timeline`) |
+| Evolución | Que la marca se abre por su costura | Animaciones ligadas al desplazamiento (`view-timeline`): en 3D lo hace la escena; sin 3D se separan las fotografías de las dos piezas y se enciende la luz de la costura |
 
 Con movimiento reducido todo queda en su estado final: sin intro, sin 3D animado, sin cortes ni
 barridos, y el ramo del póster terminado.
@@ -90,6 +90,21 @@ barridos, y el ramo del póster terminado.
 | `createIsotipo` | Isotipo extruido a partir de la geometría de los tokens, con la costura como plano de corte |
 | `createFormation` | Partículas con sombreador GLSL propio que forman el isotipo |
 | `createContactShadow` | Sombra de contacto suave: un degradado radial dibujado en un *canvas*, sin mapas de sombras |
+| `createMirrorReflection` | Reflejo en un suelo oscuro pulido sin una segunda pasada: las mallas del objeto se dibujan otra vez, reflejadas, con materiales que se desvanecen bajo el suelo. Un fragmento que quedaría por debajo de medio nivel de 255 se descarta antes de iluminarse |
+
+**Fotografías desde el motor.** `scripts/render-stills.mjs` abre Chromium sin ventana, carga el
+motor 3D del repositorio tal cual y acumula 96 muestras por imagen (antialias, sombras suaves de una
+luz de área y el desenfoque del espejo). Así salen la marca del hero, sus dos piezas, las seis
+muestras de material y cinco portadas del Lab (objetos modelados en código, en
+`scripts/stills/props.ts`). Las portadas de reloj, coche y bebida salen de sus escenas 3D con
+`scripts/lab-posters.mjs covers`. No se descarga nada: ni modelos, ni HDR, ni texturas.
+
+Las imágenes con transparencia (la marca y sus piezas) pierden al guardarse la cola invisible de los
+degradados: los píxeles con alfa 1 o 2 de 255 pasan a transparentes. WebP guarda el alfa sin
+pérdida, y esa cola costaba alrededor de un 10 % del archivo. En `/lab`, con la ventana ancha, la primera fila
+de tarjetas llega con la página, sin entrada: la entrada espera a los scripts y retrasaba la foto
+principal (medición en [PERFORMANCE.md](PERFORMANCE.md)). En pantallas más estrechas esas tarjetas
+quedan debajo del texto inicial y conservan su entrada.
 
 `webglAvailable()` y el script previo al pintado deciden antes del primer fotograma si la intro
 corre. Así nunca aparece una pantalla negra en equipos sin capacidad.

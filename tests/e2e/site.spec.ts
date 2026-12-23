@@ -74,9 +74,14 @@ test('digital world: la muestra enseña el material de cada división con sus pa
   // Studio is ceramic; Control is brushed platinum. The numbers are the 3D material's own values.
   await expect(specimen).toContainText('Cerámica');
   await expect(specimen).toContainText('clearcoat 1 · sheen 0.15');
+  // The window shows the photograph of that material, rendered by the 3D engine.
+  const still = specimen.locator('img.site-specimen__art--to');
+  await expect(still).toHaveAttribute('src', /\/images\/materials\/ceramic-360\.webp$/);
   await tabs.nth(1).click();
   await expect(specimen).toContainText('Platino cepillado');
   await expect(specimen).toContainText('anisotropía 0.6 · roughness 0.32');
+  await expect(still).toHaveAttribute('src', /\/images\/materials\/brushed-360\.webp$/);
+  await expect.poll(() => still.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
 });
 
 test('inicio: el menú marca la sección que se está leyendo', async ({ page }) => {
@@ -122,7 +127,10 @@ test('inicio: con movimiento reducido no queda nada animándose y la marca se qu
   );
   expect(running).toEqual([]);
   expect(await page.locator('html').getAttribute('data-mark3d')).toBeNull();
-  await expect.poll(() => page.locator('[data-mark-slot="hero"] > svg').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
+  // The photograph of the mark stays: loaded, shown, and nothing over it.
+  const poster = page.locator('[data-mark-slot="hero"] > .site-mark-poster');
+  await expect.poll(() => poster.evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
+  expect(await poster.locator('img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   w.expectNone();
   await context.close();
 });
@@ -143,7 +151,8 @@ test('inicio: un salto a una sección aterriza en ella, también antes de que se
       a.click();
       a.remove();
     }, id);
-  const top = (id: string) => page.evaluate((id) => Math.round(document.getElementById(id)!.getBoundingClientRect().top), id);
+  // Within half a pixel of the top; `+ 0` turns a rounded -0 (a sub-pixel overshoot) into 0.
+  const top = (id: string) => page.evaluate((id) => Math.round(document.getElementById(id)!.getBoundingClientRect().top) + 0, id);
   await jump('planes');
   await expect.poll(() => top('planes')).toBe(0);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
@@ -249,6 +258,13 @@ test('lab: Flora y las seis experiencias son enlaces; Architecture muestra su es
   const tiles = page.locator('.site-lab > li');
   await expect(tiles).toHaveCount(8);
   await expect(page.locator('.site-lab a')).toHaveCount(7);
+  // Each tile opens on a photograph of its object, and every one of them loads.
+  const covers = page.locator('.site-lab__cover img');
+  await expect(covers).toHaveCount(8);
+  for (const img of await covers.all()) {
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
+  }
   const tile = page.locator('.site-lab a').first();
   await expect(tile).toHaveAttribute('href', '/lab/flora');
   await expect(tile).toHaveAccessibleName(/^Atelier Flora .*Abrir/);

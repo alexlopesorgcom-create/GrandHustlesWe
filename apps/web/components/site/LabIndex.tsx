@@ -148,7 +148,7 @@ export function LabIndex({ lang }: { lang: Lang }) {
               </div>
               <p className="site-section__lede">{c.lab.lede}</p>
             </header>
-            <LabGrid lang={lang} />
+            <LabGrid lang={lang} lead />
           </div>
         </section>
 

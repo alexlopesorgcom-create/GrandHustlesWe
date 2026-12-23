@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import {
+  createContactShadow,
   createFormation,
   createIsotipo,
   createMaterial,
+  createMirrorReflection,
   createStage,
   createStudioEnvironment,
   isotipoParticleTargets,
@@ -25,7 +27,9 @@ import {
  * the closing scene. Rendering stops whenever no slot is on screen.
  *
  * The studio light that the metal reflects turns slowly and follows the pointer, so reflections
- * slide across the facets as they would on a real piece (the 2D twin is the light band of MarkArt).
+ * slide across the facets as they would on a real piece. In the hero the mark stands on the black
+ * mirror of the page's studio: its reflection and contact shadow are drawn here, matching the
+ * photograph that is the first paint (scripts/stills/mark.ts renders it with these values).
  * With reduced motion (the visitor's choice or the operating system, also when it changes while
  * the page is open) the mark rests: no idle motion, no turn, no separation, and frames are drawn
  * only when the page scrolls or resizes, to keep the mark in its slot.
@@ -39,7 +43,12 @@ export interface SceneController {
 const CAMERA_Z = 10;
 const FOV = 30;
 const MARK_HEIGHT = 2.4; // world units at scale 1 (isotipo is 2 × 2.4)
-const SLOT_FILL = 0.62; // mark height / slot height, matches the SVG fallback
+const SLOT_FILL = 0.62; // mark height / slot height, matches the SVG fallback; a slot can set data-mark-fill
+/** Studio turn at rest, as in the hero photograph (scripts/stills/mark.ts, HERO.envYaw). */
+const ENV_YAW = -0.16;
+/** The hero floor in the mark's space (its foot) and the mirror (scripts/stills/mark.ts, HERO). */
+const FLOOR = -MARK_HEIGHT / 2 - 0.004;
+const MIRROR = { strength: 0.34, falloff: 1.25 };
 
 interface Placement {
   x: number;
@@ -51,7 +60,7 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
   const stage = createStage(canvas, { tier: opts.tier, fov: FOV });
   const { renderer, scene, camera } = stage;
   camera.position.set(0, 0, CAMERA_Z);
-  scene.environment = createStudioEnvironment(renderer);
+  scene.environment = createStudioEnvironment(renderer, { key: 'gradient' });
 
   const upperMat = createMaterial('polishedTitanium');
   const lowerMat = createMaterial('brushedPlatinum');
@@ -67,6 +76,18 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
   spin.add(mark.group);
   scene.add(pivot);
 
+  // Hero only: the reflection on the black mirror and a soft contact shadow at the foot. The
+  // shadow turns with the mark (yaw only) and stays on the floor.
+  const mirror = createMirrorReflection(spin, { floor: FLOOR, ...MIRROR });
+  mirror.group.visible = false;
+  pivot.add(mirror.group);
+  const shadowYaw = new THREE.Group();
+  const contact = createContactShadow(2.5, 0.8, 0.7);
+  contact.position.y = FLOOR + 0.003;
+  shadowYaw.add(contact);
+  shadowYaw.visible = false;
+  pivot.add(shadowYaw);
+
   const particleCount = opts.tier === 'high' ? 16000 : 9000;
   let formation: ReturnType<typeof createFormation> | null = null;
 
@@ -78,7 +99,7 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
   const placeS = new Spring(1, SPRINGS.heavy);
   const glow = new Spring(0.35, SPRINGS.snappy);
   const separation = new Spring(0, SPRINGS.gentle);
-  const envYaw = new Spring(0, SPRINGS.gentle);
+  const envYaw = new Spring(ENV_YAW, SPRINGS.gentle);
   const envTilt = new Spring(0, SPRINGS.gentle);
   let pointer = { x: 0, y: 0 };
   let reduced = documentMotionReduced();
@@ -89,6 +110,7 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
   const evoSection = document.querySelector<HTMLElement>('[data-evolution]');
   let intro: { start: number; ms: number; done: () => void } | null = null; // start < 0: not drawn yet
   let introExit = 0; // seconds since intro ended (for the glide to the hero slot)
+  let introPlayed = false; // without the intro the mark starts on the floor, like the photograph
   let visibleFrames = 0;
   let placedOnce = false;
   let disposed = false;
@@ -105,10 +127,11 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
     const visible = r.bottom > -r.height * 0.2 && r.top < vh + r.height * 0.2 && r.width > 0;
     const h = visibleHeight();
     const aspect = vw / vh;
+    const fill = Number((el as HTMLElement).dataset.markFill) || SLOT_FILL;
     return {
       x: ((r.left + r.width / 2) / vw - 0.5) * h * aspect,
       y: (0.5 - (r.top + r.height / 2) / vh) * h,
-      s: ((r.height / vh) * h * SLOT_FILL) / MARK_HEIGHT,
+      s: ((r.height / vh) * h * fill) / MARK_HEIGHT,
       visible,
       progress: 0,
     };
@@ -167,6 +190,7 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
   function update(dt: number, t: number) {
     const vh = window.innerHeight;
     let target: Placement | null = null;
+    let onFloor = false; // the mark stands in the hero studio
     let particleOpacity = 0;
     let meshOpacity = 1;
 
@@ -194,6 +218,7 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
       const hero = slotPlacement(heroSlot);
       if (hero?.visible) {
         target = hero;
+        onFloor = true;
         separation.set(0);
       } else if (evo?.visible) {
         target = evo;
@@ -248,7 +273,7 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
     // The studio turns a little on its own and follows the pointer: reflections slide over the metal.
     // Its tilt offsets part of the mark's own tilt, so the face stays chrome while the pointer is
     // low on the page (over the actions) instead of turning to gunmetal.
-    envYaw.set(reduced ? 0 : pointer.x * 0.55 + Math.sin(t * 0.16) * 0.3);
+    envYaw.set(ENV_YAW + (reduced ? 0 : pointer.x * 0.55 + Math.sin(t * 0.16) * 0.3));
     envTilt.set(reduced ? 0 : pointer.y * 0.1);
     for (const s of [rotX, rotY, glow, separation, envYaw, envTilt]) {
       if (reduced) s.jump(s.target);
@@ -257,6 +282,15 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
     scene.environmentRotation.set(envTilt.value, envYaw.value, 0);
     spin.rotation.set(rotX.value, rotY.value, 0);
     mark.setSeparation(Math.max(0, separation.value));
+    // The floor appears once the mark has landed in the hero (after the intro's glide).
+    const floorK = onFloor ? (reduced || !introPlayed ? 1 : smoothstep(0.2, 1.2, introExit)) : 0;
+    mirror.group.visible = shadowYaw.visible = floorK > 0.001;
+    if (mirror.group.visible) {
+      mirror.sync();
+      mirror.setStrength(floorK);
+      shadowYaw.rotation.y = rotY.value;
+      (contact.material as THREE.MeshBasicMaterial).opacity = 0.7 * floorK;
+    }
     (mark.seam.material as THREE.MeshBasicMaterial).opacity = clamp(glow.value, 0, 1.6) * meshOpacity * 0.6;
     setOpacity(meshOpacity, particleOpacity);
     // At rest nothing changes between frames: draw two more, then wait for a scroll or resize.
@@ -314,6 +348,7 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
         }
         formation.points.visible = true;
         placedOnce = false;
+        introPlayed = true;
         intro = { start: -1, ms, done: resolve };
         warm(formation.points);
       });
@@ -336,6 +371,10 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
       window.removeEventListener('resize', onScroll);
       document.removeEventListener('pointerdown', onPress);
       delete root.dataset.mark3d;
+      mirror.dispose();
+      contact.geometry.dispose();
+      (contact.material as THREE.MeshBasicMaterial).map?.dispose();
+      (contact.material as THREE.MeshBasicMaterial).dispose();
       stage.dispose();
     },
   };

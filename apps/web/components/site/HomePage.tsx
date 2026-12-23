@@ -54,9 +54,31 @@ export function HomePage({ lang }: { lang: Lang }) {
                 <IndexList items={c.identity.ctas.map((x) => ({ href: x.href.startsWith('#') ? x.href : x.href, label: x.label, primary: x.primary }))} />
               </nav>
             </div>
-            <div className="site-hero__mark" data-mark-slot="hero" aria-hidden="true">
-              <MarkArt id="mk-hero" upper="polished" lower="brushed" sheen className="site-hero__art" />
-              <span className="site-hero__floor" />
+            {/* The studio: a dark wall, the horizon at the mark's foot and a black mirror floor. The
+                photograph of the mark (rendered by scripts/render-stills.mjs with the 3D scene's own
+                geometry, light and camera) is the first paint; where the 3D mark runs it takes over. */}
+            <div className="site-hero__mark" data-mark-slot="hero" data-mark-fill="0.86" aria-hidden="true">
+              <span className="site-hero__studio">
+                <span className="site-hero__wall" />
+                <span className="site-hero__floor" />
+                <span className="site-hero__horizon" />
+              </span>
+              {/* Phones and small tablets get at most twice the picture's own pixels: past that a
+                  soft photograph gains nothing visible, and on a slow line every byte delays the
+                  first paint (docs/PERFORMANCE.md). */}
+              <picture className="site-mark-poster site-hero__poster">
+                <source media="(max-width: 900px)" srcSet="/images/mark/hero-480.webp 480w, /images/mark/hero-760.webp 760w" sizes="min(93vw, 450px, 60vh)" />
+                <img
+                  src="/images/mark/hero-760.webp"
+                  srcSet="/images/mark/hero-760.webp 760w, /images/mark/hero-1000.webp 1000w, /images/mark/hero.webp 1280w"
+                  sizes="min(705px, 81vh)"
+                  width={1280}
+                  height={1587}
+                  alt=""
+                  fetchPriority="high"
+                  decoding="async"
+                />
+              </picture>
             </div>
           </div>
           <span className="site-hero__scroll" aria-hidden="true">
@@ -266,8 +288,14 @@ export function HomePage({ lang }: { lang: Lang }) {
         <section id={a.evolution} className="site-evolution" data-evolution aria-labelledby="evo-title" data-cv="evolution">
           <div className="site-evolution__sticky site-wrap">
             <SectionLabel index="08">EVOLUTION</SectionLabel>
+            {/* Without 3D, the two facets are photographs (scripts/stills/mark.ts) that the scroll parts
+                along the seam in CSS; with 3D the scene does it and these wait hidden. */}
             <div className="site-evolution__slot" data-mark-slot="evolution" aria-hidden="true">
-              <MarkArt id="mk-evo" upper="polished" lower="brushed" seam className="site-evolution__art" />
+              <div className="site-mark-poster site-evolution__art">
+                <img className="site-evolution__facet site-evolution__facet--upper" src="/images/mark/upper-560.webp" srcSet="/images/mark/upper-560.webp 560w, /images/mark/upper.webp 960w" sizes="min(30vh, 250px)" width={960} height={1012} alt="" loading="lazy" decoding="async" />
+                <img className="site-evolution__facet site-evolution__facet--lower" src="/images/mark/lower-560.webp" srcSet="/images/mark/lower-560.webp 560w, /images/mark/lower.webp 960w" sizes="min(30vh, 250px)" width={960} height={1012} alt="" loading="lazy" decoding="async" />
+                <span className="site-evolution__seam" />
+              </div>
             </div>
             <div className="site-evolution__foot">
               <h2 id="evo-title" className="site-evolution__title">

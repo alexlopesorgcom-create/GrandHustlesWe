@@ -4,8 +4,12 @@
  * and what devices without 3D see. Each scene draws itself in a fixed pose with `?still=<pose>`;
  * the stage is captured on a transparent background and saved as WebP at two widths.
  *
+ * It also makes the covers of the Lab tiles that come from a 3D scene (cover-luxury, cover-automotive,
+ * cover-beverage): the stage composed at 5:4 on the tile's own colour, like the covers that
+ * scripts/render-stills.mjs photographs (the other industries).
+ *
  * Needs the app running (npm run dev, or npm run build && npm run start):
- *   node scripts/lab-posters.mjs [base URL, default http://localhost:3000] [scene id…]
+ *   node scripts/lab-posters.mjs [base URL, default http://localhost:3000] [scene id… | covers]
  * Headless Chromium draws WebGL with SwiftShader, so no GPU is needed.
  */
 import { chromium } from 'playwright';
@@ -24,6 +28,18 @@ const SCENES = [
 ];
 const QUALITY = 0.82;
 
+/**
+ * Tile covers from the 3D scenes. `tile` is the tile surface (the image edge), `pool` the light
+ * behind the object; `fit` scales the stage to the cover's width. Brote draws its own background,
+ * so it is captured opaque, still (reduced motion), and cropped.
+ */
+const COVERS = [
+  { id: 'luxury', path: '/lab/luxury?still=assembled', stage: '.lux__stage', ready: '.lux__stage[data-ready]', tile: '#0d0f14', pool: '#1d2029', fit: 0.86, dy: 0.04 },
+  { id: 'automotive', path: '/lab/automotive?still=front', stage: '.car__stage', ready: '.car__stage[data-ready]', tile: '#0b0c0e', pool: '#181a1f', fit: 1.12, dy: 0.02 },
+  { id: 'beverage', path: '/lab/beverage', stage: '.bev__stage', ready: '.bev__stage[data-mode="3d"]', opaque: true, tile: '#0f1a12', pool: '#0f1a12', fit: 1, dy: 0 },
+];
+const COVER_WIDTHS = [720, 400];
+
 // Everything behind the canvas is page background, drawn by CSS under the image.
 const TRANSPARENT = `
   html, body, .lab-x { background: transparent !important; }
@@ -34,7 +50,7 @@ const TRANSPARENT = `
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });
 try {
   await mkdir(out, { recursive: true });
-  for (const scene of SCENES.filter((s) => !only.length || only.includes(s.id))) {
+  for (const scene of SCENES.filter((s) => (!only.length && !only.includes('covers')) || only.includes(s.id))) {
     for (const pose of scene.poses) {
       // At this size the stages are 660-870 CSS px wide; twice that covers the largest image.
       const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
@@ -72,6 +88,66 @@ try {
         console.log(`${file.slice(root.length + 1)}  ${(bytes.length / 1024).toFixed(0)} KB`);
       }
       if (errors.length) console.warn(`  errors on ${scene.id}/${pose}:\n  ${errors.join('\n  ')}`);
+      await page.close();
+    }
+  }
+  if (!only.length || only.includes('covers')) {
+    for (const cover of COVERS) {
+      const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, reducedMotion: cover.opaque ? 'reduce' : 'no-preference' });
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(String(e)));
+      const sep = cover.path.includes('?') ? '&' : '?';
+      await page.goto(`${base}${cover.path}${sep}quality=high`, { waitUntil: 'networkidle' });
+      const stage = page.locator(cover.stage);
+      await stage.scrollIntoViewIfNeeded();
+      await page.waitForSelector(cover.ready, { timeout: 120_000 });
+      await page.addStyleTag({ content: `${TRANSPARENT}\n${cover.stage} > :not(canvas) { visibility: hidden !important; }` });
+      await page.waitForTimeout(2000);
+      const png = await stage.screenshot({ omitBackground: !cover.opaque, animations: 'disabled' });
+      for (const width of COVER_WIDTHS) {
+        const b64 = await page.evaluate(
+          async ({ src, width, cover, quality }) => {
+            const img = new Image();
+            img.src = src;
+            await img.decode();
+            const c = document.createElement('canvas');
+            c.width = width;
+            c.height = Math.round((width * 4) / 5);
+            const g = c.getContext('2d', { alpha: false });
+            g.imageSmoothingQuality = 'high';
+            // The tile colour with a soft pool of light behind the object.
+            const pool = g.createRadialGradient(c.width / 2, c.height * 0.48, 0, c.width / 2, c.height * 0.48, c.height * 0.8);
+            pool.addColorStop(0, cover.pool);
+            pool.addColorStop(1, cover.tile);
+            g.fillStyle = pool;
+            g.fillRect(0, 0, c.width, c.height);
+            // Opaque stages are cropped to fill; transparent ones are fitted to the width.
+            const scale = cover.opaque ? Math.max(c.width / img.naturalWidth, c.height / img.naturalHeight) : (c.width * cover.fit) / img.naturalWidth;
+            const w = img.naturalWidth * scale;
+            const h = img.naturalHeight * scale;
+            const top = (c.height - h) / 2 + cover.dy * c.height;
+            g.drawImage(img, (c.width - w) / 2, top, w, h);
+            // A stage that ends above the cover's bottom (its own floor) fades into the tile colour.
+            const bottom = top + h;
+            if (!cover.opaque && bottom < c.height) {
+              const fade = g.createLinearGradient(0, bottom - c.height * 0.16, 0, bottom);
+              fade.addColorStop(0, cover.tile + '00');
+              fade.addColorStop(1, cover.tile);
+              g.fillStyle = fade;
+              g.fillRect(0, bottom - c.height * 0.16, c.width, c.height * 0.16);
+              g.fillStyle = cover.tile;
+              g.fillRect(0, bottom - 0.5, c.width, c.height - bottom + 0.5);
+            }
+            return c.toDataURL('image/webp', quality).split(',')[1];
+          },
+          { src: `data:image/png;base64,${png.toString('base64')}`, width, cover, quality: 0.86 },
+        );
+        const file = join(out, `cover-${cover.id}${width === COVER_WIDTHS[0] ? '' : `-${width}`}.webp`);
+        const bytes = Buffer.from(b64, 'base64');
+        await writeFile(file, bytes);
+        console.log(`${file.slice(root.length + 1)}  ${(bytes.length / 1024).toFixed(0)} KB`);
+      }
+      if (errors.length) console.warn(`  errors on cover ${cover.id}:\n  ${errors.join('\n  ')}`);
       await page.close();
     }
   }

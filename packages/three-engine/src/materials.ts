@@ -12,9 +12,17 @@ import * as THREE from 'three';
  * - Side strips for bright edges, a back rim, and one dim electric-blue strip at grazing angles:
  *   SHINOVARE's controlled accent reflection.
  *
+ * `key: 'gradient'` replaces the softbox band with a tall softbox whose light rises smoothly from the
+ * horizon to its top, as product photographers light a logo: a flat polished face then shows a
+ * gradient from graphite to white across its height (the band lights it evenly, so it reads white),
+ * and the gradient slides when the face or the studio tilts.
+ *
  * No HDR download required.
  */
-export function createStudioEnvironment(renderer: THREE.WebGLRenderer, opts: { accent?: number; warmth?: number } = {}): THREE.Texture {
+export function createStudioEnvironment(
+  renderer: THREE.WebGLRenderer,
+  opts: { accent?: number; warmth?: number; key?: 'band' | 'gradient' } = {},
+): THREE.Texture {
   const env = new THREE.Scene();
   const w = opts.warmth ?? 0;
   const room = new THREE.Mesh(
@@ -28,10 +36,11 @@ export function createStudioEnvironment(renderer: THREE.WebGLRenderer, opts: { a
         ground: { value: new THREE.Color(0x8a8f98) },
         key: { value: new THREE.Color(1, 0.98 - w * 0.05, 0.95 - w * 0.12) },
         accent: { value: new THREE.Color(opts.accent ?? 0x3b6cff) },
+        gradient: { value: opts.key === 'gradient' ? 1 : 0 },
       },
       vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: `
-        uniform vec3 top; uniform vec3 mid; uniform vec3 ground; uniform vec3 key; uniform vec3 accent;
+        uniform vec3 top; uniform vec3 mid; uniform vec3 ground; uniform vec3 key; uniform vec3 accent; uniform float gradient;
         varying vec3 vP;
         // 1 between a and b, with soft edges of width s
         float band(float x, float a, float b, float s) { return smoothstep(a - s, a + s, x) * (1.0 - smoothstep(b - s, b + s, x)); }
@@ -42,7 +51,10 @@ export function createStudioEnvironment(renderer: THREE.WebGLRenderer, opts: { a
           // room: dark, with a soft gradient so even empty reflections carry form
           vec3 c = el > 0.0 ? mix(mid, top, smoothstep(0.0, 80.0, el)) : mix(mid, top, smoothstep(0.0, -80.0, el));
           // key softbox above the horizon, brighter towards its top
-          c += key * band(az, -60.0, 60.0, 7.0) * band(el, 3.5, 32.0, 2.5) * mix(1.5, 3.0, smoothstep(3.0, 26.0, el));
+          float softbox = band(az, -60.0, 60.0, 7.0) * band(el, 3.5, 32.0, 2.5) * mix(1.5, 3.0, smoothstep(3.0, 26.0, el));
+          // tall gradient softbox: dark at the horizon, rising to its top edge
+          float tall = band(az, -64.0, 64.0, 12.0) * band(el, -2.0, 46.0, 3.0) * pow(smoothstep(-2.0, 40.0, el), 1.8) * 3.4;
+          c += key * mix(softbox, tall, gradient);
           // grey floor below the horizon, fading towards the ground
           c += ground * band(az, -70.0, 70.0, 14.0) * band(el, -60.0, -3.0, 2.0) * mix(0.16, 0.62, smoothstep(-55.0, -4.0, el));
           // two narrow strips in front: the highlights that slide when the studio turns
@@ -68,7 +80,7 @@ export function createStudioEnvironment(renderer: THREE.WebGLRenderer, opts: { a
 }
 
 /** Canvas texture for carbon-fibre twill and brushed-metal streak maps. */
-function canvasTexture(size: number, draw: (ctx: CanvasRenderingContext2D, s: number) => void, repeat = 1): THREE.CanvasTexture {
+function canvasTexture(size: number, draw: (ctx: CanvasRenderingContext2D, s: number) => void, repeat = 1, colour = false): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = c.height = size;
   draw(c.getContext('2d')!, size);
@@ -76,6 +88,8 @@ function canvasTexture(size: number, draw: (ctx: CanvasRenderingContext2D, s: nu
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(repeat, repeat);
   t.anisotropy = 4;
+  // Colour maps hold sRGB colours; data maps (roughness) stay linear.
+  if (colour) t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 
@@ -88,14 +102,16 @@ export function carbonFiberTexture(): THREE.CanvasTexture {
         for (let x = 0; x < 8; x++) {
           const horizontal = (Math.floor(x / 2) + Math.floor(y / 2)) % 2 === 0;
           const g = horizontal ? ctx.createLinearGradient(x * cell, 0, (x + 1) * cell, 0) : ctx.createLinearGradient(0, y * cell, 0, (y + 1) * cell);
-          g.addColorStop(0, '#1a1c20');
-          g.addColorStop(0.5, '#3a3e45');
-          g.addColorStop(1, '#16181b');
+          // Each tow is a rounded bundle: dark at its edges, a sheen along its crown.
+          g.addColorStop(0, '#0c0d10');
+          g.addColorStop(0.5, '#555a63');
+          g.addColorStop(1, '#0b0c0e');
           ctx.fillStyle = g;
           ctx.fillRect(x * cell, y * cell, cell, cell);
         }
     },
     6,
+    true,
   );
 }
 

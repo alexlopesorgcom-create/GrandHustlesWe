@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ISOTIPO_BOX, ISOTIPO_PATHS, MATERIALS, type MaterialId } from '@shinovare/design-system';
+import { MATERIALS, type MaterialId } from '@shinovare/design-system';
 import { documentMotionReduced } from '@shinovare/motion-engine';
 import type { Lang } from '@/lib/content/site';
-import { MarkArt } from './MarkArt';
 
 /**
  * How long the window keeps the previous material while the new card enters (its entrances take
@@ -10,18 +9,34 @@ import { MarkArt } from './MarkArt';
  */
 const HOLD_MS = 280;
 
+const SIZES = '(max-width: 640px) 96px, 300px';
+const still = (id: MaterialId) => ({
+  src: `/images/materials/${id}-360.webp`,
+  srcSet: `/images/materials/${id}-360.webp 360w, /images/materials/${id}.webp 640w`,
+});
+
+/** The other materials load once the first specimen is on screen, so a sweep never waits. */
+let warmed = false;
+function warmStills() {
+  if (warmed) return;
+  warmed = true;
+  for (const id of Object.keys(MATERIALS) as MaterialId[]) {
+    const img = new Image();
+    img.sizes = SIZES;
+    img.srcset = still(id).srcSet;
+  }
+}
+
 /**
- * Material specimen of a division: the isotipo in that division's material, on a bench with a
- * hairline grid, and the real finish parameters underneath. When the division changes, the new
- * material sweeps across the old one along the seam (CSS; instant with reduced motion).
+ * Material specimen of a division: the isotipo in that division's material, photographed on the
+ * specimen bench (scripts/render-stills.mjs renders it with the 3D engine's own materials and
+ * studio), and the real finish parameters underneath. When the division changes, the new material
+ * sweeps across the old one along the seam (CSS; instant with reduced motion).
  *
- * The specimen stays 2D on purpose: it is not a slot of the 3D scene. The scene draws on a canvas
+ * The specimen is a photograph on purpose, not a slot of the 3D scene: the scene draws on a canvas
  * fixed to the viewport, which would lag a frame behind scrolling and spill out of this chamfered
  * window. The panel that contains it is re-mounted on every selection, so `from` carries the
  * previous material for the sweep.
- *
- * Both materials of a sweep share one silhouette, so they share one shadow, drawn once underneath:
- * the art that the sweep cuts carries no filter, and the blur is never redrawn while it crosses.
  *
  * The two motions take turns: the card enters first, with the previous material still in the window,
  * and the new material sweeps once the card is mostly in place. One motion at a time reads better,
@@ -39,15 +54,15 @@ export function MaterialSpecimen({ material, from, lang }: { material: MaterialI
     const t = window.setTimeout(() => setHeld(false), HOLD_MS);
     return () => window.clearTimeout(t);
   }, [held]);
+  useEffect(warmStills, []);
   const sweeping = change && !held;
   const shown = held ? from! : material;
   return (
     <figure className="site-specimen">
       <div className="site-specimen__window" data-specimen data-material={shown} data-from={sweeping ? from : undefined}>
+        {sweeping ? <img {...still(from!)} sizes={SIZES} width={640} height={768} alt="" decoding="async" className="site-specimen__art site-specimen__art--from" /> : null}
+        <img {...still(shown)} sizes={SIZES} width={640} height={768} alt="" decoding="async" className="site-specimen__art site-specimen__art--to" />
         <span className="site-specimen__marks" aria-hidden="true" />
-        <SpecimenShadow />
-        {sweeping ? <MarkArt id="spec-from" upper={from!} className="site-specimen__art site-specimen__art--from" /> : null}
-        <MarkArt id="spec-to" upper={shown} className="site-specimen__art site-specimen__art--to" />
         {sweeping ? <span className="site-specimen__light" aria-hidden="true" /> : null}
       </div>
       <figcaption className="site-specimen__caption">
@@ -56,29 +71,5 @@ export function MaterialSpecimen({ material, from, lang }: { material: MaterialI
         <span className="site-specimen__finish">{spec.finish[lang]}</span>
       </figcaption>
     </figure>
-  );
-}
-
-/** Same box as MarkArt's (8 units of padding), so the shadow sits exactly under the art. */
-const PAD = 8;
-const VIEW = `${-PAD} ${-PAD} ${ISOTIPO_BOX.width + PAD * 2} ${ISOTIPO_BOX.height + PAD * 2}`;
-
-/** The mark's shadow on the bench: the silhouette blurred and dropped, without the silhouette. */
-function SpecimenShadow() {
-  return (
-    <svg className="site-specimen__shadow" viewBox={VIEW} aria-hidden="true" focusable="false">
-      <defs>
-        <filter id="spec-shadow" x="-40%" y="-30%" width="180%" height="190%" colorInterpolationFilters="sRGB">
-          <feGaussianBlur in="SourceAlpha" stdDeviation="7.8" />
-          <feOffset dy="12.7" result="drop" />
-          <feFlood floodColor="#000" floodOpacity="0.6" />
-          <feComposite in2="drop" operator="in" />
-        </filter>
-      </defs>
-      <g filter="url(#spec-shadow)">
-        <path d={ISOTIPO_PATHS.upper} />
-        <path d={ISOTIPO_PATHS.lower} />
-      </g>
-    </svg>
   );
 }
