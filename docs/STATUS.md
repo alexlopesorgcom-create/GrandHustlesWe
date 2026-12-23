@@ -1,6 +1,6 @@
 # Estado del proyecto — funciones reales, pendientes y bloqueos
 
-Fecha: 2026-12-22 · Rama: `claude/shinovare-project-genesis-ulsneq`
+Fecha: 2026-12-23 · Rama: `claude/shinovare-project-genesis-ulsneq`
 
 ## Estados
 
@@ -14,12 +14,12 @@ Se usan solo los cinco de la directiva, sin mezclarlos:
 | **PENDIENTE DE CREDENCIALES** | El código está listo y no puede funcionar de verdad sin claves o cuentas de terceros |
 | **PLANIFICADO** | Diseñado o descrito; sin código funcional |
 
-## 05 · Página corporativa (`/`, `/en`)
+## 05 · Página corporativa (`/en`, `/es`; `/` lleva a `/en`)
 
 | Función | Estado |
 |---|---|
 | GENESIS: intro con isotipo de partículas, que se salta (botón o Escape), no aparece con movimiento reducido y como máximo una vez al día | IMPLEMENTADO Y PROBADO |
-| IDENTITY: «BEYOND THE ORDINARY.» / «INTELLIGENCE · INNOVATION · EVOLUTION» | IMPLEMENTADO Y PROBADO |
+| IDENTITY: «Beyond the *ordinary.*» / «INTELLIGENCE · INNOVATION · EVOLUTION» | IMPLEMENTADO Y PROBADO |
 | DIGITAL WORLD: once divisiones, cada una con su demostración y su estado real, manejables con teclado | IMPLEMENTADO Y PROBADO |
 | SHOWCASE: etiquetas Proyecto real, Prototipo y Concepto; **ningún cliente, testimonio ni cifra inventados** | IMPLEMENTADO Y PROBADO |
 | EXPERIENCE LAB e índice `/lab` | IMPLEMENTADO Y PROBADO |
@@ -39,6 +39,12 @@ Se usan solo los cinco de la directiva, sin mezclarlos:
 | Animaciones de la renovación: cortes de los títulos, barrido de la muestra, pósteres, acercamiento de las portadas del Lab, cifras del estimador y Evolución con el desplazamiento (las dos piezas fotografiadas se separan por la costura) | IMPLEMENTADO, PENDIENTE DE PRUEBAS: revisadas en capturas de Chromium; ninguna prueba automática compara su aspecto, y faltan Safari, Firefox y teléfonos reales |
 | Marca 3D persistente: un lienzo para el hero y Evolución, que gira con un toque; en el hero, con su reflejo y su sombra en el suelo, igual que la fotografía a la que sustituye | IMPLEMENTADO, PENDIENTE DE PRUEBAS: las pruebas automáticas cubren la fotografía; el 3D solo se ha visto en Chromium con WebGL por software (`?quality=high`) |
 | Versión en inglés completa | IMPLEMENTADO Y PROBADO |
+| El inglés como versión principal: `/` lleva a `/en` (307, con la consulta intacta), la portada en español pasa a `/es`, `x-default` apunta a `/en`, los nombres accesibles del menú están traducidos y la página 404 está primero en inglés | IMPLEMENTADO Y PROBADO: E2E comprueba la redirección, el idioma de cada portada, los enlaces de idioma, los nombres del menú y la imagen para compartir, también contra el Preview |
+| Acabado editorial: titulares en serif (Instrument Serif) con la frase final en cursiva en la portada, `/lab` y `/signature`; un único botón principal en la barra («Start a project» / «Crear un proyecto»); el nombre SHINOVARE a todo lo ancho al final del pie | IMPLEMENTADO Y PROBADO en Chromium: E2E comprueba los textos del hero y `audit-ui` no encuentra problemas. El aspecto se revisó en capturas de escritorio y de teléfono. Faltan Safari, Firefox y teléfonos reales |
+| Luz de estudio: dos focos sobre la marca y polvo que flota en su luz (Canvas 2D), en el hero y en Evolución; el puntero remueve el polvo | IMPLEMENTADO, PENDIENTE DE PRUEBAS: pruebas unitarias de la geometría de los haces y de la caja del polvo. A mano en Chromium: cada capa de polvo solo se mueve con su escena en pantalla, y con movimiento reducido queda un fotograma fijo. Faltan GPU reales, Safari y teléfonos reales |
+| Evolución: la frase se enciende palabra a palabra con el desplazamiento, y el nombre del pie sube al entrar | IMPLEMENTADO, PENDIENTE DE PRUEBAS: revisado en capturas en Chromium; con movimiento reducido las palabras se quedan encendidas. Donde el navegador no tiene `animation-timeline`, la frase se ve entera y sin animación |
+| Imagen para compartir el enlace (1200 × 630, `scripts/capture-og.mjs`), con la dirección pública del propio despliegue | IMPLEMENTADO Y PROBADO: E2E comprueba que la etiqueta existe y que la imagen responde 200 |
+| Barra superior con cristal esmerilado al desplazarse. Antes de `48e475c` la compilación dejaba solo `-webkit-backdrop-filter`, que Chrome ignora, y los titulares se veían a través de la barra | IMPLEMENTADO Y PROBADO: una prueba unitaria impide volver a escribir la propiedad prefijada después de la estándar. Comprobado en la hoja servida por el Preview y en capturas |
 | Escena 3D en GPU reales | IMPLEMENTADO, PENDIENTE DE PRUEBAS (ver [PERFORMANCE.md](PERFORMANCE.md)) |
 
 Estados de las divisiones, tal como los muestra el sitio:
@@ -247,7 +253,8 @@ Sección 21 de la directiva.
 |---|---|
 | Base de datos Neon gratuita, solo para Preview | Instalada desde el Marketplace de Vercel en el equipo Grand Hustles; conectada solo al Preview de `shinovare-genesis`. Costo: $0 |
 | Preview público con el enlace | Publicado ([DEPLOYMENT.md](DEPLOYMENT.md)) |
-| Un único despliegue inicial de producción, con `--prod --skip-domain`, sin dominios ni datos de producción y protegido | Hecho una vez porque Vercel lo exige en un proyecto nuevo. Falló en la compilación y se eliminó. **No queda ningún despliegue de producción ni hay permiso para otro** |
+| Un único despliegue inicial de producción, con `--prod --skip-domain`, sin dominios ni datos de producción y protegido | Hecho una vez porque Vercel lo exige en un proyecto nuevo. Falló en la compilación y se eliminó |
+| Publicar en producción el código `a11a933` y después el `258dcbe` | Hecho el 2026-12-22, cada uno con su autorización expresa ([DEPLOYMENT.md](DEPLOYMENT.md#producción)). La producción sirve `258dcbe`. **Cada despliegue de producción nuevo necesita otra autorización**: el inglés como versión principal y el acabado editorial solo están en el Preview |
 
 ### Pendientes
 

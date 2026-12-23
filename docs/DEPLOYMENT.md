@@ -1,6 +1,6 @@
 # Despliegue de Preview en Vercel
 
-Fecha: 2026-12-23 · Rama: `claude/shinovare-project-genesis-ulsneq` · Preview: `f64d9c0` · Producción: `258dcbe`
+Fecha: 2026-12-23 · Rama: `claude/shinovare-project-genesis-ulsneq` · Preview: `48e475c` · Producción: `258dcbe`
 
 ## Enlace
 
@@ -58,7 +58,9 @@ Al instalar Neon se aceptaron, para el equipo, los términos del Marketplace de 
 
 | Despliegue | Código | Estado |
 |---|---|---|
-| `dpl_6939UgdUkpXUMFNSJMJwfAVnRBs1` | `f64d9c0` | **Actual**: el alias apunta aquí. Trae el rediseño «Estudio de materiales» y Brote en 3D, que **no están en producción** |
+| `dpl_FmpT1hhDXBkVcFVBE3piARLae5Kw` | `48e475c` | **Actual**: el alias apunta aquí. Abre en inglés y trae el acabado editorial con la luz de estudio, que **no están en producción** |
+| `dpl_EjruBsF4sXAccfdqQrb7aCwU8u39` | `1f61251` | Anterior. Sigue en su propia URL. Primer Preview del acabado editorial. En Chrome la barra superior no tenía cristal esmerilado, igual que en las versiones anteriores y en la producción, y los titulares se veían a través de ella (corregido en `48e475c`) |
+| `dpl_6939UgdUkpXUMFNSJMJwfAVnRBs1` | `f64d9c0` | Anterior. Sigue en su propia URL. Trae el rediseño «Estudio de materiales» y Brote en 3D, que **no están en producción** |
 | `dpl_6ywcjwknedKNx19daLihTham2w8e` | `afe14d7` | Anterior. Sigue en su propia URL. Primer Preview del rediseño. Su marca en 3D pasaba a gris plomo durante la mitad del vaivén, y siempre en el teléfono (corregido en `f64d9c0`) |
 | `dpl_AMNZqiqYPsaDAmHw3acvHHnoH3jz` | `c8502c0` | Anterior. Sigue en su propia URL. Trae Brote en 3D, que **no está en producción** |
 | `dpl_5ixYopUwH2fkNECauRnBfqeCKoTe` | `258dcbe` | Anterior. Sigue en su propia URL. Es el mismo código que la producción actual |
@@ -109,7 +111,28 @@ subida: importan Vitest, y `next build` revisa los tipos de todo lo que incluye 
 `npm run build` en local no lo detecta, porque allí Vitest sí está instalado. `npm run typecheck`
 revisa esas pruebas desde el tsconfig de la raíz.
 
-## Verificación del Preview actual (2026-12-23, código `f64d9c0`)
+## Verificación del Preview actual (2026-12-23, código `48e475c`)
+
+| Comprobación | Resultado |
+|---|---|
+| Alias | Apunta a `dpl_FmpT1hhDXBkVcFVBE3piARLae5Kw`, según la API de Vercel. El de producción sigue en `dpl_9ZX7DArJx7RFVs9QbdmLPgXCjLKU` |
+| `/` | 307 a `/en`, con la consulta intacta (`/?intro=0` → `/en?intro=0`) |
+| `/en`, `/es`, `/lab`, `/en/lab`, `/signature`, `/en/signature`, `/lab/flora`, `/control/login`, `/api/health` y `/og/shinovare.jpg` | 200 |
+| `/en` y `/es` | `lang` correcto. La URL canónica, `x-default` (`/en`) y la imagen para compartir usan la dirección del propio Preview |
+| Hoja de estilos servida | La regla de la barra lleva `backdrop-filter` además de `-webkit-backdrop-filter` |
+| Pruebas del sitio, con el mismo comando que en la verificación anterior | **21 de 21** superadas (1,8 min) |
+| Portada con la fotografía y con el 3D forzado, Divisiones, Evolución con el 3D, pie y portada en un teléfono de 390 × 844, en Chromium con GPU por software | Se ven como se esperaba. La consola no registra errores, tampoco de la CSP |
+
+- En local, contra `next start` con el mismo código: tipos, 190 pruebas unitarias, 95 de 95 E2E,
+  `audit-ui` sin problemas y una pasada de la medición de rendimiento ([PERFORMANCE.md](PERFORMANCE.md)).
+- Como antes, no se repitieron contra el Preview las pruebas que escriben en su base de datos.
+- Esta versión no cambia las sesiones ni la seguridad. Del servidor solo añade la redirección de
+  `/`, así que no se repitieron las comprobaciones de cabeceras, cookies y API.
+- Una pasada completa de E2E justo después de otra puede fallar en el inicio de sesión: el límite de
+  10 inicios cada 10 minutos se guarda en la memoria del servidor y `reuseExistingServer` lo
+  conserva entre pasadas. Con el servidor recién arrancado pasan las 95.
+
+## Verificación anterior (2026-12-23, código `f64d9c0`)
 
 | Comprobación | Resultado |
 |---|---|

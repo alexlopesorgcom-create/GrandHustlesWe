@@ -12,6 +12,57 @@ se midió, cómo, y lo que todavía no se ha medido.
 | CLS (desplazamiento de diseño) | ≤ 0.1 |
 | Animación | cerca de 60 FPS en dispositivos compatibles |
 
+## Medición de laboratorio del 2026-12-23 · inglés principal y acabado editorial
+
+Tanda posterior al acabado editorial: titulares en serif, la luz de estudio (dos focos y polvo en
+Canvas 2D) en el hero y en Evolución, la fuente serif precargada y la barra con su cristal
+esmerilado ya activo en Chrome.
+
+- **Herramienta y entorno:** los mismos que en la medición del 2026-12-12 (más abajo). Una sola
+  pasada por página (`--runs=1`).
+- **Inicio se mide ahora en `/en`**, porque `/` redirige allí: es la página a la que llega el
+  visitante.
+- **Datos crudos:** [`evidence/performance/performance-2026-12-23-48e475c.json`](../evidence/performance/performance-2026-12-23-48e475c.json).
+- **Código medido:** commit `48e475c`.
+
+| Perfil | Página | LCP | CLS | INP (lab) | TBT | FPS al desplazar | Fotograma p95 |
+|---|---|---|---|---|---|---|---|
+| Escritorio | Inicio (`/en`) | 236 ms | 0 | 72 ms | 132 ms | 59.9 | 16.7 ms |
+| Escritorio | Inicio · 3D forzado (`?quality=high`) | 180 ms | 0 | 96 ms | 1 790 ms | 59.9 | 50.0 ms |
+| Escritorio | Atelier Flora | 212 ms | 0 | 40 ms | 0 ms | 59.9 | 16.7 ms |
+| Escritorio | SIGNATURE | 184 ms | 0 | 24 ms | 54 ms | 59.9 | 16.8 ms |
+| Escritorio | Experience Lab | 144 ms | 0 | — | 0 ms | 59.9 | 16.8 ms |
+| Escritorio | Lab · Brote | 156 ms | 0 | 32 ms | 14 ms | 59.9 | 16.7 ms |
+| Escritorio | Brote · 3D forzado | 156 ms | 0 | 736 ms | 6 198 ms | 3.3 | 316.8 ms |
+| Escritorio | Control · acceso | 180 ms | 0 | 16 ms | 3 ms | 59.9 | 16.7 ms |
+| Teléfono | Inicio (`/en`) | 1 128 ms | 0.001 | 88 ms | 598 ms | 59.9 | 16.8 ms |
+| Teléfono | Inicio · 3D forzado | 1 136 ms | 0.001 | 104 ms | 2 454 ms | 10.0 | 133.4 ms |
+| Teléfono | Atelier Flora | 1 348 ms | 0.025 | 144 ms | 299 ms | 59.9 | 16.8 ms |
+| Teléfono | SIGNATURE | 1 108 ms | 0.013 | 48 ms | 358 ms | 59.9 | 16.7 ms |
+| Teléfono | Experience Lab | 952 ms | 0.001 | — | 165 ms | 59.9 | 16.8 ms |
+| Teléfono | Lab · Brote | 1 024 ms | 0.002 | 88 ms | 256 ms | 59.9 | 16.7 ms |
+| Teléfono | Brote · 3D forzado | 988 ms | 0.002 | 1 016 ms | 7 639 ms | 2.6 | 483.3 ms |
+| Teléfono | Control · acceso | 916 ms | 0.03 | 24 ms | 108 ms | 59.9 | 16.7 ms |
+
+**Lectura:**
+
+- **Todas las páginas cumplen LCP, CLS e INP**, salvo Brote con el 3D forzado, el mismo peor caso
+  de las tandas anteriores.
+- **Inicio en el teléfono pierde algo de margen.** El LCP sube de 968 ms (tanda de `def9fc7`) a
+  1 128 ms, y el TBT, de 369 a 598 ms. Una pasada anterior con el mismo código, antes de corregir la
+  barra, dio 1 092 ms y 474 ms: la variación entre pasadas sueltas es grande. La causa no se ha
+  aislado. Posibles causas: la fuente serif, ahora precargada, comparte con la foto la línea lenta del
+  perfil, y la luz de estudio dibuja sus haces y el primer polvo al abrir la página. El TBT no es un
+  objetivo de la directiva, y el INP sigue en 88 ms.
+- **La barra esmerilada no baja los FPS al desplazarse** en este entorno: 59,9 FPS, con un fotograma
+  p95 de 16,7 ms en escritorio y de 16,8 ms en el teléfono.
+- **El 3D forzado en el teléfono da 10 FPS** (12 en las dos tandas anteriores). Sigue siendo el peor
+  caso con GPU por software, y la portada no ejecuta el 3D en ese modo
+  ([DECISIONS.md](DECISIONS.md#d-15)).
+- **El polvo solo se dibuja con su escena en pantalla.** Comprobado en Chromium: el contenido del
+  lienzo deja de cambiar cuando su escena sale de la vista y vuelve a cambiar al volver.
+- **Con una GPU real, Safari o un teléfono real no se ha medido:** PENDIENTE DE PRUEBAS.
+
 ## Medición de laboratorio del 2026-12-23 · rediseño «Estudio de materiales»
 
 Tanda posterior al rediseño: la marca del hero, sus dos piezas, las muestras de material y las
