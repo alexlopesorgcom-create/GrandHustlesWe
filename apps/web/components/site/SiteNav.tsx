@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Wordmark } from '@shinovare/design-system/react';
 import type { SiteCopy } from '@/lib/content/site';
 
-export function SiteNav({ copy, anchors, home }: { copy: SiteCopy['nav']; anchors: { divisions: string; work: string; lab: string; plans: string; contact: string }; home: string }) {
+/** `cta` labels the one primary action in the bar: it opens the contact section. */
+export function SiteNav({ copy, anchors, home, cta }: { copy: SiteCopy['nav']; anchors: { divisions: string; work: string; lab: string; plans: string; contact: string }; home: string; cta?: string }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState<string | null>(null);
@@ -64,10 +65,10 @@ export function SiteNav({ copy, anchors, home }: { copy: SiteCopy['nav']; anchor
       </a>
       <span className="site-nav__progress" aria-hidden="true" />
       <div className="site-wrap site-nav__inner">
-        <a className="site-nav__brand" href={home} aria-label="SHINOVARE GROUP — inicio">
+        <a className="site-nav__brand" href={home} aria-label={copy.home}>
           <Wordmark size={13} />
         </a>
-        <nav aria-label="Principal">
+        <nav aria-label={copy.label}>
           <ul className="site-nav__links" id="site-menu">
             {links.map(([label, href, id]) => (
               <li key={href}>
@@ -87,9 +88,14 @@ export function SiteNav({ copy, anchors, home }: { copy: SiteCopy['nav']; anchor
           >
             {copy.language === 'English' ? 'EN' : 'ES'}
           </a>
-          <a className="shv-btn site-nav__control" data-variant="secondary" data-size="s" href="/control">
-            <span className="shv-btn__face">{copy.control}</span>
+          <a className="site-nav__link site-nav__control" href="/control" hrefLang="es">
+            {copy.control}
           </a>
+          {cta ? (
+            <a className="shv-btn site-nav__cta" data-variant="primary" data-size="s" href={`${home}#${anchors.contact}`}>
+              <span className="shv-btn__face">{cta}</span>
+            </a>
+          ) : null}
           <button
             ref={menuButton}
             type="button"

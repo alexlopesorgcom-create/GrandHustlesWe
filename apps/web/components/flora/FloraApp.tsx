@@ -479,7 +479,7 @@ export function FloraApp({
           <footer className="flora-footer">
             <p>{content.footerNote}</p>
             <p>
-              Tecnología <a href="/">SHINOVARE</a> · El contenido de esta página se edita desde <a href="/control">SHINOVARE Control</a>.
+              Tecnología <a href="/es">SHINOVARE</a> · El contenido de esta página se edita desde <a href="/control">SHINOVARE Control</a>.
             </p>
           </footer>
         </>

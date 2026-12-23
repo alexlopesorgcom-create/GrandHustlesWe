@@ -23,6 +23,12 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   images: { formats: ['image/avif', 'image/webp'] },
   experimental: { globalNotFound: true },
+  // The site opens in English: the root sends visitors to /en (the query string passes through).
+  // The Spanish home lives at /es; the other Spanish pages keep their paths. Temporary (307), so the
+  // default language can change later without browsers having cached the redirect.
+  async redirects() {
+    return [{ source: '/', destination: '/en', permanent: false }];
+  },
 };
 
 export default nextConfig;

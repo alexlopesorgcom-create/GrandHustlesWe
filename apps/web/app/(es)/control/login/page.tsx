@@ -27,7 +27,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <main className="ctl-login" data-embed={sp.embed === '1' || undefined}>
       <div className="ctl-login__panel">
-        <a href="/" className="ctl-brand" aria-label="SHINOVARE Control — ir al sitio principal">
+        <a href="/es" className="ctl-brand" aria-label="SHINOVARE Control — ir al sitio principal">
           <Isotipo size={28} />
           <span>
             SHINOVARE <b>Control</b>

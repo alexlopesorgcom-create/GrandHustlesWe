@@ -23,7 +23,7 @@ async function internalLinks(page: Page): Promise<string[]> {
 test('inicio: la intro se puede saltar y las ocho escenas están presentes', async ({ page }) => {
   const w = watchErrors(page);
   // quality=high forces the 3D path even where WebGL only runs in software (headless CI).
-  await page.goto('/?intro=1&quality=high');
+  await page.goto('/es?intro=1&quality=high');
   const html = page.locator('html');
   const played = (await html.getAttribute('data-intro')) === 'play';
   if (played) {
@@ -33,8 +33,8 @@ test('inicio: la intro se puede saltar y las ocho escenas están presentes', asy
   } else {
     test.info().annotations.push({ type: 'intro', description: 'La intro no se reprodujo (sin WebGL en este navegador): se comprueba la versión estática.' });
   }
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('BEYOND THE');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('ORDINARY.');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Beyond the');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('ordinary.');
   await expect(page.getByText('INTELLIGENCE · INNOVATION · EVOLUTION').first()).toBeVisible();
   for (const id of ['identidad', 'divisiones', 'trabajo', 'lab', 'planes', 'contacto', 'evolucion']) {
     await expect(page.locator(`#${id}`), `escena #${id}`).toHaveCount(1);
@@ -45,7 +45,7 @@ test('inicio: la intro se puede saltar y las ocho escenas están presentes', asy
 test('inicio: la intro no se reproduce con movimiento reducido', async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   const page = await context.newPage();
-  await page.goto('/?intro=1');
+  await page.goto('/es?intro=1');
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
   await expect(page.locator('html')).not.toHaveAttribute('data-intro', 'play');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -53,7 +53,7 @@ test('inicio: la intro no se reproduce con movimiento reducido', async ({ browse
 });
 
 test('digital world: once divisiones con teclado y estado real', async ({ page }) => {
-  await page.goto('/?intro=0#divisiones');
+  await page.goto('/es?intro=0#divisiones');
   const tabs = page.getByRole('tablist', { name: 'Divisiones de SHINOVARE' }).getByRole('tab');
   await expect(tabs).toHaveCount(11);
   await tabs.first().focus();
@@ -68,7 +68,7 @@ test('digital world: once divisiones con teclado y estado real', async ({ page }
 });
 
 test('digital world: la muestra enseña el material de cada división con sus parámetros reales', async ({ page }) => {
-  await page.goto('/?intro=0#divisiones');
+  await page.goto('/es?intro=0#divisiones');
   const tabs = page.getByRole('tablist', { name: 'Divisiones de SHINOVARE' }).getByRole('tab');
   const specimen = page.getByRole('tabpanel').getByRole('figure').filter({ hasText: 'Material' });
   // Studio is ceramic; Control is brushed platinum. The numbers are the 3D material's own values.
@@ -85,7 +85,7 @@ test('digital world: la muestra enseña el material de cada división con sus pa
 });
 
 test('inicio: el menú marca la sección que se está leyendo', async ({ page }) => {
-  await page.goto('/?intro=0');
+  await page.goto('/es?intro=0');
   const nav = page.getByRole('navigation', { name: 'Principal' });
   const goTo = (id: string) => page.evaluate((id) => document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' }), id);
   await goTo('lab');
@@ -96,7 +96,7 @@ test('inicio: el menú marca la sección que se está leyendo', async ({ page })
 });
 
 test('trabajo: la comparación se mueve con el teclado y anuncia su posición', async ({ page }) => {
-  await page.goto('/?intro=0#trabajo');
+  await page.goto('/es?intro=0#trabajo');
   const slider = page.getByRole('slider', { name: 'Genérico frente a SIGNATURE' });
   await expect(slider).toHaveAttribute('aria-valuetext', '50% SHINOVARE SIGNATURE');
   await slider.focus();
@@ -109,7 +109,7 @@ test('inicio: con movimiento reducido no queda nada animándose y la marca se qu
   const page = await context.newPage();
   const w = watchErrors(page);
   // quality=high would force the 3D scene; reduced motion still wins.
-  await page.goto('/?quality=high');
+  await page.goto('/es?quality=high');
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
   // Walk the page so every reveal, poster and scroll scene has been on screen once.
   for (const id of ['divisiones', 'trabajo', 'lab', 'planes', 'contacto', 'evolucion']) {
@@ -140,7 +140,7 @@ test('inicio: un salto a una sección aterriza en ella, también antes de que se
   // that window open long enough to jump inside it.
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  await page.goto('/?intro=0', { waitUntil: 'domcontentloaded' });
+  await page.goto('/es?intro=0', { waitUntil: 'domcontentloaded' });
   // An in-page link, as the menu has (on phones the menu's own links sit in a closed panel).
   const jump = (id: string) =>
     page.evaluate((id) => {
@@ -164,7 +164,7 @@ test('inicio: un salto a una sección aterriza en ella, también antes de que se
 });
 
 test('inicio: lo que sale de pantalla deja de animarse y sigue al volver', async ({ page }) => {
-  await page.goto('/?intro=0');
+  await page.goto('/es?intro=0');
   // Wait for the sections below the hero to be laid out, so their animations exist.
   await expect(page.locator('main [data-cv]:not([data-cv-done])')).toHaveCount(0);
   const poster = page.locator('.control-poster');
@@ -191,7 +191,7 @@ test('inicio: lo que sale de pantalla deja de animarse y sigue al volver', async
 });
 
 test('trabajo: el póster de Control mantiene el contraste en todo su ciclo', async ({ page }) => {
-  await page.goto('/?intro=0');
+  await page.goto('/es?intro=0');
   const poster = page.locator('.control-poster');
   await poster.scrollIntoViewIfNeeded();
   await expect(poster).toHaveAttribute('data-playing', '');
@@ -224,7 +224,7 @@ test('trabajo: el póster de Control mantiene el contraste en todo su ciclo', as
 
 test('trabajo: el póster de Atelier Flora llega con el envoltorio y dibuja el ramo al acercarse', async ({ page }) => {
   const w = watchErrors(page);
-  await page.goto('/?intro=0');
+  await page.goto('/es?intro=0');
   const poster = page.locator('.flora-poster');
   // The HTML carries the wrap alone, which is also the first frame of the animation.
   await expect(poster.locator('.flora-poster__art')).toHaveCount(1);
@@ -237,7 +237,7 @@ test('trabajo: el póster de Atelier Flora llega con el envoltorio y dibuja el r
 
 test('sin enlaces rotos en el sitio, el Lab y la guía (ES y EN)', async ({ page, request }) => {
   const seen = new Set<string>();
-  for (const start of ['/', '/en', '/lab', '/en/lab', '/signature', '/en/signature']) {
+  for (const start of ['/', '/es', '/en', '/lab', '/en/lab', '/signature', '/en/signature']) {
     await page.goto(`${start}${start.includes('?') ? '&' : '?'}intro=0`);
     for (const path of await internalLinks(page)) seen.add(path);
   }
@@ -421,7 +421,7 @@ test('pie de página: la preferencia de movimiento se guarda', async ({ page }) 
 
 test('contacto: el mensaje describe lo que pasó realmente con la solicitud', async ({ page }) => {
   const w = watchErrors(page, [/status of 429/]);
-  await page.goto('/?intro=0#contacto');
+  await page.goto('/es?intro=0#contacto');
   const form = page.locator('#contacto form');
 
   // Validation happens in the browser first: nothing is sent and no request of the hourly quota is spent.
@@ -459,4 +459,23 @@ test('contacto: el mensaje describe lo que pasó realmente con la solicitud', as
   if (body.notification === 'not_configured') await expect(status).toContainText('El aviso por correo no está configurado');
   if (!body.persistent) await expect(status).toContainText('base de datos temporal');
   w.expectNone();
+});
+
+test('la raíz abre la versión en inglés; la portada en español está en /es', async ({ page, request }) => {
+  const res = await request.get('/?intro=0', { maxRedirects: 0 });
+  expect(res.status()).toBe(307);
+  expect(res.headers()['location']).toMatch(/\/en\?intro=0$/);
+  await page.goto('/?intro=0');
+  await expect(page).toHaveURL(/\/en\?intro=0$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('link', { name: 'ES — View in Spanish' })).toHaveAttribute('href', '/es');
+  // The bar speaks English too, and a shared link shows the hero's picture.
+  await expect(page.getByRole('navigation', { name: 'Main', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'SHINOVARE GROUP — home' })).toBeVisible();
+  const og = await page.locator('meta[property="og:image"]').getAttribute('content');
+  expect(og).toMatch(/\/og\/shinovare\.jpg$/);
+  expect((await request.get(new URL(og!).pathname)).status()).toBe(200);
+  await page.goto('/es?intro=0');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+  await expect(page.getByRole('link', { name: 'EN — Ver en inglés' })).toHaveAttribute('href', '/en');
 });

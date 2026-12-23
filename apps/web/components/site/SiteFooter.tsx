@@ -1,11 +1,11 @@
 import { Isotipo } from '@shinovare/design-system/react';
-import { SITE, type Lang } from '@/lib/content/site';
+import { HOME, SITE, type Lang } from '@/lib/content/site';
 import { FooterControls } from './FooterControls';
 
 /** Shared footer for the corporate site and its sub-pages (/lab, /signature and their /en twins). */
 export function SiteFooter({ lang, languageHref }: { lang: Lang; languageHref?: string }) {
   const c = SITE[lang];
-  const home = lang === 'es' ? '/' : '/en';
+  const home = HOME[lang];
   const prefix = lang === 'es' ? '' : '/en';
   return (
     <footer className="site-footer">
@@ -47,6 +47,10 @@ export function SiteFooter({ lang, languageHref }: { lang: Lang; languageHref?: 
           <span>INTELLIGENCE · INNOVATION · EVOLUTION</span>
         </div>
       </div>
+      {/* The name, engraved across the whole width: decoration, the brand is already named above. */}
+      <p className="site-footer__mark" aria-hidden="true">
+        SHINOVARE
+      </p>
     </footer>
   );
 }

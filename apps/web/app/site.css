@@ -146,6 +146,18 @@ html[data-motion='reduced'] [data-reveal] {
   .site-nav__actions .site-nav__control {
     display: none;
   }
+  /* The language link stays a small link in the bar, not a row of the menu. */
+  .site-nav__actions .site-nav__link {
+    display: inline-block;
+    padding: 10px 2px;
+    font-size: 0.75rem;
+    border-bottom: 0;
+  }
+}
+@media (max-width: 560px) {
+  .site-nav__cta {
+    display: none;
+  }
 }
 
 /* ───────────── 3D stage (fixed, behind content) ───────────── */
@@ -289,19 +301,25 @@ html[data-intro='play'] body {
   gap: clamp(20px, 3.2vh, 36px);
   position: relative;
 }
+/* The title is set like a magazine cover: the editorial serif, the second line in its italic and
+   stepped in. A grid, so the lines' padding and negative margins cancel exactly (no collapsing). */
 .site-hero__title {
   margin: 0;
-  font-weight: 300;
-  font-size: clamp(2.5rem, 6.3vw, 8.25rem);
-  line-height: 0.92;
-  letter-spacing: -0.035em;
-  font-variation-settings: 'wdth' 112;
-  font-stretch: 112%;
-  text-wrap: balance;
+  display: grid;
+  justify-items: start;
+  font-family: var(--shv-font-editorial);
+  font-weight: 400;
+  font-size: clamp(3.4rem, 9.4vw, 11.25rem);
+  line-height: 0.86;
+  letter-spacing: -0.02em;
 }
+/* The metal fill is clipped to each line's box: the padding gives the descenders and the italic's
+   overhang room inside it, and the margins take that room back from the layout. */
 .site-hero__line {
   display: block;
   white-space: nowrap;
+  padding: 0.06em 0.14em 0.2em 0.02em;
+  margin: -0.06em -0.14em -0.2em -0.02em;
   background: linear-gradient(
     calc(var(--seam) + 90deg),
     var(--shv-platinum-50) 0%,
@@ -315,9 +333,9 @@ html[data-intro='play'] body {
   color: transparent;
 }
 .site-hero__line + .site-hero__line {
-  font-weight: 600;
-  font-variation-settings: 'wdth' 125;
-  font-stretch: 125%;
+  font-style: italic;
+  margin-inline-start: 0.5em;
+  letter-spacing: -0.01em;
 }
 .site-hero__pillars {
   margin: 0;
@@ -449,6 +467,9 @@ html[data-mark3d] [data-mark-slot] > .site-mark-poster {
     order: -1;
     justify-self: center;
   }
+  .site-hero__title {
+    font-size: clamp(3.4rem, 18.5vw, 7.5rem);
+  }
   .site-hero__scroll {
     display: none;
   }
@@ -513,13 +534,17 @@ html:has(.site-main > [data-cv]:not([data-cv-done])) {
 }
 .site-section__title {
   margin: 14px 0 0;
+  font-family: var(--shv-font-editorial);
   font-weight: 400;
-  font-size: var(--shv-type-display-m);
-  line-height: 1;
-  letter-spacing: -0.025em;
-  font-variation-settings: 'wdth' 106;
+  font-size: clamp(2.6rem, 5vw, 5.1rem);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
   text-wrap: balance;
   color: var(--ink-strong);
+}
+.site-section__title em {
+  font-style: italic;
+  color: var(--shv-platinum-200);
 }
 .site-section__lede {
   margin: 0;
@@ -632,11 +657,11 @@ html:has(.site-main > [data-cv]:not([data-cv-done])) {
 }
 .site-world__title {
   margin: 0;
+  font-family: var(--shv-font-editorial);
   font-weight: 400;
-  font-size: clamp(2.2rem, 4.4vw, 4rem);
+  font-size: clamp(2.5rem, 4.8vw, 4.4rem);
   line-height: 0.95;
-  letter-spacing: -0.03em;
-  font-variation-settings: 'wdth' 118;
+  letter-spacing: -0.015em;
   color: var(--ink-strong);
 }
 .site-world__identity {
@@ -873,11 +898,11 @@ html:has(.site-main > [data-cv]:not([data-cv-done])) {
 }
 .site-work__title {
   margin: 0 0 6px;
+  font-family: var(--shv-font-editorial);
   font-weight: 400;
-  font-size: clamp(2rem, 4vw, 3.4rem);
-  letter-spacing: -0.03em;
+  font-size: clamp(2.4rem, 4.4vw, 4rem);
+  letter-spacing: -0.015em;
   line-height: 1;
-  font-variation-settings: 'wdth' 112;
   color: var(--ink-strong);
 }
 .site-work__kind {
@@ -1044,10 +1069,11 @@ a.site-lab__tile:focus-visible {
 }
 .site-lab__name {
   margin: 0;
-  font-size: 1.6rem;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  font-variation-settings: 'wdth' 110;
+  font-family: var(--shv-font-editorial);
+  font-size: 2.05rem;
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
 }
 .site-lab__line {
   margin: 4px 0 0;
@@ -1360,12 +1386,13 @@ a.site-lab__tile:hover .site-lab__open {
 .site-evolution__title {
   margin: 0;
   text-align: center;
-  font-weight: 300;
-  font-size: clamp(2.2rem, 5.6vw, 5.6rem);
-  line-height: 0.98;
-  letter-spacing: -0.035em;
-  font-variation-settings: 'wdth' 112;
+  font-family: var(--shv-font-editorial);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 6.4vw, 6.6rem);
+  line-height: 0.96;
+  letter-spacing: -0.015em;
   color: var(--ink-strong);
+  text-wrap: balance;
 }
 .site-evolution__title em {
   font-family: var(--shv-font-editorial);
@@ -1437,6 +1464,26 @@ a.site-lab__tile:hover .site-lab__open {
   .site-footer__grid {
     grid-template-columns: 1fr;
   }
+}
+.site-footer {
+  overflow: clip;
+}
+.site-footer__mark {
+  margin: clamp(32px, 6vw, 72px) 0 0;
+  font-family: var(--shv-font-editorial);
+  font-weight: 400;
+  font-size: 24.4vw;
+  line-height: 0.74;
+  letter-spacing: -0.01em;
+  text-align: center;
+  white-space: nowrap;
+  /* The lower part of the letters sinks under the edge of the page. */
+  margin-bottom: -0.11em;
+  background: linear-gradient(180deg, var(--shv-platinum-50) 0%, var(--shv-titanium-400) 46%, rgba(138, 145, 155, 0.08) 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  user-select: none;
 }
 
 /* ───────────── 404 ───────────── */
@@ -1963,10 +2010,68 @@ html[data-mark3d] [data-mark-slot] .mark-sheen {
   }
 }
 
+/* ── 02 IDENTITY and 08 EVOLUTION: the studio light (StudioLight.tsx). The beams sit behind the
+   mark, the dust in front of it; both fade in once drawn, like lamps coming up. ── */
+.site-light__beams,
+.site-light__dust {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1800ms var(--shv-curve-glide);
+}
+.site-light__beams {
+  z-index: -1;
+}
+.site-light__dust {
+  z-index: 1;
+}
+.site-light__beams[data-on],
+.site-light__dust[data-on] {
+  opacity: 1;
+}
+
+/* ── 08 EVOLUTION: the sentence lights up word by word as the scroll opens the mark ── */
+@supports (animation-timeline: view()) {
+  html:not([data-motion='reduced']) .site-evolution__title .site-word {
+    animation: evo-word linear both;
+    animation-timeline: --shv-evo;
+    animation-range: contain calc(6% + var(--i) * 4.5%) contain calc(16% + var(--i) * 4.5%);
+  }
+  /* The footer's name rises out of the page edge as the footer comes in. */
+  html:not([data-motion='reduced']) .site-footer__mark {
+    animation: mark-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 100%;
+  }
+}
+@keyframes evo-word {
+  from {
+    opacity: 0.16;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes mark-rise {
+  from {
+    translate: 0 28%;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
 /* Reduced motion (the visitor's choice or the OS): every effect above rests in its final state. */
 html[data-motion='reduced'] .site-section__title {
   clip-path: none !important;
   animation: none !important;
+}
+html[data-motion='reduced'] .site-light__beams,
+html[data-motion='reduced'] .site-light__dust {
+  transition: none;
 }
 html[data-motion='reduced'] .site-hero__title,
 html[data-motion='reduced'] .mark-sheen,

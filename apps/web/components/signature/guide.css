@@ -20,11 +20,11 @@
 }
 .sg-hero__title {
   margin: 0;
+  font-family: var(--shv-font-editorial);
   font-weight: 400;
-  font-size: var(--shv-type-display-l);
+  font-size: clamp(2.9rem, 6.6vw, 6.75rem);
   line-height: 0.95;
-  letter-spacing: -0.035em;
-  font-variation-settings: 'wdth' 104;
+  letter-spacing: -0.015em;
   color: var(--ink-strong);
   text-wrap: balance;
 }
@@ -160,10 +160,11 @@
 }
 .sg-head__title {
   margin: 0;
+  font-family: var(--shv-font-editorial);
   font-weight: 400;
-  font-size: var(--shv-type-display-m);
-  line-height: 1;
-  letter-spacing: -0.025em;
+  font-size: clamp(2.6rem, 5vw, 5.1rem);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
   color: var(--ink-strong);
 }
 .sg-head__lede {

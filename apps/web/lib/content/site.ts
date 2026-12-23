@@ -195,7 +195,7 @@ export function divisions(lang: Lang): Division[] {
 export interface SiteCopy {
   lang: Lang;
   meta: { title: string; description: string };
-  nav: { divisions: string; work: string; lab: string; plans: string; contact: string; control: string; skip: string; language: string; languageHref: string; languageLabel: string; menu: string };
+  nav: { divisions: string; work: string; lab: string; plans: string; contact: string; control: string; skip: string; language: string; languageHref: string; languageLabel: string; menu: string; home: string; label: string };
   intro: { skip: string; replay: string; label: string };
   identity: { eyebrow: string; title: [string, string]; pillars: string; lede: string; ctas: Array<{ num: string; label: string; href: string; primary?: boolean }>; scroll: string };
   world: { index: string; title: string; lede: string; demo: string; status: string };
@@ -219,11 +219,11 @@ export const SITE: Record<Lang, SiteCopy> = {
       description:
         'Estudio de tecnología: experiencias digitales, plataforma multiempresa, pagos, administración y diseño con dirección de arte propia.',
     },
-    nav: { divisions: 'Divisiones', work: 'Trabajo', lab: 'Lab', plans: 'Planes', contact: 'Contacto', control: 'Control', skip: 'Saltar al contenido', language: 'English', languageHref: '/en', languageLabel: 'Ver en inglés', menu: 'Menú' },
+    nav: { divisions: 'Divisiones', work: 'Trabajo', lab: 'Lab', plans: 'Planes', contact: 'Contacto', control: 'Control', skip: 'Saltar al contenido', language: 'English', languageHref: '/en', languageLabel: 'Ver en inglés', menu: 'Menú', home: 'SHINOVARE GROUP — inicio', label: 'Principal' },
     intro: { skip: 'Saltar intro', replay: 'Ver intro de nuevo', label: 'Introducción animada de SHINOVARE' },
     identity: {
       eyebrow: 'SHINOVARE GROUP',
-      title: ['BEYOND THE', 'ORDINARY.'],
+      title: ['Beyond the', 'ordinary.'],
       pillars: 'INTELLIGENCE · INNOVATION · EVOLUTION',
       lede: 'Diseñamos y construimos tecnología para negocios que no quieren parecerse a los demás: experiencias, comercio, administración e infraestructura en un solo sistema.',
       ctas: [
@@ -234,10 +234,10 @@ export const SITE: Record<Lang, SiteCopy> = {
       ],
       scroll: 'Desliza',
     },
-    world: { index: '03 — DIGITAL WORLD', title: 'Once divisiones. Un solo sistema.', lede: 'Selecciona una división. Cada una incluye una demostración que funciona aquí mismo, con su estado real de desarrollo.', demo: 'Demostración', status: 'Estado' },
+    world: { index: '03 — DIGITAL WORLD', title: 'Once divisiones. *Un solo sistema.*', lede: 'Selecciona una división. Cada una incluye una demostración que funciona aquí mismo, con su estado real de desarrollo.', demo: 'Demostración', status: 'Estado' },
     showcase: {
       index: '04 — SHOWCASE',
-      title: 'Trabajo propio, etiquetado con honestidad.',
+      title: 'Trabajo propio, *etiquetado con honestidad.*',
       lede: 'Todo lo que ves aquí es producto de SHINOVARE. Cada pieza indica si es un prototipo funcional, un concepto o un trabajo planificado.',
       items: [
         { id: 'flora', title: 'Atelier Flora', kind: 'Tienda + configurador floral', status: 'prototype', body: 'Ramo compuesto tallo a tallo, inventario real de prueba, pedidos idempotentes y contenido editable desde Control.', href: '/lab/flora', cta: 'Abrir Atelier Flora' },
@@ -254,7 +254,7 @@ export const SITE: Record<Lang, SiteCopy> = {
     },
     lab: {
       index: '05 — EXPERIENCE LAB',
-      title: 'Prueba la tecnología sin registrarte.',
+      title: 'Prueba la tecnología *sin registrarte.*',
       lede: 'Cada industria tiene su propia dirección de arte. Abrimos una a una, solo cuando están a la altura.',
       open: 'Abrir',
       verticals: [
@@ -270,7 +270,7 @@ export const SITE: Record<Lang, SiteCopy> = {
     },
     business: {
       index: '06 — BUSINESS',
-      title: 'Planes claros, costos calculados.',
+      title: 'Planes claros, *costos calculados.*',
       lede: 'Nada ilimitado sin números detrás. Calcula una estimación orientativa de tu proyecto en segundos.',
       month: '/mes',
       custom: 'A medida',
@@ -280,7 +280,7 @@ export const SITE: Record<Lang, SiteCopy> = {
       starterNote: 'Starter con desarrollo bonificado: propuesta sujeta a validación comercial y a requisitos de elegibilidad.',
       estimator: 'Estimador de proyecto',
     },
-    connection: { index: '07 — CONNECTION', title: 'Hablemos de tu proyecto.', lede: 'Tu solicitud se guarda en la base de datos de SHINOVARE y aparece en nuestro panel de prospectos. Te diremos exactamente qué ocurrió con ella.' },
+    connection: { index: '07 — CONNECTION', title: 'Hablemos de *tu proyecto.*', lede: 'Tu solicitud se guarda en la base de datos de SHINOVARE y aparece en nuestro panel de prospectos. Te diremos exactamente qué ocurrió con ella.' },
     evolution: { index: '08 — EVOLUTION', title: ['Lo ordinario era', 'solo el punto de partida.'], body: 'Construimos por fases, cada una utilizable y verificable. Esta página es la primera.', cta: 'Crear un proyecto' },
     footer: {
       note: 'Sitio en construcción activa. Los estados de cada función se indican junto a ella.',
@@ -298,11 +298,11 @@ export const SITE: Record<Lang, SiteCopy> = {
       title: 'SHINOVARE GROUP — Beyond the ordinary',
       description: 'Technology studio: digital experiences, multi-tenant platform, payments, administration and design with its own art direction.',
     },
-    nav: { divisions: 'Divisions', work: 'Work', lab: 'Lab', plans: 'Plans', contact: 'Contact', control: 'Control', skip: 'Skip to content', language: 'Español', languageHref: '/', languageLabel: 'View in Spanish', menu: 'Menu' },
+    nav: { divisions: 'Divisions', work: 'Work', lab: 'Lab', plans: 'Plans', contact: 'Contact', control: 'Control', skip: 'Skip to content', language: 'Español', languageHref: '/es', languageLabel: 'View in Spanish', menu: 'Menu', home: 'SHINOVARE GROUP — home', label: 'Main' },
     intro: { skip: 'Skip intro', replay: 'Replay intro', label: 'SHINOVARE animated introduction' },
     identity: {
       eyebrow: 'SHINOVARE GROUP',
-      title: ['BEYOND THE', 'ORDINARY.'],
+      title: ['Beyond the', 'ordinary.'],
       pillars: 'INTELLIGENCE · INNOVATION · EVOLUTION',
       lede: 'We design and build technology for businesses that refuse to look like everyone else: experiences, commerce, administration and infrastructure in one system.',
       ctas: [
@@ -313,10 +313,10 @@ export const SITE: Record<Lang, SiteCopy> = {
       ],
       scroll: 'Scroll',
     },
-    world: { index: '03 — DIGITAL WORLD', title: 'Eleven divisions. One system.', lede: 'Select a division. Each one includes a demo that works right here, with its real development status.', demo: 'Demo', status: 'Status' },
+    world: { index: '03 — DIGITAL WORLD', title: 'Eleven divisions. *One system.*', lede: 'Select a division. Each one includes a demo that works right here, with its real development status.', demo: 'Demo', status: 'Status' },
     showcase: {
       index: '04 — SHOWCASE',
-      title: 'Our own work, honestly labelled.',
+      title: 'Our own work, *honestly labelled.*',
       lede: 'Everything here is a SHINOVARE product. Each piece states whether it is a working prototype, a concept or planned work.',
       items: [
         { id: 'flora', title: 'Atelier Flora', kind: 'Store + floral configurator', status: 'prototype', body: 'Bouquets composed stem by stem, real test inventory, idempotent orders and content editable from Control.', href: '/lab/flora', cta: 'Open Atelier Flora' },
@@ -333,7 +333,7 @@ export const SITE: Record<Lang, SiteCopy> = {
     },
     lab: {
       index: '05 — EXPERIENCE LAB',
-      title: 'Try the technology without signing up.',
+      title: 'Try the technology *without signing up.*',
       lede: 'Every industry gets its own art direction. We open them one by one, only when they are ready.',
       open: 'Open',
       verticals: [
@@ -349,7 +349,7 @@ export const SITE: Record<Lang, SiteCopy> = {
     },
     business: {
       index: '06 — BUSINESS',
-      title: 'Clear plans, calculated costs.',
+      title: 'Clear plans, *calculated costs.*',
       lede: 'Nothing unlimited without numbers behind it. Get an indicative estimate for your project in seconds.',
       month: '/mo',
       custom: 'Custom',
@@ -359,7 +359,7 @@ export const SITE: Record<Lang, SiteCopy> = {
       starterNote: 'Starter with gifted development: a proposal subject to business validation and eligibility requirements.',
       estimator: 'Project estimator',
     },
-    connection: { index: '07 — CONNECTION', title: 'Let’s talk about your project.', lede: 'Your request is stored in SHINOVARE’s database and appears in our prospects panel. We will tell you exactly what happened to it.' },
+    connection: { index: '07 — CONNECTION', title: 'Let’s talk about *your project.*', lede: 'Your request is stored in SHINOVARE’s database and appears in our prospects panel. We will tell you exactly what happened to it.' },
     evolution: { index: '08 — EVOLUTION', title: ['The ordinary was', 'only the starting point.'], body: 'We build in phases, each one usable and verifiable. This page is the first.', cta: 'Start a project' },
     footer: {
       note: 'Site under active construction. Each feature’s status is shown next to it.',
@@ -374,6 +374,9 @@ export const SITE: Record<Lang, SiteCopy> = {
 };
 
 /** Section anchors per language (ids must stay stable for links and tests). */
+/** Each language's home. The root redirects to the English one (next.config.ts). */
+export const HOME: Record<Lang, string> = { es: '/es', en: '/en' };
+
 export const ANCHORS: Record<Lang, { divisions: string; work: string; lab: string; plans: string; contact: string; identity: string; evolution: string }> = {
   es: { divisions: 'divisiones', work: 'trabajo', lab: 'lab', plans: 'planes', contact: 'contacto', identity: 'identidad', evolution: 'evolucion' },
   en: { divisions: 'divisions', work: 'work', lab: 'lab', plans: 'plans', contact: 'contact', identity: 'identity', evolution: 'evolution' },

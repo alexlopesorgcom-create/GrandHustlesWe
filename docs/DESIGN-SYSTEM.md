@@ -54,9 +54,14 @@ tokens.
 
 | Rol | Familia | Uso |
 |---|---|---|
-| Display | Archivo | Titulares, cifras, interfaz |
-| Editorial | Instrument Serif | Citas y énfasis editorial |
+| Editorial | Instrument Serif | Titulares del sitio (portada, secciones, Lab, guía) y su énfasis en cursiva |
+| Display | Archivo | Texto, cifras, botones e interfaz |
 | Mono | IBM Plex Mono | Datos, referencias, etiquetas técnicas |
+
+Los titulares del sitio se componen como en una revista: la serif en redonda y la frase que remata
+en cursiva. En los textos, esa frase va entre asteriscos (`'Eleven divisions. *One system.*'`) y
+`Emph` la pone en cursiva; el nombre accesible del titular no cambia. Las experiencias del Lab
+conservan la tipografía de su sector.
 
 Escala fluida con `clamp()`: `display-xl` (3.1–9.25 rem) … `micro` (0.6875 rem).
 

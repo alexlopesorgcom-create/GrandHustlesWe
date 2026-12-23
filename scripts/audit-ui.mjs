@@ -19,7 +19,7 @@ import { chromium, devices } from '@playwright/test';
 const baseURL = (process.argv.slice(2).find((a) => !a.startsWith('--')) ?? 'http://localhost:3000').replace(/\/$/, '');
 const password = process.env.SHINOVARE_DEMO_PASSWORD ?? 'demo-shinovare-2026';
 
-const PUBLIC = ['/?intro=0', '/en?intro=0', '/lab', '/en/lab', '/signature', '/lab/flora', '/control/login'];
+const PUBLIC = ['/es?intro=0', '/en?intro=0', '/lab', '/en/lab', '/signature', '/lab/flora', '/control/login'];
 const SIGNED_IN = [
   ['propietaria@flora.demo.test', ['/control', '/control/pedidos', '/control/productos', '/control/editor', '/control/reportes', '/control/integraciones', '/control/equipo', '/control/ajustes', '/control/auditoria']],
   ['equipo@shinovare.demo.test', ['/control/prospectos', '/control/simulador']],

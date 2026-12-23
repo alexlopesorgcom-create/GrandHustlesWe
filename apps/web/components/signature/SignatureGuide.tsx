@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import * as tokens from '@shinovare/design-system';
 import { SectionLabel, StatusBadge, Tone } from '@shinovare/design-system/react';
-import { ANCHORS, SITE, type Lang } from '@/lib/content/site';
+import { HOME, ANCHORS, SITE, type Lang } from '@/lib/content/site';
 import { SiteNav } from '@/components/site/SiteNav';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { Reveal } from '@/components/site/Reveal';
@@ -39,7 +39,7 @@ function Grade({ fg, bg, lang }: { fg: string; bg: string; lang: Lang }) {
 export function SignatureGuide({ lang }: { lang: Lang }) {
   const c = SITE[lang];
   const t = GUIDE[lang];
-  const home = lang === 'es' ? '/' : '/en';
+  const home = HOME[lang];
   const nav = { ...c.nav, languageHref: lang === 'es' ? '/en/signature' : '/signature' };
   const dark = tokens.themes.obsidian.roles;
   const light = tokens.themes.porcelain.roles;
@@ -78,7 +78,7 @@ export function SignatureGuide({ lang }: { lang: Lang }) {
 
   return (
     <>
-      <SiteNav copy={nav} anchors={ANCHORS[lang]} home={home} />
+      <SiteNav copy={nav} anchors={ANCHORS[lang]} home={home} cta={SITE[lang].identity.ctas.find((x) => x.num === '04')?.label} />
       <Reveal />
       <main id="contenido" className="site-main site-page sg" tabIndex={-1}>
         {/* Hero */}

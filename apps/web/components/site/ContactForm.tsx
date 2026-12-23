@@ -139,7 +139,9 @@ export function ContactForm({ lang }: { lang: Lang }) {
         <Field label={t('Idioma de preferencia', 'Preferred language')} error={errors.language}>
           {(p) => (
             <select {...p} className="shv-select" value={form.language} onChange={set('language')}>
-              <option value="es">Español</option>
+              <option value="es" lang="es">
+                Español
+              </option>
               <option value="en">English</option>
             </select>
           )}

@@ -19,7 +19,7 @@ async function expectNoSideScroll(page: Page) {
 }
 
 test.describe('sitio en el teléfono', () => {
-  for (const path of ['/?intro=0', '/en?intro=0', '/lab', '/en/lab', '/signature', '/lab/flora', '/control/login']) {
+  for (const path of ['/es?intro=0', '/en?intro=0', '/lab', '/en/lab', '/signature', '/lab/flora', '/control/login']) {
     test(`sin desplazamiento lateral: ${path}`, async ({ page }) => {
       const w = watchErrors(page);
       await page.goto(path);
@@ -31,7 +31,7 @@ test.describe('sitio en el teléfono', () => {
 
   test('menú: se abre con el dedo, se cierra con Escape y devuelve el foco', async ({ page }) => {
     const w = watchErrors(page);
-    await page.goto('/?intro=0');
+    await page.goto('/es?intro=0');
     const button = page.getByRole('button', { name: 'Menú' });
     const plans = page.locator('#site-menu').getByRole('link', { name: 'Planes' });
     await expect(button).toHaveAttribute('aria-expanded', 'false');

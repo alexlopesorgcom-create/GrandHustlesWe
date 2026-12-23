@@ -1,5 +1,6 @@
 import { SectionLabel, StatusBadge, type DeliveryStatus } from '@shinovare/design-system/react';
-import { ANCHORS, SITE, type Lang } from '@/lib/content/site';
+import { HOME, ANCHORS, SITE, type Lang } from '@/lib/content/site';
+import { Emph } from './Emph';
 import { SiteNav } from './SiteNav';
 import { Reveal } from './Reveal';
 import { LabGrid } from './LabGrid';
@@ -130,11 +131,11 @@ const COPY: Record<Lang, { tryIndex: string; tryTitle: string; tryLede: string; 
 export function LabIndex({ lang }: { lang: Lang }) {
   const c = SITE[lang];
   const t = COPY[lang];
-  const home = lang === 'es' ? '/' : '/en';
+  const home = HOME[lang];
   const nav = { ...c.nav, languageHref: lang === 'es' ? '/en/lab' : '/lab' };
   return (
     <>
-      <SiteNav copy={nav} anchors={ANCHORS[lang]} home={home} />
+      <SiteNav copy={nav} anchors={ANCHORS[lang]} home={home} cta={SITE[lang].identity.ctas.find((x) => x.num === '04')?.label} />
       <Reveal />
       <main id="contenido" className="site-main site-page" tabIndex={-1}>
         <section className="site-section site-page__first" aria-labelledby="lab-title">
@@ -143,7 +144,7 @@ export function LabIndex({ lang }: { lang: Lang }) {
               <div>
                 <SectionLabel index="05">EXPERIENCE LAB</SectionLabel>
                 <h1 id="lab-title" className="site-section__title">
-                  {c.lab.title}
+                  <Emph text={c.lab.title} />
                 </h1>
               </div>
               <p className="site-section__lede">{c.lab.lede}</p>

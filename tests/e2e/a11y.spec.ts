@@ -30,7 +30,7 @@ async function scan(page: Page, label: string) {
 }
 
 test.describe('público', () => {
-  for (const path of ['/', '/en', '/lab', '/en/lab', '/signature', '/en/signature', '/control/login', '/lab/luxury', '/lab/automotive', '/lab/beverage', '/lab/food', '/lab/fashion', '/lab/beauty', '/en/lab/beauty']) {
+  for (const path of ['/es', '/en', '/lab', '/en/lab', '/signature', '/en/signature', '/control/login', '/lab/luxury', '/lab/automotive', '/lab/beverage', '/lab/food', '/lab/fashion', '/lab/beauty', '/en/lab/beauty']) {
     test(`axe ${path}`, async ({ page }) => {
       await page.goto(path);
       await expect(page.getByRole('main')).toBeVisible();
@@ -39,7 +39,7 @@ test.describe('público', () => {
   }
 
   test('axe formulario de contacto con errores', async ({ page }) => {
-    await page.goto('/?intro=0#contacto');
+    await page.goto('/es?intro=0#contacto');
     const form = page.locator('#contacto form');
     await form.getByRole('button', { name: /Enviar solicitud/ }).click();
     await expect(page.locator('#contact-status')).toContainText('No se ha enviado nada.');

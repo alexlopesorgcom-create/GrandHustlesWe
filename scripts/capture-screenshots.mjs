@@ -20,12 +20,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** [file, path, optional anchor to bring into view, optional preparation step] */
 const PUBLIC = [
-  ['01-inicio-hero', '/?intro=0&quality=medium', null],
-  ['02-inicio-divisiones', '/?intro=0&quality=medium', '#divisiones'],
-  ['03-inicio-trabajo', '/?intro=0&quality=medium', '#trabajo'],
-  ['04-inicio-lab', '/?intro=0&quality=medium', '#lab'],
-  ['05-inicio-planes', '/?intro=0&quality=medium', '#planes'],
-  ['06-inicio-contacto', '/?intro=0&quality=medium', '#contacto'],
+  ['01-inicio-hero', '/es?intro=0&quality=medium', null],
+  ['02-inicio-divisiones', '/es?intro=0&quality=medium', '#divisiones'],
+  ['03-inicio-trabajo', '/es?intro=0&quality=medium', '#trabajo'],
+  ['04-inicio-lab', '/es?intro=0&quality=medium', '#lab'],
+  ['05-inicio-planes', '/es?intro=0&quality=medium', '#planes'],
+  ['06-inicio-contacto', '/es?intro=0&quality=medium', '#contacto'],
   ['07-lab', '/lab', null],
   ['08-signature', '/signature', null],
   ['09-signature-contraste', '/signature', '#contrast'],

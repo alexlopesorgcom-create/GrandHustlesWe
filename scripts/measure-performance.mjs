@@ -46,20 +46,21 @@ async function brote(page) {
 /** Scripted interactions per page; each returns after the UI has responded. */
 const PAGES = [
   {
-    path: '/?intro=0',
+    // The root sends visitors to the English home: that is the page they land on.
+    path: '/en?intro=0',
     name: 'Inicio',
     interact: async (page) => {
-      await page.locator('#divisiones').scrollIntoViewIfNeeded();
+      await page.locator('#divisions').scrollIntoViewIfNeeded();
       const tabs = page.getByRole('tab');
       for (const i of [1, 2, 3]) await tabs.nth(i).click();
     },
   },
   {
     // Worst case: the 3D scene forced on (quality=high) on a software-rendered GPU.
-    path: '/?intro=0&quality=high',
+    path: '/en?intro=0&quality=high',
     name: 'Inicio · 3D forzado',
     interact: async (page) => {
-      await page.locator('#divisiones').scrollIntoViewIfNeeded();
+      await page.locator('#divisions').scrollIntoViewIfNeeded();
       const tabs = page.getByRole('tab');
       for (const i of [1, 2, 3]) await tabs.nth(i).click();
     },

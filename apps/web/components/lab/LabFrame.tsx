@@ -105,7 +105,7 @@ export function LabFrame({ id, lang, children }: { id: ExperienceIndustry; lang:
             <div className="lab-about__side">
               <p className="lab-about__data">{ui.data}</p>
               <p className="lab-about__ask">{ui.ask}</p>
-              <a className="shv-btn" data-variant="primary" data-size="m" href={lang === 'es' ? '/#contacto' : '/en#contact'}>
+              <a className="shv-btn" data-variant="primary" data-size="m" href={lang === 'es' ? '/es#contacto' : '/en#contact'}>
                 <span className="shv-btn__face">{ui.cta} →</span>
               </a>
             </div>

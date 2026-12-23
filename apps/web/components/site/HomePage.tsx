@@ -1,6 +1,6 @@
 import { BeforeAfter, IndexList, LaptopFrame, PhoneFrame, SectionLabel, StatusBadge } from '@shinovare/design-system/react';
 import { PLANS } from '@shinovare/core/client';
-import { ANCHORS, SITE, divisions, type Lang } from '@/lib/content/site';
+import { ANCHORS, HOME, SITE, divisions, type Lang } from '@/lib/content/site';
 import { SignatureStage, INTRO_GATE_SCRIPT } from './SignatureStage';
 import { SiteNav } from './SiteNav';
 import { Reveal } from './Reveal';
@@ -11,6 +11,8 @@ import { LiveEmbed } from './LiveEmbed';
 import { LabGrid } from './LabGrid';
 import { SiteFooter } from './SiteFooter';
 import { MarkArt } from './MarkArt';
+import { Emph, Words } from './Emph';
+import { StudioLight } from './StudioLight';
 import { ControlPoster, FloraPoster } from './ShowcasePosters';
 
 const usd = (n: number) => `$${n}`;
@@ -18,7 +20,7 @@ const usd = (n: number) => `$${n}`;
 export function HomePage({ lang }: { lang: Lang }) {
   const c = SITE[lang];
   const a = ANCHORS[lang];
-  const home = lang === 'es' ? '/' : '/en';
+  const home = HOME[lang];
   const divs = divisions(lang);
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -33,7 +35,7 @@ export function HomePage({ lang }: { lang: Lang }) {
       <script dangerouslySetInnerHTML={{ __html: INTRO_GATE_SCRIPT }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <SignatureStage skipLabel={c.intro.skip} introLabel={c.intro.label} />
-      <SiteNav copy={c.nav} anchors={a} home={home} />
+      <SiteNav copy={c.nav} anchors={a} home={home} cta={c.identity.ctas.find((x) => x.num === '04')?.label} />
       <Reveal />
 
       <main id="contenido" className="site-main" tabIndex={-1}>
@@ -81,6 +83,7 @@ export function HomePage({ lang }: { lang: Lang }) {
               </picture>
             </div>
           </div>
+          <StudioLight />
           <span className="site-hero__scroll" aria-hidden="true">
             {c.identity.scroll}
           </span>
@@ -93,7 +96,7 @@ export function HomePage({ lang }: { lang: Lang }) {
               <div>
                 <SectionLabel index="03">DIGITAL WORLD</SectionLabel>
                 <h2 id="world-title" className="site-section__title">
-                  {c.world.title}
+                  <Emph text={c.world.title} />
                 </h2>
               </div>
               <p className="site-section__lede">{c.world.lede}</p>
@@ -109,7 +112,7 @@ export function HomePage({ lang }: { lang: Lang }) {
               <div>
                 <SectionLabel index="04">SHOWCASE</SectionLabel>
                 <h2 id="work-title" className="site-section__title">
-                  {c.showcase.title}
+                  <Emph text={c.showcase.title} />
                 </h2>
               </div>
               <p className="site-section__lede">{c.showcase.lede}</p>
@@ -198,7 +201,7 @@ export function HomePage({ lang }: { lang: Lang }) {
               <div>
                 <SectionLabel index="05">EXPERIENCE LAB</SectionLabel>
                 <h2 id="lab-title" className="site-section__title">
-                  {c.lab.title}
+                  <Emph text={c.lab.title} />
                 </h2>
               </div>
               <p className="site-section__lede">{c.lab.lede}</p>
@@ -214,7 +217,7 @@ export function HomePage({ lang }: { lang: Lang }) {
               <div>
                 <SectionLabel index="06">BUSINESS</SectionLabel>
                 <h2 id="plans-title" className="site-section__title">
-                  {c.business.title}
+                  <Emph text={c.business.title} />
                 </h2>
               </div>
               <p className="site-section__lede">{c.business.lede}</p>
@@ -275,7 +278,7 @@ export function HomePage({ lang }: { lang: Lang }) {
               <div>
                 <SectionLabel index="07">CONNECTION</SectionLabel>
                 <h2 id="contact-title" className="site-section__title">
-                  {c.connection.title}
+                  <Emph text={c.connection.title} />
                 </h2>
               </div>
               <p className="site-section__lede">{c.connection.lede}</p>
@@ -297,9 +300,11 @@ export function HomePage({ lang }: { lang: Lang }) {
                 <span className="site-evolution__seam" />
               </div>
             </div>
+            {/* The mark fills 62 % of this slot, centred: its foot is at 81 % of the slot's height. */}
+            <StudioLight slot="evolution" foot={0.81} floor={false} />
             <div className="site-evolution__foot">
               <h2 id="evo-title" className="site-evolution__title">
-                {c.evolution.title[0]} <em>{c.evolution.title[1]}</em>
+                <Words text={`${c.evolution.title[0]} *${c.evolution.title[1]}*`} />
               </h2>
               <p style={{ margin: 0, maxWidth: '52ch' }}>{c.evolution.body}</p>
               <a className="shv-btn" data-variant="primary" data-size="l" href={`#${a.contact}`}>

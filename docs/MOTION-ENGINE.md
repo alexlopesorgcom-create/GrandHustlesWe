@@ -76,9 +76,13 @@ Cada pieza, qué explica y cómo se mueve:
 | Objetos del Lab | Qué industria es cada tarjeta | Una fotografía del objeto en la superficie de la tarjeta; al pasar el puntero se acerca un 3.5 % y la luz de la costura la cruza |
 | Cifras del estimador | Que el resultado cambió | `AnimatedNumber` cuenta hasta el valor nuevo |
 | Evolución | Que la marca se abre por su costura | Animaciones ligadas al desplazamiento (`view-timeline`): en 3D lo hace la escena; sin 3D se separan las fotografías de las dos piezas y se enciende la luz de la costura |
+| Luz de estudio (`studio-light.ts`) | Que la marca está en un estudio, bajo sus focos (hero y Evolución) | Dos lienzos 2D. Los haces de los dos focos, detrás de la marca, se pintan una vez por tamaño con un degradado cónico (perfil suave) y una máscara radial (se apagan al alejarse del foco). El polvo, delante, son unas 280 motas (150 en pantallas estrechas) en arrays tipados que bajan despacio y solo se ven dentro de los haces; el puntero que cruza la luz las remueve. Se detiene fuera de pantalla, en pestañas ocultas y mientras suena la intro |
+| Titular de Evolución | Que la frase se lee a medida que la marca se abre | Cada palabra (`Words`) se enciende con el mismo `view-timeline` de la escena, con un desfase por palabra (`--i`) |
+| Nombre del pie | Cierre de la página | `SHINOVARE` en la serif a todo el ancho; sube desde el borde de la página al entrar el pie (`animation-timeline: view()`) |
 
 Con movimiento reducido todo queda en su estado final: sin intro, sin 3D animado, sin cortes ni
-barridos, y el ramo del póster terminado.
+barridos, el ramo del póster terminado, las palabras encendidas y el polvo quieto (un solo
+fotograma, siempre el mismo: las motas salen de un generador con semilla).
 
 ## Motor 3D
 
