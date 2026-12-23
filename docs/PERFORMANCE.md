@@ -12,6 +12,63 @@ se midió, cómo, y lo que todavía no se ha medido.
 | CLS (desplazamiento de diseño) | ≤ 0.1 |
 | Animación | cerca de 60 FPS en dispositivos compatibles |
 
+## Medición de laboratorio del 2026-12-23 · portada nocturna
+
+Tanda posterior a la portada nocturna: la S en una calle mojada bajo una farola de dos cabezas, con
+otra farola al fondo, lluvia en Canvas 2D (unas 680 gotas en escritorio y 220 en teléfono, donde su
+lienzo va a 1×) y el encendido de la farola en CSS; Evolución conserva sus dos focos con algo de
+lluvia, y las portadas del Lab llevan un halo de luz.
+
+- **Herramienta y entorno:** los mismos que en las tandas anteriores. Una sola pasada por página
+  (`--runs=1`).
+- **Datos crudos:** [`evidence/performance/performance-2026-12-23-4209ce8.json`](../evidence/performance/performance-2026-12-23-4209ce8.json).
+- **Código medido:** commit `4209ce8`.
+
+| Perfil | Página | LCP | CLS | INP (lab) | TBT | FPS al desplazar | Fotograma p95 |
+|---|---|---|---|---|---|---|---|
+| Escritorio | Inicio (`/en`) | 216 ms | 0 | 80 ms | 75 ms | 59.9 | 16.7 ms |
+| Escritorio | Inicio · 3D forzado (`?quality=high`) | 208 ms | 0 | 120 ms | 1 609 ms | 59.9 | 49.9 ms |
+| Escritorio | Atelier Flora | 388 ms | 0 | 56 ms | 0 ms | 59.9 | 16.7 ms |
+| Escritorio | SIGNATURE | 224 ms | 0 | 32 ms | 60 ms | 59.9 | 16.8 ms |
+| Escritorio | Experience Lab | 252 ms | 0 | — | 0 ms | 59.9 | 16.7 ms |
+| Escritorio | Lab · Brote | 180 ms | 0 | 40 ms | 23 ms | 59.9 | 16.8 ms |
+| Escritorio | Brote · 3D forzado | 180 ms | 0 | 880 ms | 7 388 ms | 3.0 | 550.0 ms |
+| Escritorio | Control · acceso | 444 ms | 0 | — | 0 ms | 59.9 | 16.7 ms |
+| Teléfono | Inicio (`/en`) | 1 148 ms | 0.008 | 112 ms | 419 ms | 59.9 | 16.7 ms |
+| Teléfono | Inicio · 3D forzado | 1 156 ms | 0.008 | 96 ms | 2 589 ms | 10.0 | 150.0 ms |
+| Teléfono | Atelier Flora | 1 292 ms | 0.025 | 128 ms | 400 ms | 59.9 | 16.8 ms |
+| Teléfono | SIGNATURE | 1 252 ms | 0.013 | 80 ms | 556 ms | 59.9 | 16.7 ms |
+| Teléfono | Experience Lab | 988 ms | 0.001 | — | 308 ms | 59.9 | 16.7 ms |
+| Teléfono | Lab · Brote | 1 012 ms | 0.002 | 80 ms | 383 ms | 59.9 | 33.3 ms |
+| Teléfono | Brote · 3D forzado | 976 ms | 0.002 | 1 152 ms | 8 934 ms | 0.3 | 6 999.6 ms |
+| Teléfono | Control · acceso | 916 ms | 0.03 | 32 ms | 138 ms | 59.9 | 16.7 ms |
+
+**Lectura:**
+
+- **Todas las páginas cumplen LCP, CLS e INP**, salvo Brote con el 3D forzado, el mismo peor caso
+  de las tandas anteriores.
+- **La lluvia no baja los FPS de la portada** en este entorno: 59,9 FPS con un fotograma p95 de
+  16,7 ms en escritorio y en el teléfono. La primera pasada, con la lluvia del teléfono a 1,5× y
+  260 gotas, dio un p95 de 33,4 ms en el teléfono; con el lienzo a 1× y 220 gotas, cuatro pasadas
+  seguidas del mismo desplazamiento dieron 16,8 ms, con entre 2 y 6 fotogramas largos sueltos de
+  unos 175. Con el hero quieto en pantalla y la CPU 4× más lenta, las funciones de fotograma de la
+  página (la lluvia y las motas entre ellas) ocupan 1,74 ms de mediana (p95 2,67 ms), y la entrega
+  de cada fotograma al compositor (`Commit` en la traza) bajó de 11,6 a 7,8 ms de mediana al pasar
+  el lienzo de la lluvia a 1×.
+- **El CLS de Inicio en el teléfono sube de 0,001 a 0,008.** El texto de presentación ocupa cinco
+  líneas con la fuente de reserva y cuatro con Archivo; las acciones, que ahora caben en la primera
+  pantalla, suben 29 px cuando llega la fuente. Sigue lejos del objetivo (0,1).
+- **El TBT de Inicio baja** (de 132 a 75 ms en escritorio y de 598 a 419 ms en el teléfono). Con una
+  sola pasada por página, la variación entre pasadas es grande: no se atribuye a ningún cambio.
+- **Dos lecturas sueltas que no vienen de esta versión:** Lab · Brote en el teléfono da un p95 de
+  33,3 ms (16,7 ms en la tanda anterior) y Control · acceso en escritorio no registró su
+  interacción (INP «—»; 16 ms antes). Ninguna de las dos páginas cambió.
+- **La lluvia solo se dibuja con su escena en pantalla.** Comprobado en Chromium con esta versión:
+  el lienzo de cada escena deja de cambiar cuando sale de la vista y vuelve a cambiar al volver;
+  durante la intro, la farola y la lluvia siguen apagadas; con movimiento reducido queda un
+  fotograma fijo sin animaciones.
+- **Con una GPU real, Safari o un teléfono real no se ha medido:** PENDIENTE DE PRUEBAS.
+
 ## Medición de laboratorio del 2026-12-23 · inglés principal y acabado editorial
 
 Tanda posterior al acabado editorial: titulares en serif, la luz de estudio (dos focos y polvo en

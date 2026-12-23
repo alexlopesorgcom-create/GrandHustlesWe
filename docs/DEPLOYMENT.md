@@ -1,6 +1,6 @@
 # Despliegue de Preview en Vercel
 
-Fecha: 2026-12-23 · Rama: `claude/shinovare-project-genesis-ulsneq` · Preview: `48e475c` · Producción: `258dcbe`
+Fecha: 2026-12-23 · Rama: `claude/shinovare-project-genesis-ulsneq` · Preview: `4209ce8` · Producción: `258dcbe`
 
 ## Enlace
 
@@ -58,7 +58,8 @@ Al instalar Neon se aceptaron, para el equipo, los términos del Marketplace de 
 
 | Despliegue | Código | Estado |
 |---|---|---|
-| `dpl_FmpT1hhDXBkVcFVBE3piARLae5Kw` | `48e475c` | **Actual**: el alias apunta aquí. Abre en inglés y trae el acabado editorial con la luz de estudio, que **no están en producción** |
+| `dpl_8dKLbQHa3zgDiBhpZ9jaJZkwV1n4` | `4209ce8` | **Actual**: el alias apunta aquí. Trae la portada nocturna (la S bajo una farola, con lluvia) y la luz sobre las portadas del Lab, que **no están en producción** |
+| `dpl_FmpT1hhDXBkVcFVBE3piARLae5Kw` | `48e475c` | Anterior. Sigue en su propia URL. Abre en inglés y trae el acabado editorial con la luz de estudio, que **no están en producción** |
 | `dpl_EjruBsF4sXAccfdqQrb7aCwU8u39` | `1f61251` | Anterior. Sigue en su propia URL. Primer Preview del acabado editorial. En Chrome la barra superior no tenía cristal esmerilado, igual que en las versiones anteriores y en la producción, y los titulares se veían a través de ella (corregido en `48e475c`) |
 | `dpl_6939UgdUkpXUMFNSJMJwfAVnRBs1` | `f64d9c0` | Anterior. Sigue en su propia URL. Trae el rediseño «Estudio de materiales» y Brote en 3D, que **no están en producción** |
 | `dpl_6ywcjwknedKNx19daLihTham2w8e` | `afe14d7` | Anterior. Sigue en su propia URL. Primer Preview del rediseño. Su marca en 3D pasaba a gris plomo durante la mitad del vaivén, y siempre en el teléfono (corregido en `f64d9c0`) |
@@ -111,7 +112,39 @@ subida: importan Vitest, y `next build` revisa los tipos de todo lo que incluye 
 `npm run build` en local no lo detecta, porque allí Vitest sí está instalado. `npm run typecheck`
 revisa esas pruebas desde el tsconfig de la raíz.
 
-## Verificación del Preview actual (2026-12-23, código `48e475c`)
+## Verificación del Preview actual (2026-12-23, código `4209ce8`)
+
+| Comprobación | Resultado |
+|---|---|
+| Alias | Apunta a `dpl_8dKLbQHa3zgDiBhpZ9jaJZkwV1n4`, según la API de Vercel. El de producción sigue en `dpl_9ZX7DArJx7RFVs9QbdmLPgXCjLKU` |
+| `/` | 307 a `/en`, con la consulta intacta (`/?intro=0` → `/en?intro=0`) |
+| `/en`, `/es`, `/lab`, `/en/lab`, `/signature`, `/en/signature`, `/lab/flora`, `/control/login`, `/api/health` y `/og/shinovare.jpg` | 200, con `X-Robots-Tag: noindex, nofollow` |
+| `/en` | `lang="en"`. La URL canónica, `x-default` (`/en`) y la imagen para compartir usan la dirección del propio Preview |
+| Hoja de estilos servida | Trae el encendido de la farola (`lamp-on`), la entrada de la lluvia (`rain-in`), la luz de las portadas del Lab y las dos propiedades del cristal de la barra |
+| Imagen para compartir | La servida es idéntica, byte a byte, a `apps/web/public/og/shinovare.jpg` (la calle de noche con la farola) |
+| Pruebas del sitio: `E2E_BASE_URL=<enlace> npx playwright test tests/e2e/site.spec.ts --project=desktop --trace off` | **25 de 25** superadas (2,2 min). Por error se lanzaron **sin** `--no-deps --grep-invert "contacto:"`, el filtro de las verificaciones anteriores, así que escribieron en la base de datos del Preview (ver abajo) |
+| Portada en escritorio (1440 × 900) y en un iPhone 14 emulado, Lab con la luz y Evolución con la lluvia, en Chromium con GPU por software | Se ven como se esperaba. La consola no registra errores, tampoco de la CSP |
+
+- En local, contra `next start` con el mismo código: tipos, 194 pruebas unitarias, 95 de 95 E2E con
+  el servidor recién arrancado, `audit-ui` sin problemas y una pasada de la medición de rendimiento
+  ([PERFORMANCE.md](PERFORMANCE.md)).
+- Esta versión no cambia el servidor, las sesiones ni la seguridad, así que no se repitieron las
+  comprobaciones de cabeceras, cookies y API.
+- **Lo que escribió en el Preview la pasada sin filtro:**
+  - El paso previo inició sesión con las tres cuentas de demostración. Esas tres sesiones se
+    cerraron después desde el botón «Cerrar sesión», que borra solo la sesión de quien lo pulsa; se
+    comprobó que sus cookies ya no abren `/control`. Para comprobar el punto siguiente se abrió y se
+    cerró igual una cuarta sesión. Los archivos locales con esos cookies (`tests/e2e/.auth/`,
+    ignorados por git) se borraron.
+  - La prueba del formulario de contacto guardó una solicitud ficticia, «Prueba E2E Sitio», con un
+    correo `example.test`, del 23 de diciembre de 2026 a las 6:52. Se ve en Control → Prospectos,
+    junto a otras iguales de las verificaciones del 13 de diciembre. **No se ha borrado**: borrar
+    datos necesita la autorización del propietario.
+  - No salió ningún correo: el aviso por correo (Resend) está sin configurar en el Preview, según
+    `/api/health`.
+  - Las próximas verificaciones contra el Preview vuelven a usar el filtro.
+
+## Verificación anterior (2026-12-23, código `48e475c`)
 
 | Comprobación | Resultado |
 |---|---|
