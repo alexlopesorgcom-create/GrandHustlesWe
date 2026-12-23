@@ -191,6 +191,61 @@ const DIVISIONS_EN: Record<DivisionId, DivisionCopy> = {
  * 03 — the division theatre: what each act shows, said plainly. Where the scene is an illustration
  * or uses demo data, the caption says so, as the act itself does.
  */
+/**
+ * One order, start to finish (04 Showcase): a single continuous shot at Casa Comal, the Lab's invented
+ * restaurant. Each step states what exists today, with the project's status vocabulary.
+ */
+export interface FlowCopy {
+  eyebrow: string;
+  title: string;
+  lede: string;
+  /** Always on screen while the shot runs. */
+  badge: string;
+  of: string;
+  lab: string;
+  labHref: string;
+  steps: Array<{ title: string; body: string; note: string; status: DeliveryStatus }>;
+}
+
+export const FLOW: Record<Lang, FlowCopy> = {
+  es: {
+    eyebrow: 'SIMULACIÓN · DATOS FICTICIOS',
+    title: 'Un pedido, *de la mesa al panel.*',
+    lede: 'Una sola toma, sin cortes: lo que pasa cuando alguien pide en Casa Comal, un restaurante inventado para estas demostraciones. Cada paso dice qué existe hoy.',
+    badge: 'SIMULACIÓN · DATOS FICTICIOS',
+    of: 'de 7',
+    lab: 'Pedir en Casa Comal, en el Lab',
+    labHref: '/lab/food',
+    steps: [
+      { title: 'La mesa', body: 'Mesa 4. El teléfono toca la etiqueta de la mesa y se abre la carta.', note: 'Ilustración: hoy la mesa usa un código QR; la lectura NFC está planificada.', status: 'planned' },
+      { title: 'La carta', body: 'La carta de la casa, sin instalar nada: platos, precios y lo que lleva cada uno.', note: 'Prototipo del Lab: Casa Comal.', status: 'prototype' },
+      { title: 'El pedido', body: 'Unos tacos, una quesadilla y dos aguas de jamaica. El pedido se registra una sola vez, aunque se pulse dos veces.', note: 'Pedidos idempotentes de Commerce.', status: 'tested' },
+      { title: 'El pago', body: 'Se paga desde el teléfono. Aquí es una simulación: no se cobra nada.', note: 'El cobro real está pendiente de credenciales.', status: 'credentials' },
+      { title: 'La cocina', body: 'El pedido entra en el tablero de pedidos y pasa a «En preparación».', note: 'Tablero de pedidos de Control.', status: 'tested' },
+      { title: 'La comanda', body: 'Sale la comanda con la mesa y los platos.', note: 'En el Lab la comanda se genera en el navegador; no hay ninguna impresora conectada.', status: 'prototype' },
+      { title: 'El panel', body: 'Las ventas del día suben con el pedido nuevo.', note: 'Resumen de Control, con cifras ficticias.', status: 'tested' },
+    ],
+  },
+  en: {
+    eyebrow: 'SIMULATION · FICTITIOUS DATA',
+    title: 'One order, *from the table to the panel.*',
+    lede: 'One continuous shot: what happens when someone orders at Casa Comal, a restaurant invented for these demos. Each step says what exists today.',
+    badge: 'SIMULATION · FICTITIOUS DATA',
+    of: 'of 7',
+    lab: 'Order at Casa Comal, in the Lab',
+    labHref: '/en/lab/food',
+    steps: [
+      { title: 'The table', body: 'Table 4. The phone touches the table’s tag and the menu opens.', note: 'Illustration: today the table uses a QR code; NFC reading is planned.', status: 'planned' },
+      { title: 'The menu', body: 'The house menu, nothing to install: dishes, prices and what goes in each.', note: 'Lab prototype: Casa Comal.', status: 'prototype' },
+      { title: 'The order', body: 'Tacos, a quesadilla and two hibiscus waters. The order is recorded once, even if the button is pressed twice.', note: 'Commerce’s idempotent orders.', status: 'tested' },
+      { title: 'The payment', body: 'Paid from the phone. Here it is a simulation: nothing is charged.', note: 'Real charges are pending credentials.', status: 'credentials' },
+      { title: 'The kitchen', body: 'The order lands on the orders board and moves to “Preparing”.', note: 'Control’s orders board.', status: 'tested' },
+      { title: 'The ticket', body: 'The kitchen ticket comes out with the table and the dishes.', note: 'In the Lab the ticket is generated in the browser; no printer is connected.', status: 'prototype' },
+      { title: 'The panel', body: 'Today’s sales rise with the new order.', note: 'Control’s summary, with fictitious figures.', status: 'tested' },
+    ],
+  },
+};
+
 export interface TheatreCopy {
   of: string;
   demo: string;

@@ -104,6 +104,71 @@ test('trabajo: la comparación se mueve con el teclado y anuncia su posición', 
   await expect(slider).toHaveAttribute('aria-valuetext', '51% SHINOVARE SIGNATURE');
 });
 
+test('divisiones: el teatro tiene un acto por división, con su estado y su demostración', async ({ page }) => {
+  await page.goto('/es?intro=0#divisiones');
+  const acts = page.locator('.site-act');
+  await expect(acts).toHaveCount(11);
+  for (const act of await acts.all()) {
+    await expect(act.locator('.shv-status')).toHaveCount(1);
+    await expect(act.locator('.site-act__demo')).toHaveAttribute('href', /^#/);
+  }
+});
+
+test('trabajo: el pedido de la mesa al panel dice en cada paso qué existe hoy y sigue el scroll', async ({ page }) => {
+  const w = watchErrors(page);
+  // quality=high forces the 3D path even where WebGL only runs in software (headless CI).
+  await page.goto('/es?intro=0&quality=high#trabajo');
+  const flow = page.locator('.site-flow');
+  await expect(flow.locator('.site-flow__eyebrow')).toHaveText('SIMULACIÓN · DATOS FICTICIOS');
+  const steps = flow.locator('.site-step');
+  await expect(steps).toHaveCount(7);
+  // Each step in words: the tag reading is planned, the charge waits for credentials.
+  const states = ['Planificado', 'Prototipo', 'Implementado y probado', 'Pendiente de credenciales', 'Implementado y probado', 'Prototipo', 'Implementado y probado'];
+  for (const [i, s] of states.entries()) await expect(steps.nth(i).locator('.shv-status')).toHaveText(s);
+  await expect(flow.getByRole('link', { name: /Pedir en Casa Comal, en el Lab/ })).toHaveAttribute('href', '/lab/food');
+
+  await flow.scrollIntoViewIfNeeded();
+  const mode = () => flow.evaluate((el) => (el.hasAttribute('data-ready') ? 'live' : el.querySelector('.site-step__still img') ? 'still' : 'waiting'));
+  await expect.poll(mode, { timeout: 60_000 }).not.toBe('waiting');
+  if ((await mode()) === 'live') {
+    await expect(flow.locator('.site-flow__canvas')).toHaveCSS('opacity', '1');
+    await expect(flow.locator('.site-flow__badge')).toBeVisible();
+    // The scroll runs the shot: with step 4 in the middle of the screen its mark is lit and its text shows.
+    await steps.nth(3).evaluate((li) => {
+      const r = li.getBoundingClientRect();
+      window.scrollBy(0, r.top + r.height / 2 - innerHeight / 2);
+    });
+    const marks = flow.locator('.site-flow__ticks li');
+    await expect(marks.nth(3)).toHaveClass(/is-on/);
+    await expect(marks.nth(0)).not.toHaveClass(/is-on/);
+    await expect.poll(() => steps.nth(3).locator('.site-step__card').evaluate((c) => Number(getComputedStyle(c).opacity))).toBeGreaterThan(0.9);
+    expect(await steps.nth(0).locator('.site-step__card').evaluate((c) => Number(getComputedStyle(c).opacity))).toBeLessThan(0.1);
+  } else {
+    test.info().annotations.push({ type: 'webgl', description: 'Sin WebGL en este navegador: se comprueban las imágenes fijas.' });
+  }
+  w.expectNone();
+});
+
+test('inicio: con movimiento reducido las divisiones y el pedido son imágenes fijas, sin 3D', async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  const w = watchErrors(page);
+  await page.goto('/es?intro=0&quality=high');
+  for (const [film, attr, n] of [['.site-theatre', 'data-theatre', 11], ['.site-flow', 'data-flow', 7]] as const) {
+    const root = page.locator(film);
+    await root.scrollIntoViewIfNeeded();
+    await expect(root).not.toHaveAttribute(attr, 'live');
+    const imgs = root.locator('.site-act__still img, .site-step__still img');
+    await expect(imgs).toHaveCount(n);
+    for (const img of await imgs.all()) {
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0), `${film}: imagen sin cargar`).toBe(true);
+    }
+  }
+  w.expectNone();
+  await context.close();
+});
+
 test('inicio: con movimiento reducido no queda nada animándose y la marca se queda en 2D', async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   const page = await context.newPage();

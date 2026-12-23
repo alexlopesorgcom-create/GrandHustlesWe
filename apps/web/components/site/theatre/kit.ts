@@ -326,7 +326,7 @@ void main() {
 export type Dust = { points: THREE.Points; update: (t: number, k: number) => void };
 
 /** Motes floating in a lamp's beam: one draw call, all motion on the GPU. */
-export function dust(count: number, height: number, radius: number, seed = 3): Dust {
+export function dust(count: number, height: number, radius: number, seed = 3, size = 15): Dust {
   const r = rand(seed);
   const seeds = new Float32Array(count * 4);
   for (let i = 0; i < seeds.length; i++) seeds[i] = r();
@@ -341,7 +341,7 @@ export function dust(count: number, height: number, radius: number, seed = 3): D
       uTime: { value: 0 },
       uHeight: { value: height },
       uRadius: { value: radius },
-      uSize: { value: 15 },
+      uSize: { value: size },
       uPixel: { value: Math.min(window.devicePixelRatio || 1, 2) },
       uColor: { value: new THREE.Color(COLOR.lamp).multiplyScalar(0.55) },
     },
