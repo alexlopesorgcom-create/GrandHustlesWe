@@ -11,7 +11,9 @@
  *     (Event Timing API, grouped by interactionId). Field INP comes from real users; this is a
  *     lab approximation for the scripted interactions only.
  *   - TBT: sum of (long task − 50 ms) between navigation and LCP + 5 s.
- *   - Frames: rAF frame times while scrolling the page for 3 s (median FPS, p95 frame time).
+ *   - Frames: rAF frame times while scrolling the page for 3 s (median FPS, p95 frame time): from
+ *     the top over 4000 px, or, for a page with `scrollFrom`, over `scrollSpan` px from that element
+ *     once its 3D has drawn (data-ready), so a scene further down is measured while it plays.
  *
  * Profiles:
  *   desktop  1440×900, no throttling.
@@ -64,6 +66,22 @@ const PAGES = [
       const tabs = page.getByRole('tab');
       for (const i of [1, 2, 3]) await tabs.nth(i).click();
     },
+  },
+  {
+    // The division theatre, crossed with its 3D on (software GPU: a worst case).
+    path: '/en?intro=0&quality=high',
+    name: 'Teatro · 3D forzado',
+    scrollFrom: '.site-theatre',
+    scrollSpan: 5000,
+    interact: async () => {},
+  },
+  {
+    // One order, from the table to the panel: the continuous shot, crossed with its 3D on.
+    path: '/en?intro=0&quality=high',
+    name: 'Pedido · 3D forzado',
+    scrollFrom: '.site-flow',
+    scrollSpan: 5000,
+    interact: async () => {},
   },
   {
     path: '/lab/flora',
@@ -162,24 +180,40 @@ async function measureOnce(browser, profile, spec) {
   await page.waitForTimeout(3000); // let LCP settle and late shifts land
 
   // Frames while scrolling (before interactions, so the page is in its loaded state).
-  const frames = await page.evaluate(async () => {
-    const times = [];
-    let prev = performance.now();
-    const end = prev + 3000;
-    const H = document.documentElement.scrollHeight - innerHeight;
-    await new Promise((resolve) => {
-      const tick = (t) => {
-        times.push(t - prev);
-        prev = t;
-        window.scrollTo(0, Math.min(H, ((t - (end - 3000)) / 3000) * Math.min(H, 4000)));
-        if (t < end) requestAnimationFrame(tick);
-        else resolve(null);
-      };
-      requestAnimationFrame(tick);
-    });
-    window.scrollTo(0, 0);
-    return times.slice(1);
-  });
+  let from = 0;
+  if (spec.scrollFrom) {
+    from = await page.evaluate((sel) => {
+      const el = document.querySelector(sel);
+      if (!el) throw new Error(`${sel} not found`);
+      const top = el.getBoundingClientRect().top + scrollY;
+      window.scrollTo(0, top);
+      return top;
+    }, spec.scrollFrom);
+    // Its 3D loads as it comes near; the frames are counted once it draws.
+    await page.waitForSelector(`${spec.scrollFrom}[data-ready]`, { timeout: 60_000 }).catch(() => null);
+    await page.waitForTimeout(1500);
+  }
+  const frames = await page.evaluate(
+    async ([from, span]) => {
+      const times = [];
+      let prev = performance.now();
+      const end = prev + 3000;
+      const H = document.documentElement.scrollHeight - innerHeight;
+      await new Promise((resolve) => {
+        const tick = (t) => {
+          times.push(t - prev);
+          prev = t;
+          window.scrollTo(0, Math.min(H, from + ((t - (end - 3000)) / 3000) * Math.min(H - from, span)));
+          if (t < end) requestAnimationFrame(tick);
+          else resolve(null);
+        };
+        requestAnimationFrame(tick);
+      });
+      window.scrollTo(0, 0);
+      return times.slice(1);
+    },
+    [from, spec.scrollSpan ?? 4000],
+  );
   await page.waitForTimeout(300);
 
   await spec.interact(page);

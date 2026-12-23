@@ -762,6 +762,8 @@ html:has(.site-main > [data-cv]:not([data-cv-done])) {
 .site-act__demo {
   display: inline-flex;
   align-items: center;
+  /* In a flex box the space before the arrow collapses: the gap keeps "demo →" apart. */
+  gap: 0.35em;
   min-height: 44px;
   color: var(--ink-strong);
   font-weight: 500;
