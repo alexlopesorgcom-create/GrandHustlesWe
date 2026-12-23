@@ -1,10 +1,11 @@
 import { BeforeAfter, IndexList, LaptopFrame, PhoneFrame, SectionLabel, StatusBadge } from '@shinovare/design-system/react';
 import { PLANS } from '@shinovare/core/client';
-import { ANCHORS, HOME, SITE, divisions, type Lang } from '@/lib/content/site';
+import { ANCHORS, HOME, SITE, THEATRE, divisions, type Lang } from '@/lib/content/site';
 import { SignatureStage, INTRO_GATE_SCRIPT } from './SignatureStage';
 import { SiteNav } from './SiteNav';
 import { Reveal } from './Reveal';
 import { DigitalWorld } from './DigitalWorld';
+import { DivisionTheatre } from './DivisionTheatre';
 import { Estimator } from './Estimator';
 import { ContactForm } from './ContactForm';
 import { LiveEmbed } from './LiveEmbed';
@@ -94,7 +95,7 @@ export function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         {/* 03 DIGITAL WORLD */}
-        <section id={a.divisions} className="site-section" aria-labelledby="world-title" data-cv="divisions">
+        <section id={a.divisions} className="site-section site-section--theatre" aria-labelledby="world-title" data-cv="divisions">
           <div className="site-wrap">
             <header className="site-section__head" data-reveal>
               <div>
@@ -105,7 +106,11 @@ export function HomePage({ lang }: { lang: Lang }) {
               </div>
               <p className="site-section__lede">{c.world.lede}</p>
             </header>
-            <DigitalWorld divisions={divs} lang={lang} labels={{ demo: c.world.demo, status: c.world.status }} />
+          </div>
+          <DivisionTheatre divisions={divs} lang={lang} copy={THEATRE[lang]} demoId={`${a.divisions}-demo`} />
+          <div className="site-wrap">
+            <p className="shv-eyebrow site-world__lead">{THEATRE[lang].tryThem}</p>
+            <DigitalWorld id={`${a.divisions}-demo`} divisions={divs} lang={lang} labels={{ demo: c.world.demo, status: c.world.status }} />
           </div>
         </section>
 

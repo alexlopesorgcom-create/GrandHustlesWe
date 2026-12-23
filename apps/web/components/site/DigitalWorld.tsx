@@ -23,7 +23,7 @@ const TONE_COLOR: Record<string, string> = {
  * demo, its specimen) is built in a transition right after, so the tab never waits for the panel.
  * Several quick presses only build the last panel.
  */
-export function DigitalWorld({ divisions, lang, labels }: { divisions: Division[]; lang: Lang; labels: { demo: string; status: string } }) {
+export function DigitalWorld({ id, divisions, lang, labels }: { id?: string; divisions: Division[]; lang: Lang; labels: { demo: string; status: string } }) {
   const [active, setActive] = useState(0);
   const [panel, setPanel] = useState<{ i: number; seq: number; from?: MaterialId }>({ i: 0, seq: 0 });
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -39,6 +39,19 @@ export function DigitalWorld({ divisions, lang, labels }: { divisions: Division[
     startTransition(() => setPanel((p) => ({ i: n, seq: p.seq + 1, from })));
     if (focus) tabs.current[n]?.focus();
   };
+  // The theatre's "Try the demo" links open their division here.
+  const selectRef = useRef(select);
+  useEffect(() => {
+    selectRef.current = select;
+  });
+  useEffect(() => {
+    const open = (e: Event) => {
+      const i = divisions.findIndex((d) => d.id === (e as CustomEvent<string>).detail);
+      if (i >= 0) selectRef.current(i, true);
+    };
+    window.addEventListener('shv:division', open);
+    return () => window.removeEventListener('shv:division', open);
+  }, [divisions]);
   const onKey = (e: KeyboardEvent) => {
     const map: Record<string, number> = { ArrowDown: active + 1, ArrowRight: active + 1, ArrowUp: active - 1, ArrowLeft: active - 1, Home: 0, End: divisions.length - 1 };
     if (e.key in map) {
@@ -49,7 +62,7 @@ export function DigitalWorld({ divisions, lang, labels }: { divisions: Division[
   const d = divisions[panel.i]!;
   const Demo = DEMOS[d.id];
   return (
-    <div className="site-world">
+    <div id={id} className="site-world">
       <div className="site-world__tabs" role="tablist" aria-orientation="vertical" aria-label={lang === 'es' ? 'Divisiones de SHINOVARE' : 'SHINOVARE divisions'} onKeyDown={onKey}>
         {divisions.map((div, i) => (
           <button

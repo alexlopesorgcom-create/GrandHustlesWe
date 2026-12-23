@@ -187,6 +187,57 @@ const DIVISIONS_EN: Record<DivisionId, DivisionCopy> = {
   },
 };
 
+/**
+ * 03 — the division theatre: what each act shows, said plainly. Where the scene is an illustration
+ * or uses demo data, the caption says so, as the act itself does.
+ */
+export interface TheatreCopy {
+  of: string;
+  demo: string;
+  /** Above the interactive cards that follow the theatre. */
+  tryThem: string;
+  scenes: Record<DivisionId, string>;
+}
+
+export const THEATRE: Record<Lang, TheatreCopy> = {
+  es: {
+    of: 'de 11',
+    demo: 'Probar la demo',
+    tryThem: 'Pruébalas una por una',
+    scenes: {
+      studio: 'Las piezas de una interfaz (color, tipo, imagen, acción) encuentran su sitio en la retícula.',
+      control: 'Se abre el panel: ventas del día, pedidos y su estado. Las cifras de la pantalla son ficticias.',
+      connect: 'Tienda, inventario, reportes y Control comparten los mismos datos. La línea de pagos espera credenciales de prueba.',
+      tap: 'Una tarjeta se acerca al teléfono y se abre el menú. Es una ilustración: la lectura NFC depende del dispositivo.',
+      local: 'Un pin cae sobre la maqueta del barrio y aparece la ficha del negocio, en español y en inglés. Es un ejemplo.',
+      dashboard: 'Las ventas de la semana crecen desde la mesa de carbono. Datos de demostración.',
+      intelligence: 'Las señales recorren la red hasta una compuerta de política. No hay ningún modelo conectado: nada pasa de ahí.',
+      experiences: 'Los prototipos del Lab, en las pantallas donde se usan.',
+      commerce: 'Tres productos cambian de acabado por turnos: el configurador. Sin cobros reales.',
+      infrastructure: 'Cada negocio en su compartimento. Una sonda intenta cruzar al otro y la pared la detiene.',
+      security: 'El dial gira, los cerrojos cierran y los anillos se ajustan alrededor de la puerta.',
+    },
+  },
+  en: {
+    of: 'of 11',
+    demo: 'Try the demo',
+    tryThem: 'Try them one by one',
+    scenes: {
+      studio: 'The parts of an interface (colour, type, image, action) find their place on the grid.',
+      control: 'The panel opens: today’s sales, orders and their state. The figures on the screen are fictitious.',
+      connect: 'Store, inventory, reports and Control share the same data. The payments line waits for test credentials.',
+      tap: 'A card comes close to the phone and the menu opens. An illustration: NFC reading depends on the device.',
+      local: 'A pin drops on a model of the neighbourhood and the business listing appears, in Spanish and English. An example.',
+      dashboard: 'The week’s sales rise from the carbon table. Demo data.',
+      intelligence: 'Signals travel through the network up to a policy gate. No model is connected: nothing goes past it.',
+      experiences: 'The Lab’s prototypes, on the screens where they are used.',
+      commerce: 'Three products change finish in turn: the configurator. No real charges.',
+      infrastructure: 'Each business in its own compartment. A probe tries to cross to the other and the wall stops it.',
+      security: 'The dial turns, the bolts lock and the rings close in around the door.',
+    },
+  },
+};
+
 export function divisions(lang: Lang): Division[] {
   const copy = lang === 'es' ? DIVISIONS_ES : DIVISIONS_EN;
   return DIVISION_META.map((m) => ({ ...m, ...copy[m.id] }));

@@ -602,20 +602,20 @@ html[data-mark3d] [data-mark-slot] > .site-mark-poster {
   content-visibility: auto;
   contain-intrinsic-block-size: auto calc(var(--cv-h, 1400px) - 2 * clamp(88px, 14vh, 168px) - 1px);
 }
-[data-cv='divisions'] { --cv-h: 1650px; }
+[data-cv='divisions'] { --cv-h: calc(1950px + 11 * 92svh); }
 [data-cv='work'] { --cv-h: 3200px; }
 [data-cv='lab'] { --cv-h: 1900px; }
 [data-cv='plans'] { --cv-h: 3950px; }
 [data-cv='contact'] { --cv-h: 1800px; }
 @media (min-width: 601px) {
-  [data-cv='divisions'] { --cv-h: 1300px; }
+  [data-cv='divisions'] { --cv-h: calc(1600px + 11 * 92svh); }
   [data-cv='work'] { --cv-h: 3450px; }
   [data-cv='lab'] { --cv-h: 1160px; }
   [data-cv='plans'] { --cv-h: 2560px; }
   [data-cv='contact'] { --cv-h: 1490px; }
 }
 @media (min-width: 1024px) {
-  [data-cv='divisions'] { --cv-h: 1200px; }
+  [data-cv='divisions'] { --cv-h: calc(1500px + 11 * 78svh); }
   [data-cv='work'] { --cv-h: 2450px; }
   [data-cv='plans'] { --cv-h: 2090px; }
   [data-cv='contact'] { --cv-h: 1220px; }
@@ -676,6 +676,191 @@ html:has(.site-main > [data-cv]:not([data-cv-done])) {
 }
 
 /* ───────────── 03 DIGITAL WORLD ───────────── */
+/* ───────────── 03 Division theatre ─────────────
+   First paint, reduced motion and modest devices: a grid of the eleven acts, each with a still of its
+   scene. Where the 3D runs, DivisionTheatre sets data-theatre="live" and the acts become a film:
+   a sticky stage behind them, one act per screen, the text on the dark side of the frame. */
+.site-theatre {
+  position: relative;
+  margin-block: clamp(40px, 7vh, 88px) clamp(56px, 9vh, 112px);
+}
+.site-theatre__stage {
+  display: none;
+}
+.site-theatre__acts {
+  list-style: none;
+  margin-block: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: clamp(16px, 2vw, 28px);
+}
+.site-act {
+  --c: var(--shv-chamfer-m);
+  position: relative;
+  display: grid;
+  align-content: start;
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+  background: linear-gradient(170deg, color-mix(in srgb, var(--surface) 92%, #fff 2%), var(--bg-raised));
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.site-act__still {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #05070a;
+}
+.site-act__still img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.site-act__card {
+  display: grid;
+  gap: 10px;
+  padding: clamp(20px, 2.4vw, 28px);
+}
+.site-act__num {
+  margin: 0;
+  font-family: var(--shv-font-mono);
+  font-size: var(--shv-type-small);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.site-act__num span {
+  color: var(--accent);
+}
+.site-act__name {
+  margin: 0;
+  font-family: var(--shv-font-editorial);
+  font-weight: 400;
+  font-size: clamp(1.9rem, 3vw, 2.4rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--ink-strong);
+}
+.site-act__identity {
+  margin: 0;
+  color: var(--ink-strong);
+  line-height: 1.45;
+}
+.site-act__scene {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  max-width: 46ch;
+}
+.site-act__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  margin-top: 6px;
+}
+.site-act__demo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink-strong);
+  font-weight: 500;
+  text-decoration: none;
+  background: linear-gradient(var(--accent), var(--accent)) 0 calc(100% - 8px) / 0 1px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) 0 calc(100% - 8px) / 100% 1px no-repeat;
+  transition: background-size 400ms var(--shv-curve-glide);
+}
+.site-act__demo:hover,
+.site-act__demo:focus-visible {
+  background-size: 100% 1px, 100% 1px;
+}
+.site-world__lead {
+  margin: 0 0 clamp(16px, 2vw, 24px);
+}
+
+.site-theatre[data-theatre='live'] {
+  --act-h: 78svh;
+  margin-block: clamp(24px, 4vh, 48px) clamp(40px, 7vh, 88px);
+}
+.site-theatre[data-theatre='live'] .site-theatre__stage {
+  display: block;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  margin-bottom: -100svh;
+  overflow: clip;
+  background: radial-gradient(110% 80% at 66% 42%, #0c1017 0%, #05070a 62%);
+}
+.site-theatre__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 900ms var(--shv-curve-glide);
+}
+.site-theatre[data-ready] .site-theatre__canvas {
+  opacity: 1;
+}
+/* The dark side of the frame, where the text reads; and the edges fade into the page. */
+.site-theatre[data-theatre='live'] .site-theatre__stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(5, 7, 10, 0.9) 0%, rgba(5, 7, 10, 0.62) 30%, rgba(5, 7, 10, 0) 54%),
+    linear-gradient(180deg, var(--bg) 0, rgba(5, 7, 10, 0) 12%, rgba(5, 7, 10, 0) 88%, var(--bg) 100%);
+}
+.site-theatre[data-theatre='live'] .site-theatre__acts {
+  display: block;
+  position: relative;
+  padding-block: calc((100svh - var(--act-h)) / 2);
+}
+.site-theatre[data-theatre='live'] .site-act {
+  height: var(--act-h);
+  display: flex;
+  align-items: center;
+  clip-path: none;
+  background: none;
+  box-shadow: none;
+}
+.site-theatre[data-theatre='live'] .site-act__still {
+  display: none;
+}
+.site-theatre[data-theatre='live'] .site-act__card {
+  max-width: min(30rem, 40vw);
+  padding: 0;
+  gap: 14px;
+}
+.site-theatre[data-theatre='live'] .site-act__name {
+  font-size: clamp(3rem, 5.6vw, 5.4rem);
+  line-height: 0.95;
+}
+.site-theatre[data-theatre='live'] .site-act__identity {
+  font-size: clamp(1.05rem, 1.25vw, 1.25rem);
+}
+@media (max-width: 899px) {
+  .site-theatre[data-theatre='live'] {
+    --act-h: 92svh;
+  }
+  .site-theatre[data-theatre='live'] .site-act {
+    align-items: flex-end;
+    padding-bottom: 3svh;
+  }
+  .site-theatre[data-theatre='live'] .site-act__card {
+    max-width: none;
+    gap: 10px;
+  }
+  .site-theatre[data-theatre='live'] .site-act__name {
+    font-size: clamp(2.5rem, 11vw, 3.4rem);
+  }
+  .site-theatre[data-theatre='live'] .site-theatre__stage::after {
+    background:
+      linear-gradient(0deg, rgba(5, 7, 10, 0.95) 0%, rgba(5, 7, 10, 0.82) 34%, rgba(5, 7, 10, 0) 56%),
+      linear-gradient(180deg, var(--bg) 0, rgba(5, 7, 10, 0) 10%);
+  }
+}
+
 .site-world {
   display: grid;
   grid-template-columns: minmax(240px, 4fr) minmax(0, 8fr);
