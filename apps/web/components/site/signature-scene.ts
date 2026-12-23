@@ -1,10 +1,8 @@
 import * as THREE from 'three';
 import {
-  createContactShadow,
   createFormation,
   createIsotipo,
   createMaterial,
-  createMirrorReflection,
   createStage,
   createStudioEnvironment,
   isotipoParticleTargets,
@@ -28,9 +26,8 @@ import {
  *
  * The mark turns toward the pointer, and the studio light that the metal reflects turns with it
  * (ENV_FOLLOW): the faces keep the softbox of the photograph whichever way the mark faces, while
- * the reflections slide a little across them. In the hero the mark stands on the black
- * mirror of the page's studio: its reflection and contact shadow are drawn here, matching the
- * photograph that is the first paint (scripts/stills/mark.ts renders it with these values).
+ * the reflections slide a little across them. In the hero the mark hangs in the air of the night
+ * street (night-street.ts draws the street behind it), like a sign: no floor, no reflection.
  * With reduced motion (the visitor's choice or the operating system, also when it changes while
  * the page is open) the mark rests: no idle motion, no turn, no separation, and frames are drawn
  * only when the page scrolls or resizes, to keep the mark in its slot.
@@ -65,9 +62,10 @@ const ENV_FOLLOW = 1.86;
  * between the mark's place and this one, so the faces keep the softbox of the photograph anywhere.
  */
 const PHOTO_PIVOT = { x: 2.3221, y: 0.3007 };
-/** The hero floor in the mark's space (its foot) and the mirror (scripts/stills/mark.ts, HERO). */
-const FLOOR = -MARK_HEIGHT / 2 - 0.004;
-const MIRROR = { strength: 0.34, falloff: 1.25 };
+
+/** In the night street the mark is a little darker than in the studio, so the lamp stays the
+ *  brightest thing in the frame (site.css dims the hero photograph to match). */
+const HERO_LIGHT = 0.8;
 
 interface Placement {
   x: number;
@@ -95,17 +93,6 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
   spin.add(mark.group);
   scene.add(pivot);
 
-  // Hero only: the reflection on the black mirror and a soft contact shadow at the foot. The
-  // shadow turns with the mark (yaw only) and stays on the floor.
-  const mirror = createMirrorReflection(spin, { floor: FLOOR, ...MIRROR });
-  mirror.group.visible = false;
-  pivot.add(mirror.group);
-  const shadowYaw = new THREE.Group();
-  const contact = createContactShadow(2.5, 0.8, 0.7);
-  contact.position.y = FLOOR + 0.003;
-  shadowYaw.add(contact);
-  shadowYaw.visible = false;
-  pivot.add(shadowYaw);
 
   const particleCount = opts.tier === 'high' ? 16000 : 9000;
   let formation: ReturnType<typeof createFormation> | null = null;
@@ -128,7 +115,7 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
   const evoSection = document.querySelector<HTMLElement>('[data-evolution]');
   let intro: { start: number; ms: number; done: () => void } | null = null; // start < 0: not drawn yet
   let introExit = 0; // seconds since intro ended (for the glide to the hero slot)
-  let introPlayed = false; // without the intro the mark starts on the floor, like the photograph
+  let introPlayed = false; // after the intro the mark dims to the night as it glides to the hero
   let visibleFrames = 0;
   let placedOnce = false;
   let disposed = false;
@@ -208,7 +195,7 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
   function update(dt: number, t: number) {
     const vh = window.innerHeight;
     let target: Placement | null = null;
-    let onFloor = false; // the mark stands in the hero studio
+    let inHero = false;
     let particleOpacity = 0;
     let meshOpacity = 1;
 
@@ -236,7 +223,7 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
       const hero = slotPlacement(heroSlot);
       if (hero?.visible) {
         target = hero;
-        onFloor = true;
+        inHero = true;
         separation.set(0);
       } else if (evo?.visible) {
         target = evo;
@@ -255,6 +242,8 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
       }
     }
 
+    const dim = introPlayed && !reduced ? smoothstep(0, 1.2, introExit) : 1;
+    scene.environmentIntensity = inHero ? 1 + (HERO_LIGHT - 1) * dim : 1;
     if (!target) {
       pivot.visible = false;
       visibleFrames++;
@@ -301,15 +290,6 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
     scene.environmentRotation.set(envTilt.value - awayY, ENV_YAW + rotY.value * ENV_FOLLOW + awayX, 0);
     spin.rotation.set(rotX.value, rotY.value, 0);
     mark.setSeparation(Math.max(0, separation.value));
-    // The floor appears once the mark has landed in the hero (after the intro's glide).
-    const floorK = onFloor ? (reduced || !introPlayed ? 1 : smoothstep(0.2, 1.2, introExit)) : 0;
-    mirror.group.visible = shadowYaw.visible = floorK > 0.001;
-    if (mirror.group.visible) {
-      mirror.sync();
-      mirror.setStrength(floorK);
-      shadowYaw.rotation.y = rotY.value;
-      (contact.material as THREE.MeshBasicMaterial).opacity = 0.7 * floorK;
-    }
     (mark.seam.material as THREE.MeshBasicMaterial).opacity = clamp(glow.value, 0, 1.6) * meshOpacity * 0.6;
     setOpacity(meshOpacity, particleOpacity);
     // At rest nothing changes between frames: draw two more, then wait for a scroll or resize.
@@ -390,10 +370,6 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
       window.removeEventListener('resize', onScroll);
       document.removeEventListener('pointerdown', onPress);
       delete root.dataset.mark3d;
-      mirror.dispose();
-      contact.geometry.dispose();
-      (contact.material as THREE.MeshBasicMaterial).map?.dispose();
-      (contact.material as THREE.MeshBasicMaterial).dispose();
       stage.dispose();
     },
   };

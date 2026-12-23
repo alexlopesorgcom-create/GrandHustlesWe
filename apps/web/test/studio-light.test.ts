@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { beamBounds, beamsFor, lightAt, streetFor, type Beam } from '../components/site/studio-light';
+import { beamBounds, beamsFor, lightAt, type Beam } from '../components/site/studio-light';
 import { Words } from '../components/site/Emph';
 
 /**
@@ -46,55 +46,6 @@ describe('studio light', () => {
     expect(box.y0).toBe(0); // the lamps hang above the top of the hero
     expect(box.x1).toBeLessThanOrEqual(1440);
     expect(box.y1).toBeCloseTo(mark.y + mark.h * 0.93);
-  });
-});
-
-describe('street light (the hero)', () => {
-  // The hero's slot, centred in a 1440-wide window.
-  const slot = { x: 555, y: 180, w: 330, h: 396 };
-  const cx = slot.x + slot.w / 2;
-
-  it('stands a lamp post beside the mark, its heads above it and its near light on it', () => {
-    const { beams, posts } = streetFor(slot, 1440);
-    const post = posts[0]!;
-    expect(post.x).toBeGreaterThan(slot.x + slot.w);
-    expect(post.top).toBeLessThan(slot.y);
-    expect(post.floor).toBeCloseTo(slot.y + slot.h * 0.93);
-    expect(lightAt(beams, cx, slot.y + slot.h * 0.5)).toBeGreaterThan(0.2);
-    // Above the heads and under the street there is no beam light.
-    expect(lightAt(beams, cx, post.top - 10)).toBe(0);
-    expect(lightAt(beams, cx, post.floor + 10)).toBe(0);
-  });
-
-  it('puts a smaller, dimmer post farther down the street when there is room for it', () => {
-    const { beams, posts } = streetFor(slot, 1440);
-    expect(posts).toHaveLength(2);
-    const [near, far] = posts;
-    expect(far!.x).toBeLessThan(slot.x);
-    expect(far!.head).toBeLessThan(near!.head);
-    expect(far!.floor).toBeLessThan(near!.floor); // farther away: its foot is higher in the frame
-    // The same distance into each beam: the far lamp gives less light.
-    const into = (b: Beam, s: number) => lightAt([b], b.ax + (b.bx - b.ax) * s, b.ay + (b.by - b.ay) * s);
-    expect(into(beams[2]!, 0.4)).toBeLessThan(into(beams[0]!, 0.4));
-  });
-
-  it('keeps the near head inside a phone-sized frame and leaves the far post out', () => {
-    const phone = { x: 74, y: 150, w: 242, h: 290 };
-    const { posts } = streetFor(phone, 390);
-    expect(posts).toHaveLength(1);
-    const post = posts[0]!;
-    expect(post.x).toBeLessThanOrEqual(390 - 0.1 * phone.w + 1e-9);
-    expect(post.x - post.arm).toBeGreaterThan(0);
-    expect(post.x - post.arm).toBeLessThan(390);
-  });
-
-  it('is dark past a beam’s reach, where the drawn beam has faded out', () => {
-    const b: Beam = { ax: 0, ay: 0, bx: 600, by: 400, aw: 5, bw: 200 };
-    // A direction inside the beam that stays above its floor line for a long way.
-    const angle = Math.atan2(400, 600) - 0.5 * Math.atan2(200, Math.hypot(600, 400));
-    const at = (r: number) => lightAt([b], r * Math.cos(angle), r * Math.sin(angle));
-    expect(at(700)).toBeGreaterThan(0);
-    expect(at(760)).toBe(0);
   });
 });
 

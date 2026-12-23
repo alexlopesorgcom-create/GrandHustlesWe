@@ -5,19 +5,17 @@ import { documentMotionReduced, onDocumentMotionChange } from '@shinovare/motion
 import { startStudioLight } from './studio-light';
 
 /**
- * The night light of the page (studio-light.ts). Two decorative canvases, placed after the content
- * of the frame they fill (the hero, or the evolution scene's sticky frame): the light and its lamps
- * behind the mark, the rain and dust in front of it. Both start transparent and come on once drawn,
- * so the first paint and the LCP never wait for them.
+ * The night light of the evolution scene (studio-light.ts): two lamps hanging above the mark, with
+ * light rain. Two decorative canvases, placed after the content of the sticky frame they fill: the
+ * light behind the mark, the rain and dust in front of it. Both start transparent and come on once
+ * drawn, so the first paint never waits for them. (The hero has its own night street:
+ * NightStreet.tsx.)
  */
-/** The hero is a wet street under a lamp post, its heads just above the mark and brighter; the
- *  evolution scene keeps two lamps hanging above the mark, with lighter rain. */
 const TUNE = {
-  hero: { variant: 'street', lift: 0.22, gain: 1.7, rain: 1 },
-  evolution: { variant: 'spots', rain: 0.55 },
+  evolution: { rain: 0.55 },
 } as const;
 
-export function StudioLight({ slot = 'hero', foot, floor }: { slot?: 'hero' | 'evolution'; foot?: number; floor?: boolean }) {
+export function StudioLight({ slot = 'evolution', foot, floor }: { slot?: 'evolution'; foot?: number; floor?: boolean }) {
   const beamsRef = useRef<HTMLCanvasElement>(null);
   const dustRef = useRef<HTMLCanvasElement>(null);
 

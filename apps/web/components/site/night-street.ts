@@ -1,0 +1,1201 @@
+/**
+ * The hero's night street, photographed rather than drawn: a street lamp with two LED heads stands
+ * beside the mark in falling snow and fog, and a second lamp stands farther down the street.
+ * WebGL2, no dependency.
+ *
+ * - The fog's light is single scattering from each head, integrated along every camera ray with
+ *   equi-angular sampling (Kulla and Fajardo, 2012): smooth, with the soft edge of the lamp's cone
+ *   and the halo a lamp has in fog. It is computed once per size into a small floating-point
+ *   texture, one channel per lamp, so the lamps can come on and the fog can drift without
+ *   computing it again. A blurred, smaller copy of it stands for the light scattered many times
+ *   (the wide glow of dense fog). Each head's beam has a defined edge, so the cone shows in the air.
+ * - The posts are geometry, lit by their own heads and by the bright fog around them (the metal
+ *   pole's two light edges), and veiled by the fog in front of them.
+ * - Snow: a few thousand flakes in one draw. Each is a streak as long as its travel while the
+ *   shutter is open, out of focus by its distance from the lamp (the few nearest the lens are large
+ *   soft discs), and lit by the lamps, so it shows in their light and fades in the dark.
+ * - A film finish: the glare of the heads in the lens (over the posts too), a filmic tone curve,
+ *   deep blacks, grain and a vignette.
+ *
+ * It stops off screen, in hidden tabs and while the intro plays. With reduced motion, and on devices
+ * that should not run WebGL scenes (tier "low"), it draws one still frame.
+ */
+
+export type Tier = 'low' | 'medium' | 'high';
+export type Rect = { x: number; y: number; w: number; h: number };
+
+/** A lamp post. Positions are relative to the camera, in metres: x right, y up, z ahead. */
+export type Lamp = {
+  x: number;
+  z: number;
+  /** From the street to the crossbar. */
+  height: number;
+  /** From the pole to each head. */
+  arm: number;
+  /** Light output (1: the near lamp). */
+  power: number;
+};
+
+export type NightLayout = {
+  /** The frame, in CSS pixels. */
+  w: number;
+  h: number;
+  /** The lens: principal point (cx), horizon (hy) and focal length (f), in CSS pixels. */
+  cx: number;
+  hy: number;
+  f: number;
+  /** Height of the camera above the street (m). */
+  eye: number;
+  near: Lamp;
+  far: Lamp | null;
+  /** Where the lens is focused (m): on the near lamp. */
+  focus: number;
+};
+
+type Triple = readonly [number, number, number];
+
+/** The look. Every value is physical where it can be (metres, seconds) and tuned against footage of
+ *  a lamp in falling snow. */
+export const LOOK = {
+  eye: 1.6,
+  height: 8.4,
+  arm: 0.47,
+  /** The heads: half their length (across the street), half their depth, their thickness (m). */
+  head: [0.27, 0.07, 0.03] as Triple,
+  /** Each head leans out over the street (degrees), and the lamp is turned on its pole so its left
+   *  head is a little nearer the camera (degrees). */
+  tilt: 12,
+  yaw: 20,
+  /** How much of that turn shows in the heads themselves (the rest is in their aim). */
+  yawShown: 10,
+  poleRadius: 0.075,
+  nearZ: 13,
+  /** The most pixels per metre at the near post, as a share of the frame's width. */
+  scaleMax: 0.24,
+  farZ: 27,
+  farPower: 0.9,
+  /** The near lamp's output, in the units the fog and the flakes are lit in. */
+  power: 9.5,
+  /** Fog: scattering and extinction (1/m), anisotropy, and the share of light a head sheds in
+   *  every direction (the halo of multiple scattering in dense fog). */
+  sigmaS: 0.07,
+  sigmaT: 0.085,
+  g: 0.55,
+  halo: 0.006,
+  /** The beam: its edge, from cosine 0.5 to 0.68 of the head's axis (about 47° to 60°), and the
+   *  spill beyond it. A defined edge draws the cone in the fog. */
+  cone: [0.5, 0.68, 0.015] as Triple,
+  /** Multiple scattering: how much of the fog's light spreads wide. */
+  wide: 0.6,
+  /** Lamp colour, linear RGB: a warm white LED. */
+  lamp: [1, 0.93, 0.8] as Triple,
+  /** Brightness of the lenses (before the tone curve: well past white). */
+  emit: 60,
+  exposure: 1.9,
+  groundAlbedo: 0.03,
+  /** Snow: fall and wind (m/s), shutter (s), flakes' size range (m), focus aperture. */
+  fall: 2.4,
+  wind: -1.9,
+  gust: 0.45,
+  shutter: 1 / 65,
+  flake: [0.006, 0.014] as readonly [number, number],
+  aperture: 36,
+  snowGain: 80,
+  zMin: 4,
+  zMax: 30,
+  grain: 0.035,
+  /** The film's toe: black point and contrast, in display values. */
+  black: 0.025,
+  contrast: 1.12,
+  vignette: 0.55,
+  /** A graduated filter: how much darker the bottom of the frame is. */
+  grad: 0.7,
+};
+export type Look = typeof LOOK;
+
+/**
+ * Where the camera and the lamps are, from the frame and the mark's slot (CSS pixels, relative to
+ * the frame). The near post stands right of the mark, its crossbar just under the site's bar and
+ * its foot below the frame; its left head is over the mark's shoulder. On a narrow frame the post
+ * moves in so that head stays inside. The far post stands down the street on the other side of the
+ * mark, when there is room for it.
+ */
+export function nightLayout(frame: { w: number; h: number }, mark: Rect, barH = 72, look: Look = LOOK): NightLayout {
+  const W = mark.w;
+  const cxMark = mark.x + W / 2;
+  const top = Math.max(barH + 20, mark.y - mark.h * 0.22);
+  // The near post reaches from under the bar to the foot of the frame. In a narrow, tall frame (a
+  // phone) a post of the usual height would come out far too big for the width, lamp and snow
+  // alike: there the post is taller, like a highway lamp, so the scale stays in proportion.
+  const base = frame.h * 1.04;
+  const height = Math.max(look.height, (base - top) / (frame.w * look.scaleMax));
+  // Pixels per metre at the near post.
+  const k = (base - top) / height;
+  const f = k * look.nearZ;
+  const hy = base - k * look.eye;
+  const cx = frame.w / 2;
+  const poleX = Math.min(cxMark + 0.95 * W, frame.w - 0.1 * W);
+  const near: Lamp = { x: (poleX - cx) / k, z: look.nearZ, height, arm: look.arm, power: 1 };
+  // The far post, down the street between the mark and the near post, when there is room for it.
+  const kf = f / look.farZ;
+  const farX = cxMark + 0.72 * W;
+  const far: Lamp | null = farX + look.arm * kf < poleX - 4 * look.poleRadius * k ? { x: (farX - cx) / kf, z: look.farZ, height, arm: look.arm, power: look.farPower } : null;
+  return { w: frame.w, h: frame.h, cx, hy, f, eye: look.eye, near, far, focus: look.nearZ };
+}
+
+/** A head: the centre of its lens (camera-relative, m), its lamp's output, and whether it is the far
+ *  lamp's. */
+export type Head = { x: number; y: number; z: number; power: number; far: boolean; aim: [number, number, number] };
+
+export function headsOf(l: NightLayout, look: Look = LOOK): Head[] {
+  const out: Head[] = [];
+  const add = (lamp: Lamp, far: boolean) => {
+    const a = (look.tilt * Math.PI) / 180;
+    const yaw = (look.yaw * Math.PI) / 180;
+    const shown = (look.yawShown * Math.PI) / 180;
+    // The arm runs along (cos yaw, 0, sin yaw): the left head (side −1) comes toward the camera.
+    for (const side of [-1, 1]) {
+      const out1 = Math.sin(a);
+      const aim: [number, number, number] = [side * out1 * Math.cos(yaw), -Math.cos(a), side * out1 * Math.sin(yaw)];
+      out.push({ x: lamp.x + side * lamp.arm * Math.cos(shown), y: lamp.height - look.head[2] - l.eye, z: lamp.z + side * lamp.arm * Math.sin(shown), power: lamp.power, far, aim });
+    }
+  };
+  add(l.near, false);
+  if (l.far) add(l.far, true);
+  return out;
+}
+
+/** A head's light in a direction: `down` is the cosine from the head's axis. A wide beam with a
+ *  defined edge (`cone`: where the edge starts and ends, as cosines, and the spill beyond it),
+ *  nothing above the lens (a street luminaire). */
+export function emission(down: number, cone: Triple = LOOK.cone): number {
+  const ss = (a: number, b: number, v: number) => {
+    const x = Math.min(1, Math.max(0, (v - a) / (b - a)));
+    return x * x * (3 - 2 * x);
+  };
+  return ss(cone[0], cone[1], down) * (0.4 + 0.6 * down) + cone[2] * ss(0.1, 0.55, down);
+}
+
+/** Direct light from the heads at a point (camera-relative, m), as the shaders compute it: what
+ *  lights a snowflake there. Used by the tests. */
+export function lightAt(heads: readonly Head[], p: { x: number; y: number; z: number }, look: Look = LOOK): number {
+  let sum = 0;
+  for (const h of heads) {
+    const vx = p.x - h.x;
+    const vy = p.y - h.y;
+    const vz = p.z - h.z;
+    const r2 = Math.max(vx * vx + vy * vy + vz * vz, 1e-4);
+    const r = Math.sqrt(r2);
+    const down = (vx * h.aim[0] + vy * h.aim[1] + vz * h.aim[2]) / r;
+    sum += (h.power * (emission(down, look.cone) + look.halo) * Math.exp(-look.sigmaT * r)) / r2;
+  }
+  return sum;
+}
+
+/** Projects a camera-relative point (m) to the frame (CSS px). */
+export function project(l: NightLayout, p: { x: number; y: number; z: number }): { x: number; y: number } {
+  return { x: l.cx + (l.f * p.x) / p.z, y: l.hy - (l.f * p.y) / p.z };
+}
+
+/** Deterministic random numbers (mulberry32). */
+export function random(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** The flakes: eight numbers each (position, depth, nearness, size, flutter, phase), all in [0, 1). */
+export function snowSeeds(count: number, seed = 11): Float32Array {
+  const r = random(seed);
+  const a = new Float32Array(count * 8);
+  for (let i = 0; i < a.length; i++) a[i] = r();
+  return a;
+}
+
+/** How many flakes: fewer on small screens and on medium devices. */
+export function flakeCount(tier: Tier, frameW: number): number {
+  const small = frameW < 700;
+  if (tier === 'high') return small ? 1500 : 3200;
+  return small ? 1100 : 2000;
+}
+
+// ─────────────────────────────── Shaders ───────────────────────────────
+
+const HEAD = `#version 300 es
+precision highp float;
+precision highp int;
+`;
+
+const LIGHT = `
+uniform vec4 uHead[4];
+uniform vec3 uAim[4];
+uniform float uIsFar[4];
+uniform vec4 uFog;
+uniform vec3 uCone;
+const float PI = 3.14159265;
+float emission(float down) {
+  return smoothstep(uCone.x, uCone.y, down) * (0.4 + 0.6 * down) + uCone.z * smoothstep(0.1, 0.55, down);
+}
+float phaseHG(float c, float g) {
+  float g2 = g * g;
+  return (1.0 - g2) / (4.0 * PI * pow(max(1.0 + g2 - 2.0 * g * c, 1e-4), 1.5));
+}
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+`;
+
+const FULLSCREEN_VS = `${HEAD}
+void main() {
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`;
+
+/** The fog's light, once per size: R the near lamp along the whole ray, G the far lamp, B the near
+ *  lamp up to the near post (what veils it), A the light the street sends back. */
+const BAKE_FS = (samples: number) => `${HEAD}${LIGHT}
+uniform vec2 uSize;
+uniform vec3 uCam;
+uniform vec4 uScene;
+out vec4 outColor;
+void main() {
+  float eye = uScene.x, nearZ = uScene.y, rayEnd = uScene.z, albedo = uScene.w;
+  vec2 px = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y);
+  vec3 d = normalize(vec3((px.x - uCam.x) / uCam.z, (uCam.y - px.y) / uCam.z, 1.0));
+  bool ground = d.y < -1e-4;
+  float tEnd = ground ? min(rayEnd, eye / -d.y) : rayEnd;
+  float tNear = min(tEnd, nearZ / d.z);
+  float j = hash12(px);
+  vec4 acc = vec4(0.0);
+  for (int h = 0; h < 4; h++) {
+    vec4 L = uHead[h];
+    if (L.w <= 0.0) continue;
+    float delta = dot(L.xyz, d);
+    float D = max(length(L.xyz - delta * d), 0.9);
+    float a0 = atan(-delta / D);
+    float a1 = atan((tEnd - delta) / D);
+    float an = atan((tNear - delta) / D);
+    float sFull = 0.0;
+    float sNear = 0.0;
+    for (int i = 0; i < ${samples}; i++) {
+      float u = (float(i) + fract(j + float(i) * 0.618034)) / float(${samples});
+      float t = delta + D * tan(mix(a0, a1, u));
+      vec3 v = t * d - L.xyz;
+      float r = length(v);
+      vec3 w = v / r;
+      sFull += (emission(dot(w, uAim[h])) + uFog.w) * phaseHG(dot(w, -d), uFog.z) * exp(-uFog.y * (t + r));
+      t = delta + D * tan(mix(a0, an, u));
+      v = t * d - L.xyz;
+      r = length(v);
+      w = v / r;
+      sNear += (emission(dot(w, uAim[h])) + uFog.w) * phaseHG(dot(w, -d), uFog.z) * exp(-uFog.y * (t + r));
+    }
+    float k = L.w * uFog.x / (D * float(${samples}));
+    if (uIsFar[h] > 0.5) acc.g += sFull * (a1 - a0) * k;
+    else {
+      acc.r += sFull * (a1 - a0) * k;
+      acc.b += sNear * (an - a0) * k;
+    }
+  }
+  if (ground) {
+    vec3 p = tEnd * d;
+    float E = 0.0;
+    for (int h = 0; h < 4; h++) {
+      vec4 L = uHead[h];
+      if (L.w <= 0.0) continue;
+      vec3 v = p - L.xyz;
+      float r2 = dot(v, v);
+      float r = sqrt(r2);
+      vec3 w = v / r;
+      E += L.w * (emission(dot(w, uAim[h])) + uFog.w) * max(-w.y, 0.0) / r2 * exp(-uFog.y * r);
+    }
+    acc.a = E * albedo / PI * exp(-uFog.y * tEnd);
+  }
+  outColor = acc;
+}`;
+
+/** Multiple scattering, roughly: the fog's light spread wide by a Gaussian blur of a smaller copy
+ *  (13 taps, run once across and once down). */
+const BLUR_FS = `${HEAD}
+uniform sampler2D uSrc;
+uniform vec2 uStep;
+uniform vec2 uOut;
+out vec4 outColor;
+void main() {
+  vec2 uv = gl_FragCoord.xy / uOut;
+  vec4 acc = vec4(0.0);
+  float wsum = 0.0;
+  for (int i = -6; i <= 6; i++) {
+    float w = exp(-float(i * i) / 18.0);
+    acc += texture(uSrc, uv + uStep * float(i)) * w;
+    wsum += w;
+  }
+  outColor = acc / wsum;
+}`;
+
+/** The air and the street: the baked fog (drifting) and the night sky. */
+const SKY_FS = `${HEAD}
+uniform vec2 uRes;
+uniform sampler2D uBake;
+uniform sampler2D uWide;
+uniform float uWideK;
+uniform sampler2D uNoise;
+uniform vec4 uLevel;
+uniform vec3 uLamp;
+uniform vec3 uFrame;
+out vec4 outColor;
+void main() {
+  vec2 uv = gl_FragCoord.xy / uRes;
+  vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+  vec4 b = texture(uBake, uv) + uWideK * texture(uWide, uv);
+  float t = uLevel.z;
+  vec2 q = vec2(uv.x * uRes.x / uRes.y, uv.y);
+  float n1 = texture(uNoise, q * 0.9 + vec2(t * 0.016, t * 0.003)).r;
+  float n2 = texture(uNoise, q * 2.3 + vec2(t * 0.037, -t * 0.005)).r;
+  float drift = 1.0 + 0.16 * (n1 - 0.5) + 0.07 * (n2 - 0.5);
+  float fog = (b.r * uLevel.x + b.g * uLevel.y) * drift;
+  float street = b.a * (uLevel.x * 0.85 + uLevel.y * 0.15);
+  float hz = exp(-abs(px.y - uFrame.y) / (uRes.y * 0.3));
+  vec3 sky = vec3(0.0016, 0.00155, 0.0015) * (0.5 + 1.5 * hz);
+  vec3 col = sky + uLamp * (fog + street);
+  outColor = vec4(col * uFrame.z, 1.0);
+}`;
+
+const PROJECT = `
+uniform vec2 uRes;
+uniform vec3 uCam;
+uniform vec2 uClip;
+vec4 toClip(vec2 px, float z) {
+  float A = (uClip.y + uClip.x) / (uClip.y - uClip.x);
+  float B = -2.0 * uClip.y * uClip.x / (uClip.y - uClip.x);
+  vec2 ndc = vec2(px.x / uRes.x * 2.0 - 1.0, 1.0 - px.y / uRes.y * 2.0);
+  return vec4(ndc * z, A * z + B, z);
+}
+vec2 toPx(vec3 p) {
+  return vec2(uCam.x + uCam.z * p.x / p.z, uCam.y - uCam.z * p.y / p.z);
+}
+`;
+
+const SOLID_VS = `${HEAD}${PROJECT}
+in vec3 aPos;
+in vec3 aNor;
+in float aMat;
+out vec3 vPos;
+out vec3 vNor;
+flat out float vMat;
+void main() {
+  vPos = aPos;
+  vNor = aNor;
+  vMat = aMat;
+  gl_Position = toClip(toPx(aPos), aPos.z);
+}`;
+
+/** The posts: dark satin paint lit by the heads, the lenses glowing, the fog in front of both. */
+const SOLID_FS = `${HEAD}${LIGHT}
+uniform vec2 uRes;
+uniform sampler2D uBake;
+uniform sampler2D uWide;
+uniform float uWideK;
+uniform vec4 uLevel;
+uniform vec3 uLamp;
+uniform vec3 uFrame;
+uniform float uEmit;
+in vec3 vPos;
+in vec3 vNor;
+flat in float vMat;
+out vec4 outColor;
+void main() {
+  vec2 uv = gl_FragCoord.xy / uRes;
+  vec4 b = texture(uBake, uv) + uWideK * texture(uWide, uv);
+  bool far = mod(vMat, 2.0) > 0.5;
+  bool lens = vMat > 1.5;
+  float front = far ? b.r * uLevel.x * 0.92 + b.g * uLevel.y * 0.5 : b.b * uLevel.x;
+  vec3 col;
+  if (lens) {
+    col = uLamp * uEmit * (far ? uLevel.y : uLevel.x);
+  } else {
+    vec3 n = normalize(vNor);
+    vec3 V = normalize(-vPos);
+    float lit = 0.0;
+    for (int h = 0; h < 4; h++) {
+      vec4 L = uHead[h];
+      if (L.w <= 0.0) continue;
+      float level = uIsFar[h] > 0.5 ? uLevel.y : uLevel.x;
+      vec3 v = vPos - L.xyz;
+      float r2 = max(dot(v, v), 0.02);
+      float r = sqrt(r2);
+      vec3 w = v / r;
+      vec3 l = -w;
+      float ndl = max(dot(n, l), 0.0);
+      float spec = pow(max(dot(n, normalize(l + V)), 0.0), 28.0);
+      float e = emission(dot(w, uAim[h])) + uFog.w;
+      lit += level * L.w * e / r2 * exp(-uFog.y * r) * ndl * (0.3 / PI + 0.5 * spec);
+    }
+    float air = b.r * uLevel.x + b.g * uLevel.y;
+    float fres = pow(1.0 - abs(dot(n, V)), 3.0);
+    col = uLamp * (lit + air * (0.12 + 0.55 * fres)) * exp(-uFog.y * length(vPos));
+  }
+  col += uLamp * front;
+  outColor = vec4(col * uFrame.z, 1.0);
+}`;
+
+/** The snow. Each flake moves with the wind and its own flutter; the integral of its velocity is
+ *  closed-form, so the GPU places every flake from the time alone. */
+const SNOW_VS = `${HEAD}${LIGHT}${PROJECT}
+in vec4 aSeedA;
+in vec4 aSeedB;
+uniform vec4 uSnow;
+uniform vec4 uSnow2;
+uniform vec4 uSnow3;
+uniform vec2 uFlake;
+uniform vec4 uLevel;
+out vec2 vLocal;
+out vec3 vShape;
+out float vBright;
+const vec2 CORNER[4] = vec2[4](vec2(-1.0, -1.0), vec2(1.0, -1.0), vec2(-1.0, 1.0), vec2(1.0, 1.0));
+void main() {
+  float t = uSnow.x, fall = uSnow.y, wind = uSnow.z, shutter = uSnow.w;
+  float focus = uSnow2.x, aperture = uSnow2.y, zMin = uSnow2.z, zMax = uSnow2.w;
+  float eye = uSnow3.x, gain = uSnow3.y, gust = uSnow3.z, px1 = uSnow3.w;
+  bool lensNear = aSeedA.w < 0.0012;
+  float z = lensNear ? mix(0.7, 1.6, fract(aSeedA.z * 7.31)) : mix(zMin, zMax, aSeedA.z);
+  float k = uCam.z / z;
+  // The nearest flakes drift in the lee of the lens: slow, so they read as soft discs.
+  float pace = lensNear ? 0.05 : mix(0.3, 1.0, smoothstep(1.0, 6.0, z));
+  float speed = (0.75 + 0.5 * aSeedB.x) * pace;
+  float amp = (0.2 + 0.6 * aSeedB.y) * pace;
+  float om = 1.2 + 3.0 * aSeedB.z;
+  float ph = aSeedB.w * 6.2831853;
+  // Wind with slow gusts, and its integral.
+  float wv = wind + gust * (sin(0.23 * t) + 0.5 * sin(0.61 * t + 1.3));
+  float wx = wind * t - gust * (cos(0.23 * t) / 0.23 + 0.5 * cos(0.61 * t + 1.3) / 0.61);
+  float vx = (wv + amp * sin(om * t + ph)) * pace;
+  float vy = fall * speed + 0.6 * amp * cos(1.3 * om * t + ph);
+  float x = wx * pace - amp / om * cos(om * t + ph) * pace;
+  float y = fall * speed * t + 0.6 * amp / (1.3 * om) * sin(1.3 * om * t + ph);
+  float margin = 140.0 * px1;
+  vec2 ext = uRes + 2.0 * margin;
+  vec2 head = mod(aSeedA.xy * ext + k * vec2(x, y), ext) - margin;
+  vec2 vel = k * vec2(vx, vy);
+  vec2 tail = head - vel * shutter;
+  // Its place in the street: under the street, there is no flake.
+  vec3 p = vec3((head.x - uCam.x) / k, (uCam.y - head.y) / k, z);
+  if (p.y < -eye) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    return;
+  }
+  // Lit by the heads, seen from the camera.
+  vec3 toCam = normalize(-p);
+  float light = 0.0;
+  for (int h = 0; h < 4; h++) {
+    vec4 L = uHead[h];
+    if (L.w <= 0.0) continue;
+    float level = uIsFar[h] > 0.5 ? uLevel.y : uLevel.x;
+    vec3 v = p - L.xyz;
+    float r2 = max(dot(v, v), 0.04);
+    float r = sqrt(r2);
+    vec3 w = v / r;
+    light += level * L.w * (emission(dot(w, uAim[h])) + uFog.w) * phaseHG(dot(w, toCam), 0.7) / r2 * exp(-uFog.y * r);
+  }
+  light *= exp(-uFog.y * z);
+  float size = mix(uFlake.x, uFlake.y, fract(aSeedB.x * 3.7 + aSeedB.z)) * k;
+  float coc = aperture * abs(1.0 / z - 1.0 / focus);
+  float rad = 0.5 * max(size, 1.1 * px1) + 0.5 * coc;
+  vec2 seg = head - tail;
+  float len = length(seg);
+  vec2 dir = len > 1e-3 ? seg / len : vec2(0.0, 1.0);
+  float half_ = 0.5 * len;
+  vec2 mid = 0.5 * (head + tail);
+  vec2 c = CORNER[gl_VertexID];
+  float blur = clamp(coc / max(2.0 * rad, 1e-3), 0.0, 1.0);
+  float ext2 = rad * (1.0 + 0.5 * blur) + 1.5 * px1;
+  vec2 local = vec2(c.x * (half_ + ext2), c.y * ext2);
+  vec2 pos = mid + dir * local.x + vec2(-dir.y, dir.x) * local.y;
+  vLocal = local;
+  vShape = vec3(half_, rad, blur);
+  // The flake's light spread over its footprint.
+  float area = 3.14159 * rad * rad + 2.0 * rad * len;
+  float flux = 0.785 * size * size;
+  vBright = gain * uLevel.w * light * flux / area;
+  gl_Position = toClip(pos, z);
+}`;
+
+const SNOW_FS = `${HEAD}
+uniform vec3 uLamp;
+uniform vec3 uFrame;
+in vec2 vLocal;
+in vec3 vShape;
+in float vBright;
+out vec4 outColor;
+void main() {
+  float along = max(abs(vLocal.x) - vShape.x, 0.0);
+  float d = length(vec2(along, vLocal.y));
+  float r = vShape.y;
+  // In focus: a crisp streak with a pixel of softness. Out of focus: a soft round disc.
+  float crisp = 1.0 - smoothstep(r - 0.6, r + 0.6, d);
+  float q = d / r;
+  float soft = exp(-2.3 * q * q) * 1.35;
+  float a = mix(crisp, soft, smoothstep(0.15, 0.6, vShape.z));
+  if (a <= 0.003) discard;
+  outColor = vec4(uLamp * vBright * a * uFrame.z, 1.0);
+}`;
+
+/** The film: the glare of the heads in the lens (over everything, the posts included), exposure,
+ *  a filmic curve, grain and vignette. */
+const FINAL_FS = `${HEAD}
+uniform vec2 uRes;
+uniform sampler2D uScene;
+uniform vec4 uGrade;
+uniform vec4 uGrade2;
+uniform float uGrain;
+uniform vec4 uGlare[4];
+uniform float uGlareK[4];
+uniform vec4 uLampPx;
+out vec4 outColor;
+float hash(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+vec3 aces(vec3 x) {
+  return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+}
+void main() {
+  vec2 uv = gl_FragCoord.xy / uRes;
+  vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+  float g = 0.0;
+  for (int h = 0; h < 4; h++) {
+    if (uGlareK[h] <= 0.0) continue;
+    vec2 dd = abs(px - uGlare[h].xy) - uGlare[h].zw;
+    float d = max(length(max(dd, 0.0)) + min(max(dd.x, dd.y), 0.0), 0.0) / uLampPx.w;
+    g += uGlareK[h] * (0.35 * exp(-d / 2.5) + 0.07 * exp(-d / 12.0) + 0.018 * exp(-d / 55.0));
+  }
+  vec3 hdr = (texture(uScene, uv).rgb / uGrade.w + uLampPx.rgb * g) * uGrade.x;
+  vec3 c = aces(hdr);
+  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  c = mix(vec3(l), c, 0.9);
+  vec3 s = pow(c, vec3(1.0 / 2.2));
+  // The film's toe: deep blacks, as in night footage.
+  s = pow(max(s - uGrade2.x, 0.0) / (1.0 - uGrade2.x), vec3(uGrade2.y));
+  vec2 v = (uv - 0.5) * vec2(uRes.x / uRes.y, 1.0);
+  s *= 1.0 - uGrade.z * smoothstep(0.35, 1.15, length(v));
+  s *= 1.0 - uGrade2.z * smoothstep(0.5, 0.0, uv.y);
+  float frame = floor(uGrade.y * 24.0);
+  float n = hash(gl_FragCoord.xy + frame * 37.0) + hash(gl_FragCoord.xy * 1.37 + frame * 11.0) - 1.0;
+  float sl = dot(s, vec3(0.333));
+  s += n * 0.5 * uGrain * (0.08 + 1.8 * sl * (1.0 - sl));
+  s += (hash(gl_FragCoord.yx + 17.0) - 0.5) / 255.0;
+  outColor = vec4(s, 1.0);
+}`;
+
+// ─────────────────────────────── Geometry ───────────────────────────────
+
+/** The posts as triangles: position (3), normal (3), material (1: 0 metal, 1 far metal, 2 lens,
+ *  3 far lens). The pole is a tapered cylinder; the crossbar and the heads are boxes. */
+export function postGeometry(l: NightLayout, look: Look = LOOK): Float32Array {
+  const v: number[] = [];
+  const tri = (a: number[], b: number[], c: number[], n: number[], m: number) => {
+    v.push(...a, ...n, m, ...b, ...n, m, ...c, ...n, m);
+  };
+  const quad = (a: number[], b: number[], c: number[], d: number[], n: number[], m: number) => {
+    tri(a, b, c, n, m);
+    tri(a, c, d, n, m);
+  };
+  const yaw = (look.yawShown * Math.PI) / 180;
+  const ux = Math.cos(yaw);
+  const uz = Math.sin(yaw);
+  /** A box turned with the lamp: centre, half length along the arm, half height, half depth. The
+   *  faces the camera can see: front, bottom (the lens, material `bottom`), both ends. */
+  const box = (cx: number, cy: number, cz: number, hu: number, hv: number, hw: number, m: number, bottom: number) => {
+    const P = (su: number, sv: number, sw: number) => [cx + su * hu * ux - sw * hw * uz, cy + sv * hv, cz + su * hu * uz + sw * hw * ux];
+    const front = [uz, 0, -ux];
+    quad(P(-1, -1, -1), P(1, -1, -1), P(1, 1, -1), P(-1, 1, -1), front, m);
+    quad(P(-1, -1, 1), P(1, -1, 1), P(1, -1, -1), P(-1, -1, -1), [0, -1, 0], bottom);
+    quad(P(-1, -1, 1), P(-1, -1, -1), P(-1, 1, -1), P(-1, 1, 1), [-ux, 0, -uz], m);
+    quad(P(1, -1, -1), P(1, -1, 1), P(1, 1, 1), P(1, 1, -1), [ux, 0, uz], m);
+  };
+  const post = (lamp: Lamp, far: number) => {
+    const ground = -l.eye;
+    const topY = lamp.height - l.eye;
+    const seg = 14;
+    // The pole, from the street to just over the crossbar, a little thicker at the foot.
+    for (let i = 0; i < seg; i++) {
+      const a0 = Math.PI + (i / seg) * Math.PI;
+      const a1 = Math.PI + ((i + 1) / seg) * Math.PI;
+      const r0 = look.poleRadius * 1.35;
+      const r1 = look.poleRadius;
+      const p = (a: number, r: number, y: number) => [lamp.x + Math.cos(a) * r, y, lamp.z + Math.sin(a) * r];
+      const n0 = [Math.cos(a0), 0, Math.sin(a0)];
+      const n1 = [Math.cos(a1), 0, Math.sin(a1)];
+      const A = p(a0, r0, ground);
+      const B = p(a1, r0, ground);
+      const C = p(a1, r1, topY + 0.05);
+      const D = p(a0, r1, topY + 0.05);
+      v.push(...A, ...n0, far, ...B, ...n1, far, ...C, ...n1, far);
+      v.push(...A, ...n0, far, ...C, ...n1, far, ...D, ...n0, far);
+    }
+    // The crossbar.
+    const bar = 0.02;
+    box(lamp.x, topY, lamp.z, lamp.arm, bar, bar, far, far);
+    // The heads: slabs at the ends of the bar, their lenses underneath.
+    const [hx, hz, ht] = look.head;
+    for (const side of [-1, 1]) {
+      box(lamp.x + side * lamp.arm * ux, topY - ht / 2 + 0.005, lamp.z + side * lamp.arm * uz, hx, ht / 2 + 0.005, hz, far, 2 + far);
+
+    }
+  };
+  post(l.near, 0);
+  if (l.far) post(l.far, 1);
+  return new Float32Array(v);
+}
+
+/** The screen box of a head's lens (CSS px): centre and half size. */
+export function lensBox(l: NightLayout, h: Head, look: Look = LOOK): { x: number; y: number; hw: number; hh: number } {
+  const [hx, hz] = look.head;
+  const yaw = (look.yawShown * Math.PI) / 180;
+  const ux = Math.cos(yaw);
+  const uz = Math.sin(yaw);
+  const pts = [-1, 1].flatMap((su) => [-1, 1].map((sw) => project(l, { x: h.x + su * hx * ux - sw * hz * uz, y: h.y, z: h.z + su * hx * uz + sw * hz * ux })));
+  const xs = pts.map((p) => p.x);
+  const ys = pts.map((p) => p.y);
+  const x0 = Math.min(...xs);
+  const x1 = Math.max(...xs);
+  const y0 = Math.min(...ys);
+  const y1 = Math.max(...ys);
+  return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, hw: (x1 - x0) / 2, hh: Math.max((y1 - y0) / 2, 0.5) };
+}
+
+// ─────────────────────────────── Runtime ───────────────────────────────
+
+export type NightStreetOptions = {
+  canvas: HTMLCanvasElement;
+  /** The frame the canvas fills (the hero) and the mark's slot in it. */
+  frame: HTMLElement;
+  mark: HTMLElement;
+  tier: Tier;
+  isReduced: () => boolean;
+  onReducedChange: (cb: (reduced: boolean) => void) => () => void;
+  /** Height of the site's bar (CSS px): the crossbar stays under it. */
+  barHeight?: () => number;
+  /** Look development only. */
+  look?: Partial<Look>;
+  /** A fixed time (s) for still frames, so tests and stills are reproducible. */
+  stillTime?: number;
+};
+
+type GL = WebGL2RenderingContext;
+
+function compile(gl: GL, vs: string, fs: string): WebGLProgram | null {
+  const p = gl.createProgram();
+  const add = (type: number, src: string) => {
+    const s = gl.createShader(type);
+    if (!s) return false;
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    gl.attachShader(p, s);
+    gl.deleteShader(s);
+    return true;
+  };
+  if (!add(gl.VERTEX_SHADER, vs) || !add(gl.FRAGMENT_SHADER, fs)) return null;
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    // Look development reads the reason here; the page itself falls back quietly to its still night.
+    (globalThis as { __nightLog?: string[] }).__nightLog?.push(String(gl.getProgramInfoLog(p)));
+    gl.deleteProgram(p);
+    return null;
+  }
+  return p;
+}
+
+/** The lamp comes on the way lamps do: a flicker, then steady (seconds → level). */
+export function lampOn(s: number): number {
+  const keys: ReadonlyArray<readonly [number, number]> = [
+    [0, 0],
+    [0.2, 0.85],
+    [0.33, 0.2],
+    [0.66, 1],
+  ];
+  if (s <= 0) return 0;
+  for (let i = 1; i < keys.length; i++) {
+    const [t1, v1] = keys[i]!;
+    const [t0, v0] = keys[i - 1]!;
+    if (s < t1) {
+      const u = (s - t0) / (t1 - t0);
+      return v0 + (v1 - v0) * u * u * (3 - 2 * u);
+    }
+  }
+  return 1;
+}
+
+/** Starts the scene and returns the function that stops it and frees everything. */
+export function startNightStreet(o: NightStreetOptions): () => void {
+  const look: Look = { ...LOOK, ...o.look };
+  const gl = o.canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'default' });
+  if (!gl) return () => undefined;
+  const still = o.tier === 'low';
+  let reduced = o.isReduced();
+  let disposed = false;
+  let lost = false;
+
+  type Res = {
+    bake: WebGLProgram;
+    sky: WebGLProgram;
+    solid: WebGLProgram;
+    snow: WebGLProgram;
+    final: WebGLProgram;
+    blur: WebGLProgram;
+    empty: WebGLVertexArrayObject;
+    postVao: WebGLVertexArrayObject;
+    postBuf: WebGLBuffer;
+    snowVao: WebGLVertexArrayObject;
+    snowBuf: WebGLBuffer;
+    noise: WebGLTexture;
+    bakeTex: WebGLTexture;
+    bakeFbo: WebGLFramebuffer;
+    wideTex: [WebGLTexture, WebGLTexture];
+    wideFbo: [WebGLFramebuffer, WebGLFramebuffer];
+    sceneTex: WebGLTexture;
+    sceneFbo: WebGLFramebuffer;
+    depth: WebGLRenderbuffer;
+    float: boolean;
+  };
+  let R: Res | null = null;
+  let postCount = 0;
+  let flakes = 0;
+  let maxFlakes = 0;
+  let layout: NightLayout | null = null;
+  let heads: Head[] = [];
+  let W = 0;
+  let H = 0;
+  let BW = 0;
+  let BH = 0;
+  let dpr = 1;
+  let scaleOut = 1;
+
+  function init(): Res | null {
+    const g = gl!;
+    const float = !!g.getExtension('EXT_color_buffer_float');
+    const samples = still ? 10 : 18;
+    const bake = compile(g, FULLSCREEN_VS, BAKE_FS(samples));
+    const sky = compile(g, FULLSCREEN_VS, SKY_FS);
+    const solid = compile(g, SOLID_VS, SOLID_FS);
+    const snow = compile(g, SNOW_VS, SNOW_FS);
+    const final = compile(g, FULLSCREEN_VS, FINAL_FS);
+    const blur = compile(g, FULLSCREEN_VS, BLUR_FS);
+    if (!bake || !sky || !solid || !snow || !final || !blur) return null;
+    const empty = g.createVertexArray();
+    // Tileable value noise: random values, smoothed by the texture's own filtering.
+    const N = 64;
+    const rnd = random(5);
+    const data = new Uint8Array(N * N);
+    for (let i = 0; i < data.length; i++) data[i] = Math.round(rnd() * 255);
+    const noise = g.createTexture();
+    g.bindTexture(g.TEXTURE_2D, noise);
+    g.pixelStorei(g.UNPACK_ALIGNMENT, 1);
+    g.texImage2D(g.TEXTURE_2D, 0, g.R8, N, N, 0, g.RED, g.UNSIGNED_BYTE, data);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.REPEAT);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.REPEAT);
+    const target = () => {
+      const t = g.createTexture();
+      g.bindTexture(g.TEXTURE_2D, t);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+      return t;
+    };
+    const postBuf = g.createBuffer();
+    const postVao = g.createVertexArray();
+    g.bindVertexArray(postVao);
+    g.bindBuffer(g.ARRAY_BUFFER, postBuf);
+    const sp = 7 * 4;
+    const loc = (p: WebGLProgram, n: string) => g.getAttribLocation(p, n);
+    g.enableVertexAttribArray(loc(solid, 'aPos'));
+    g.vertexAttribPointer(loc(solid, 'aPos'), 3, g.FLOAT, false, sp, 0);
+    g.enableVertexAttribArray(loc(solid, 'aNor'));
+    g.vertexAttribPointer(loc(solid, 'aNor'), 3, g.FLOAT, false, sp, 12);
+    g.enableVertexAttribArray(loc(solid, 'aMat'));
+    g.vertexAttribPointer(loc(solid, 'aMat'), 1, g.FLOAT, false, sp, 24);
+    const snowBuf = g.createBuffer();
+    const snowVao = g.createVertexArray();
+    g.bindVertexArray(snowVao);
+    g.bindBuffer(g.ARRAY_BUFFER, snowBuf);
+    maxFlakes = flakeCount(o.tier === 'low' ? 'medium' : o.tier, 1e4);
+    g.bufferData(g.ARRAY_BUFFER, snowSeeds(maxFlakes), g.STATIC_DRAW);
+    g.enableVertexAttribArray(loc(snow, 'aSeedA'));
+    g.vertexAttribPointer(loc(snow, 'aSeedA'), 4, g.FLOAT, false, 32, 0);
+    g.vertexAttribDivisor(loc(snow, 'aSeedA'), 1);
+    g.enableVertexAttribArray(loc(snow, 'aSeedB'));
+    g.vertexAttribPointer(loc(snow, 'aSeedB'), 4, g.FLOAT, false, 32, 16);
+    g.vertexAttribDivisor(loc(snow, 'aSeedB'), 1);
+    g.bindVertexArray(null);
+    return {
+      bake,
+      sky,
+      solid,
+      snow,
+      final,
+      blur,
+      empty,
+      postVao,
+      postBuf,
+      snowVao,
+      snowBuf,
+      noise,
+      bakeTex: target(),
+      bakeFbo: g.createFramebuffer(),
+      wideTex: [target(), target()],
+      wideFbo: [g.createFramebuffer(), g.createFramebuffer()],
+      sceneTex: target(),
+      sceneFbo: g.createFramebuffer(),
+      depth: g.createRenderbuffer(),
+      float,
+    };
+  }
+
+  // Uniform locations, looked up once per program.
+  const cache = new WeakMap<WebGLProgram, Map<string, WebGLUniformLocation | null>>();
+  const U = (p: WebGLProgram, name: string) => {
+    let m = cache.get(p);
+    if (!m) cache.set(p, (m = new Map()));
+    if (!m.has(name)) m.set(name, gl!.getUniformLocation(p, name));
+    return m.get(name) ?? null;
+  };
+
+  function setLights(p: WebGLProgram) {
+    const g = gl!;
+    const hv = new Float32Array(16);
+    const ha = new Float32Array(12);
+    const hf = new Float32Array(4);
+    heads.forEach((h, i) => {
+      hv.set([h.x, h.y, h.z, h.power * look.power], i * 4);
+      ha.set(h.aim, i * 3);
+      hf[i] = h.far ? 1 : 0;
+    });
+    g.uniform4fv(U(p, 'uHead'), hv);
+    g.uniform3fv(U(p, 'uAim'), ha);
+    g.uniform1fv(U(p, 'uIsFar'), hf);
+    g.uniform4f(U(p, 'uFog'), look.sigmaS, look.sigmaT, look.g, look.halo);
+    g.uniform3f(U(p, 'uCone'), look.cone[0], look.cone[1], look.cone[2]);
+  }
+
+  function resize(): boolean {
+    const g = gl!;
+    const r = R!;
+    const fr = o.frame.getBoundingClientRect();
+    const mr = o.mark.getBoundingClientRect();
+    if (!fr.width || !fr.height || !mr.width) return false;
+    const small = fr.width < 700;
+    const cap = o.tier === 'high' && !small ? 1.5 : 1.25;
+    dpr = Math.min(window.devicePixelRatio || 1, cap);
+    W = Math.max(1, Math.round(fr.width * dpr));
+    H = Math.max(1, Math.round(fr.height * dpr));
+    o.canvas.width = W;
+    o.canvas.height = H;
+    const mark = { x: mr.left - fr.left, y: mr.top - fr.top, w: mr.width, h: mr.height };
+    layout = nightLayout({ w: fr.width, h: fr.height }, mark, o.barHeight?.() ?? 72, look);
+    heads = headsOf(layout, look);
+    flakes = Math.min(maxFlakes, flakeCount(o.tier === 'low' ? 'medium' : o.tier, fr.width));
+    // Targets: the fog at a third of the size, the scene at full size.
+    BW = Math.max(96, Math.min(720, Math.round(W / 3)));
+    BH = Math.max(64, Math.round((BW * H) / W));
+    const fmt = r.float ? g.RGBA16F : g.RGBA8;
+    const type = r.float ? g.HALF_FLOAT : g.UNSIGNED_BYTE;
+    scaleOut = r.float ? 1 : 1 / 8;
+    g.bindTexture(g.TEXTURE_2D, r.bakeTex);
+    g.texImage2D(g.TEXTURE_2D, 0, fmt, BW, BH, 0, g.RGBA, type, null);
+    g.bindFramebuffer(g.FRAMEBUFFER, r.bakeFbo);
+    g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, r.bakeTex, 0);
+    g.bindTexture(g.TEXTURE_2D, r.sceneTex);
+    g.texImage2D(g.TEXTURE_2D, 0, fmt, W, H, 0, g.RGBA, type, null);
+    g.bindRenderbuffer(g.RENDERBUFFER, r.depth);
+    g.renderbufferStorage(g.RENDERBUFFER, g.DEPTH_COMPONENT24, W, H);
+    g.bindFramebuffer(g.FRAMEBUFFER, r.sceneFbo);
+    g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, r.sceneTex, 0);
+    g.framebufferRenderbuffer(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.RENDERBUFFER, r.depth);
+    if (g.checkFramebufferStatus(g.FRAMEBUFFER) !== g.FRAMEBUFFER_COMPLETE) return false;
+    // The posts.
+    const geo = postGeometry(layout, look);
+    postCount = geo.length / 7;
+    g.bindBuffer(g.ARRAY_BUFFER, r.postBuf);
+    g.bufferData(g.ARRAY_BUFFER, geo, g.STATIC_DRAW);
+    // The fog, once.
+    g.bindFramebuffer(g.FRAMEBUFFER, r.bakeFbo);
+    g.viewport(0, 0, BW, BH);
+    g.disable(g.DEPTH_TEST);
+    g.disable(g.BLEND);
+    g.useProgram(r.bake);
+    setLights(r.bake);
+    const s = BW / layout.w;
+    g.uniform2f(U(r.bake, 'uSize'), BW, BH);
+    g.uniform3f(U(r.bake, 'uCam'), layout.cx * s, layout.hy * s, layout.f * s);
+    g.uniform4f(U(r.bake, 'uScene'), layout.eye, layout.near.z, 160, look.groundAlbedo);
+    g.bindVertexArray(r.empty);
+    g.drawArrays(g.TRIANGLES, 0, 3);
+    // Multiple scattering: a quarter-size copy, blurred across and down, twice.
+    const QW = Math.max(24, Math.round(BW / 4));
+    const QH = Math.max(16, Math.round(BH / 4));
+    for (let i = 0; i < 2; i++) {
+      g.bindTexture(g.TEXTURE_2D, r.wideTex[i]!);
+      g.texImage2D(g.TEXTURE_2D, 0, fmt, QW, QH, 0, g.RGBA, type, null);
+      g.bindFramebuffer(g.FRAMEBUFFER, r.wideFbo[i]!);
+      g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, r.wideTex[i]!, 0);
+    }
+    g.useProgram(r.blur);
+    g.uniform1i(U(r.blur, 'uSrc'), 0);
+    g.uniform2f(U(r.blur, 'uOut'), QW, QH);
+    g.activeTexture(g.TEXTURE0);
+    g.viewport(0, 0, QW, QH);
+    const passes: Array<[WebGLTexture, number, [number, number]]> = [
+      [r.bakeTex, 0, [1.5 / BW, 0]],
+      [r.wideTex[0]!, 1, [0, 1.5 / QH]],
+      [r.wideTex[1]!, 0, [1.5 / QW, 0]],
+      [r.wideTex[0]!, 1, [0, 1.5 / QH]],
+    ];
+    for (const [src, dst, step] of passes) {
+      g.bindFramebuffer(g.FRAMEBUFFER, r.wideFbo[dst]!);
+      g.bindTexture(g.TEXTURE_2D, src);
+      g.uniform2f(U(r.blur, 'uStep'), step[0], step[1]);
+      g.drawArrays(g.TRIANGLES, 0, 3);
+    }
+    g.bindFramebuffer(g.FRAMEBUFFER, null);
+    return true;
+  }
+
+  // Levels: the near lamp, the far one and the snow, and the clock.
+  let t = o.stillTime ?? 9.4;
+  let onAt = -1;
+
+  function draw(now: number) {
+    const g = gl!;
+    const r = R!;
+    const l = layout!;
+    let near = 1;
+    let snow = 1;
+    if (moving()) {
+      // Until the loop starts (the intro, or the hero still off screen) the near lamp is off.
+      const s = onAt < 0 ? 0 : (now - onAt) / 1000;
+      near = lampOn(s);
+      snow = Math.min(1, Math.max(0, (s - 0.45) / 1.4));
+    }
+    const far = 1;
+    const sx = W / l.w;
+    // The scene, in linear light.
+    g.bindFramebuffer(g.FRAMEBUFFER, r.sceneFbo);
+    g.viewport(0, 0, W, H);
+    // The snow leaves depth writes off, and a clear only touches what the mask lets it write.
+    g.depthMask(true);
+    g.clear(g.DEPTH_BUFFER_BIT);
+    g.disable(g.DEPTH_TEST);
+    g.disable(g.BLEND);
+    g.depthMask(false);
+    g.useProgram(r.sky);
+    g.activeTexture(g.TEXTURE0);
+    g.bindTexture(g.TEXTURE_2D, r.bakeTex);
+    g.uniform1i(U(r.sky, 'uBake'), 0);
+    g.activeTexture(g.TEXTURE1);
+    g.bindTexture(g.TEXTURE_2D, r.noise);
+    g.uniform1i(U(r.sky, 'uNoise'), 1);
+    g.activeTexture(g.TEXTURE2);
+    g.bindTexture(g.TEXTURE_2D, r.wideTex[1]!);
+    g.uniform1i(U(r.sky, 'uWide'), 2);
+    g.uniform1f(U(r.sky, 'uWideK'), look.wide);
+    g.uniform2f(U(r.sky, 'uRes'), W, H);
+    g.uniform4f(U(r.sky, 'uLevel'), near, far, t, snow);
+    g.uniform3f(U(r.sky, 'uLamp'), look.lamp[0], look.lamp[1], look.lamp[2]);
+    const gb = new Float32Array(16);
+    const gk = new Float32Array(4);
+    heads.forEach((h, i) => {
+      const b = lensBox(l, h, look);
+      gb.set([b.x * sx, b.y * sx, b.hw * sx, b.hh * sx], i * 4);
+      gk[i] = (h.far ? far * 0.55 : near) * h.power;
+    });
+    g.uniform3f(U(r.sky, 'uFrame'), sx, l.hy * sx, scaleOut);
+    g.bindVertexArray(r.empty);
+    g.drawArrays(g.TRIANGLES, 0, 3);
+    // The posts.
+    g.enable(g.DEPTH_TEST);
+    g.depthFunc(g.LESS);
+    g.depthMask(true);
+    g.useProgram(r.solid);
+    setLights(r.solid);
+    g.uniform1i(U(r.solid, 'uBake'), 0);
+    g.uniform1i(U(r.solid, 'uWide'), 2);
+    g.uniform1f(U(r.solid, 'uWideK'), look.wide);
+    g.uniform2f(U(r.solid, 'uRes'), W, H);
+    g.uniform3f(U(r.solid, 'uCam'), l.cx * sx, l.hy * sx, l.f * sx);
+    g.uniform2f(U(r.solid, 'uClip'), 0.5, 400);
+    g.uniform4f(U(r.solid, 'uLevel'), near, far, t, snow);
+    g.uniform3f(U(r.solid, 'uLamp'), look.lamp[0], look.lamp[1], look.lamp[2]);
+    g.uniform3f(U(r.solid, 'uFrame'), sx, l.hy * sx, scaleOut);
+    g.uniform1f(U(r.solid, 'uEmit'), look.emit);
+    g.bindVertexArray(r.postVao);
+    g.drawArrays(g.TRIANGLES, 0, postCount);
+    // The snow, added to the light, behind the posts where they hide it.
+    if (snow > 0) {
+      g.depthMask(false);
+      g.depthFunc(g.LEQUAL);
+      g.enable(g.BLEND);
+      g.blendFunc(g.ONE, g.ONE);
+      g.useProgram(r.snow);
+      setLights(r.snow);
+      g.uniform2f(U(r.snow, 'uRes'), W, H);
+      g.uniform3f(U(r.snow, 'uCam'), l.cx * sx, l.hy * sx, l.f * sx);
+      g.uniform2f(U(r.snow, 'uClip'), 0.5, 400);
+      g.uniform4f(U(r.snow, 'uSnow'), t, look.fall, look.wind, look.shutter);
+      g.uniform4f(U(r.snow, 'uSnow2'), l.focus, look.aperture * (l.f * sx) / 1330, look.zMin, look.zMax);
+      g.uniform4f(U(r.snow, 'uSnow3'), l.eye, look.snowGain, look.gust, sx);
+      g.uniform2f(U(r.snow, 'uFlake'), look.flake[0], look.flake[1]);
+      g.uniform4f(U(r.snow, 'uLevel'), near, far, t, snow);
+      g.uniform3f(U(r.snow, 'uLamp'), look.lamp[0], look.lamp[1], look.lamp[2]);
+      g.uniform3f(U(r.snow, 'uFrame'), sx, l.hy * sx, scaleOut);
+      g.bindVertexArray(r.snowVao);
+      g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, flakes);
+      g.disable(g.BLEND);
+    }
+    g.disable(g.DEPTH_TEST);
+    // The film.
+    g.bindFramebuffer(g.FRAMEBUFFER, null);
+    g.viewport(0, 0, W, H);
+    g.useProgram(r.final);
+    g.activeTexture(g.TEXTURE0);
+    g.bindTexture(g.TEXTURE_2D, r.sceneTex);
+    g.uniform1i(U(r.final, 'uScene'), 0);
+    g.uniform2f(U(r.final, 'uRes'), W, H);
+    g.uniform4f(U(r.final, 'uGrade'), look.exposure, t, look.vignette, scaleOut);
+    g.uniform1f(U(r.final, 'uGrain'), look.grain);
+    g.uniform4f(U(r.final, 'uGrade2'), look.black, look.contrast, look.grad, 0);
+    g.uniform4fv(U(r.final, 'uGlare'), gb);
+    g.uniform1fv(U(r.final, 'uGlareK'), gk);
+    g.uniform4f(U(r.final, 'uLampPx'), look.lamp[0], look.lamp[1], look.lamp[2], sx);
+    g.bindVertexArray(r.empty);
+    g.drawArrays(g.TRIANGLES, 0, 3);
+    g.bindVertexArray(null);
+  }
+
+  let raf = 0;
+  let last = 0;
+  let inView = false;
+  let ready = false;
+  const intro = () => document.documentElement.dataset.intro === 'play';
+  const moving = () => !still && !reduced;
+
+  function frame(now: number) {
+    raf = 0;
+    if (disposed || lost || !ready) return;
+    const dt = Math.min((now - last) / 1000, 1 / 20);
+    last = now;
+    if (!intro()) {
+      if (onAt < 0) onAt = now;
+      t += dt;
+      draw(now);
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  function sync() {
+    const run = ready && moving() && inView && !document.hidden && !lost;
+    if (run && !raf) {
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    } else if (!run && raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+  }
+
+  function rebuild() {
+    if (disposed || lost) return;
+    if (!R) R = init();
+    if (!R) return;
+    if (!resize()) return;
+    ready = true;
+    draw(performance.now());
+    o.canvas.dataset.on = '';
+    sync();
+  }
+
+  // The first drawing waits for an idle moment, so it never competes with the first paint.
+  let pending = 0;
+  let idle = 0;
+  const schedule = () => {
+    if (pending || idle) return;
+    if (!ready && typeof requestIdleCallback === 'function') {
+      idle = requestIdleCallback(
+        () => {
+          idle = 0;
+          rebuild();
+        },
+        { timeout: 1200 },
+      );
+      return;
+    }
+    pending = requestAnimationFrame(() => {
+      pending = 0;
+      rebuild();
+    });
+  };
+  const ro = new ResizeObserver(schedule);
+  ro.observe(o.frame);
+  ro.observe(o.mark);
+  const io = new IntersectionObserver(([e]) => {
+    inView = !!e?.isIntersecting;
+    sync();
+  });
+  io.observe(o.frame);
+  const onVisibility = () => sync();
+  document.addEventListener('visibilitychange', onVisibility);
+  const offReduced = o.onReducedChange((r) => {
+    reduced = r;
+    if (ready && !lost) draw(performance.now());
+    sync();
+  });
+  const mo = new MutationObserver(() => sync());
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-intro'] });
+  const onLost = (e: Event) => {
+    e.preventDefault();
+    lost = true;
+    ready = false;
+    R = null;
+    sync();
+  };
+  const onRestored = () => {
+    lost = false;
+    rebuild();
+  };
+  o.canvas.addEventListener('webglcontextlost', onLost);
+  o.canvas.addEventListener('webglcontextrestored', onRestored);
+
+  return () => {
+    disposed = true;
+    if (raf) cancelAnimationFrame(raf);
+    if (pending) cancelAnimationFrame(pending);
+    if (idle) cancelIdleCallback(idle);
+    ro.disconnect();
+    io.disconnect();
+    mo.disconnect();
+    document.removeEventListener('visibilitychange', onVisibility);
+    offReduced();
+    o.canvas.removeEventListener('webglcontextlost', onLost);
+    o.canvas.removeEventListener('webglcontextrestored', onRestored);
+    if (R && !gl.isContextLost()) {
+      const r = R;
+      [r.bake, r.sky, r.solid, r.snow, r.final, r.blur].forEach((p) => gl.deleteProgram(p));
+      [r.empty, r.postVao, r.snowVao].forEach((v) => gl.deleteVertexArray(v));
+      [r.postBuf, r.snowBuf].forEach((b) => gl.deleteBuffer(b));
+      [r.noise, r.bakeTex, r.sceneTex, ...r.wideTex].forEach((x) => gl.deleteTexture(x));
+      [r.bakeFbo, r.sceneFbo, ...r.wideFbo].forEach((f) => gl.deleteFramebuffer(f));
+      gl.deleteRenderbuffer(r.depth);
+    }
+    R = null;
+  };
+}

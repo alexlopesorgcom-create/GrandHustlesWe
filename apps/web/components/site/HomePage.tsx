@@ -13,6 +13,7 @@ import { SiteFooter } from './SiteFooter';
 import { MarkArt } from './MarkArt';
 import { Emph, Words } from './Emph';
 import { StudioLight } from './StudioLight';
+import { NightStreet } from './NightStreet';
 import { ControlPoster, FloraPoster } from './ShowcasePosters';
 
 const usd = (n: number) => `$${n}`;
@@ -56,9 +57,10 @@ export function HomePage({ lang }: { lang: Lang }) {
                 <IndexList items={c.identity.ctas.map((x) => ({ href: x.href.startsWith('#') ? x.href : x.href, label: x.label, primary: x.primary }))} />
               </nav>
             </div>
-            {/* The studio: a dark wall, the horizon at the mark's foot and a black mirror floor. The
-                photograph of the mark (rendered by scripts/render-stills.mjs with the 3D scene's own
-                geometry, light and camera) is the first paint; where the 3D mark runs it takes over. */}
+            {/* Without WebGL 2, a quiet CSS night around the mark (the night street takes over once it
+                is drawn). The photograph of the mark (rendered by scripts/render-stills.mjs with the
+                3D scene's own geometry, light and camera) is the first paint; where the 3D mark runs
+                it takes over. */}
             <div className="site-hero__mark" data-mark-slot="hero" data-mark-fill="0.86" aria-hidden="true">
               <span className="site-hero__studio">
                 <span className="site-hero__wall" />
@@ -83,7 +85,7 @@ export function HomePage({ lang }: { lang: Lang }) {
               </picture>
             </div>
           </div>
-          <StudioLight />
+          <NightStreet />
           <span className="site-hero__scroll" aria-hidden="true">
             {c.identity.scroll}
           </span>

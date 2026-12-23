@@ -268,10 +268,10 @@ html[data-intro='play'] body {
 }
 
 /* ───────────── 02 IDENTITY — hero ───────────── */
-/* A street at night. The mark stands in the middle of the frame on a wet street, under the light of
-   a lamp post (studio-light.ts draws the post, its light and the rain); the title stands on the
-   street below it, over the mark's reflection, like the credits of a film poster. The slot's width
-   sets the scene: the room above it holds the lamp heads, under the bar. */
+/* A street at night. The mark stands in the middle of the frame, in foggy air under a lamp post
+   whose light draws a cone in the falling snow (night-street.ts, WebGL 2); the title stands under
+   it like the credits of a film poster. The slot's width sets the scene: the room above it holds
+   the lamp heads, under the bar. */
 .site-hero {
   --slot-w: min(380px, 33svh);
   position: relative;
@@ -420,7 +420,9 @@ html[data-intro='play'] body {
   width: var(--slot-w);
   justify-self: center;
 }
-/* The photograph covers the slot and the street around it (scripts/stills/mark.ts, HERO.box). */
+/* The photograph covers the slot and the street around it (scripts/stills/mark.ts, HERO.box). In
+   the night street the mark hangs in the air, like a sign: its mirror image under the foot (60.5 %
+   of the picture) is cut off. */
 .site-hero__poster {
   position: absolute;
   left: -25%;
@@ -428,6 +430,10 @@ html[data-intro='play'] body {
   width: 150%;
   max-width: none;
   height: auto;
+  clip-path: inset(0 0 39.5% 0);
+  /* A little darker than the studio photograph, so the lamp stays the brightest thing in the frame
+     (the 3D mark dims the same way: signature-scene.ts, HERO_LIGHT). */
+  filter: brightness(0.8);
   transition: opacity 700ms var(--shv-curve-glide);
 }
 .site-hero__poster > img {
@@ -439,12 +445,32 @@ html[data-mark3d] [data-mark-slot] > svg,
 html[data-mark3d] [data-mark-slot] > .site-mark-poster {
   opacity: 0;
 }
-/* The street. Its horizon sits at the mark's foot (93 % of the slot: the mark fills 86 % of it). */
+/* Without WebGL 2, a quiet CSS night: a glow behind the mark and a horizon at its foot (93 % of the
+   slot: the mark fills 86 % of it). Once the night street is drawn, it takes over. */
 .site-hero__studio {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  transition: opacity 900ms var(--shv-curve-glide);
+}
+.site-hero:has(> .site-night[data-on]) .site-hero__studio {
+  opacity: 0;
+}
+/* The night street (NightStreet.tsx): the whole frame behind the content. It is transparent until
+   its first frame is drawn; the lamp then comes on in the picture itself, with one flicker. */
+.site-night {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 900ms var(--shv-curve-glide);
+}
+.site-night[data-on] {
+  opacity: 1;
 }
 .site-hero__wall,
 .site-hero__floor,
@@ -2101,8 +2127,8 @@ html[data-mark3d] [data-mark-slot] .mark-sheen {
   }
 }
 
-/* ── 02 IDENTITY and 08 EVOLUTION: the night light (StudioLight.tsx). The lamps and their light sit
-   behind the mark, the rain and dust in front of it; both come up once drawn. ── */
+/* ── 08 EVOLUTION: the night light (StudioLight.tsx). The lamps and their light sit behind the
+   mark, the rain and dust in front of it; both come up once drawn. ── */
 .site-light__beams,
 .site-light__dust {
   position: absolute;
@@ -2122,34 +2148,6 @@ html[data-mark3d] [data-mark-slot] .mark-sheen {
 .site-light__beams[data-on],
 .site-light__dust[data-on] {
   opacity: 1;
-}
-/* The street lamp comes on the way lamps do, with one flicker, and the rain shows in its light
-   after it. While the intro plays, its animations are paused, so the lamp comes on as it ends. */
-.site-hero .site-light__beams[data-on] {
-  animation: lamp-on 1500ms var(--shv-curve-precise) both;
-}
-.site-hero .site-light__dust[data-on] {
-  animation: rain-in 1400ms var(--shv-curve-glide) 450ms both;
-}
-@keyframes rain-in {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes lamp-on {
-  0% {
-    opacity: 0;
-  }
-  14% {
-    opacity: 0.85;
-  }
-  22% {
-    opacity: 0.2;
-  }
-  44%,
-  100% {
-    opacity: 1;
-  }
 }
 
 /* ── 08 EVOLUTION: the sentence lights up word by word as the scroll opens the mark ── */
@@ -2190,8 +2188,8 @@ html[data-motion='reduced'] .site-section__title {
 }
 html[data-motion='reduced'] .site-light__beams,
 html[data-motion='reduced'] .site-light__dust,
-html[data-motion='reduced'] .site-hero .site-light__beams[data-on],
-html[data-motion='reduced'] .site-hero .site-light__dust[data-on] {
+html[data-motion='reduced'] .site-night,
+html[data-motion='reduced'] .site-hero__studio {
   transition: none;
   animation: none;
 }
