@@ -81,6 +81,12 @@ suelo de espejo con su reflejo.
 - **Brote con el 3D forzado en el teléfono** da una mediana de 59,9 FPS con un fotograma p95 de
   7,2 s: pocos fotogramas, separados por bloqueos de varios segundos. Esa mediana no indica
   fluidez. En la tanda anterior, la misma página dio 2,4 FPS.
+- **Repetición con `f64d9c0`** (la luz del estudio sigue ahora a la marca en vivo): una pasada
+  (`--runs=1`) en las mismas condiciones da valores parecidos a los de la tabla y las mismas
+  conclusiones: todas las páginas cumplen LCP, CLS e INP salvo Brote con el 3D forzado. Inicio:
+  LCP 228 ms en escritorio y 964 ms en el teléfono, con CLS 0. Con el 3D forzado: 59,9 FPS en
+  escritorio y 12 en el teléfono. Datos:
+  [`performance-2026-12-23-f64d9c0.json`](../evidence/performance/performance-2026-12-23-f64d9c0.json).
 
 ## Medición de laboratorio del 2026-12-22 · Brote en 3D
 

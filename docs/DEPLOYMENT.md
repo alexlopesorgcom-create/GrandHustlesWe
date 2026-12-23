@@ -1,6 +1,6 @@
 # Despliegue de Preview en Vercel
 
-Fecha: 2026-12-22 · Rama: `claude/shinovare-project-genesis-ulsneq` · Preview: `c8502c0` · Producción: `258dcbe`
+Fecha: 2026-12-23 · Rama: `claude/shinovare-project-genesis-ulsneq` · Preview: `f64d9c0` · Producción: `258dcbe`
 
 ## Enlace
 
@@ -58,7 +58,9 @@ Al instalar Neon se aceptaron, para el equipo, los términos del Marketplace de 
 
 | Despliegue | Código | Estado |
 |---|---|---|
-| `dpl_AMNZqiqYPsaDAmHw3acvHHnoH3jz` | `c8502c0` | **Actual**: el alias apunta aquí. Trae Brote en 3D, que **no está en producción** |
+| `dpl_6939UgdUkpXUMFNSJMJwfAVnRBs1` | `f64d9c0` | **Actual**: el alias apunta aquí. Trae el rediseño «Estudio de materiales» y Brote en 3D, que **no están en producción** |
+| `dpl_6ywcjwknedKNx19daLihTham2w8e` | `afe14d7` | Anterior. Sigue en su propia URL. Primer Preview del rediseño. Su marca en 3D pasaba a gris plomo durante la mitad del vaivén, y siempre en el teléfono (corregido en `f64d9c0`) |
+| `dpl_AMNZqiqYPsaDAmHw3acvHHnoH3jz` | `c8502c0` | Anterior. Sigue en su propia URL. Trae Brote en 3D, que **no está en producción** |
 | `dpl_5ixYopUwH2fkNECauRnBfqeCKoTe` | `258dcbe` | Anterior. Sigue en su propia URL. Es el mismo código que la producción actual |
 | `dpl_3yCDkPJCe2H5nxd3Xe2anmnieoLw` | `450a7da` | Anterior. Sigue en su propia URL |
 | `dpl_AK1H4aJzWsK3YAyD5Z9hLT1Y7QMy` | `2219c74` | Anterior. Sigue en su propia URL. En su póster de Control, la cifra de existencias baja del contraste AA durante un instante de cada ciclo (corregido en `450a7da`) |
@@ -107,7 +109,22 @@ subida: importan Vitest, y `next build` revisa los tipos de todo lo que incluye 
 `npm run build` en local no lo detecta, porque allí Vitest sí está instalado. `npm run typecheck`
 revisa esas pruebas desde el tsconfig de la raíz.
 
-## Verificación del Preview actual (2026-12-22, código `c8502c0`)
+## Verificación del Preview actual (2026-12-23, código `f64d9c0`)
+
+| Comprobación | Resultado |
+|---|---|
+| Alias | Apunta a `dpl_6939UgdUkpXUMFNSJMJwfAVnRBs1`, según la API de Vercel. El de producción sigue en `dpl_9ZX7DArJx7RFVs9QbdmLPgXCjLKU` |
+| `/`, `/en`, `/lab`, `/en/lab`, `/signature`, `/lab/beverage`, `/lab/automotive`, `/api/health` y las fotografías de la marca | 200 |
+| Pruebas del sitio, con el mismo comando que en la verificación anterior | **20 de 20** superadas (1,8 min) |
+| Portada con la fotografía (movimiento reducido) y con el 3D forzado (`?quality=high`), en Chromium con GPU por software: escritorio en español, iPhone 13 emulado en inglés y la escena Evolución | El 3D sustituye a la fotografía y se ve igual de cromado en el escritorio y en el teléfono. La consola no registra errores, tampoco de la CSP |
+
+- En local, contra `next start` con el mismo código: tipos, 184 pruebas unitarias, 94 de 94 E2E,
+  `audit-ui` sin problemas y una pasada de la medición de rendimiento ([PERFORMANCE.md](PERFORMANCE.md)).
+- Como antes, no se repitieron contra el Preview las pruebas que escriben en su base de datos.
+- Esta versión no cambia el servidor, las sesiones ni la seguridad, así que no se repitieron las
+  comprobaciones de cabeceras, cookies y API.
+
+## Verificación anterior (2026-12-22, código `c8502c0`)
 
 | Comprobación | Resultado |
 |---|---|
