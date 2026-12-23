@@ -1,5 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { emission, flakeCount, headsOf, lampOn, lensBox, lightAt, LOOK, nightLayout, postGeometry, project, snowSeeds } from '../components/site/night-street';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  emission,
+  flakeCount,
+  headsOf,
+  lampOn,
+  lensBox,
+  lightAt,
+  LOOK,
+  NIGHT_STILLS,
+  nightLayout,
+  postGeometry,
+  project,
+  snowSeeds,
+  stillFor,
+  stillPlacement,
+  type NightLayout,
+} from '../components/site/night-street';
 
 /**
  * The hero's night street (night-street.ts). The pictures themselves are checked in a browser; these
@@ -143,5 +161,58 @@ describe('night street: the snow and the posts', () => {
     expect([...materials].sort()).toEqual([0, 1, 2, 3]);
     // Two triangles per lens, three vertices each, four heads.
     expect(lensDown).toBe(4 * 2 * 3);
+  });
+});
+
+describe('night street: the picture (no WebGL)', () => {
+  // The hero as measured in a browser at these sizes (frame, mark slot, bar).
+  const screens: Array<[string, { w: number; h: number }, { x: number; y: number; w: number; h: number }]> = [
+    ['1440 × 900', { w: 1440, h: 900 }, { x: 571.5, y: 178.4, w: 297, h: 356.4 }],
+    ['1280 × 720', { w: 1280, h: 754 }, { x: 521.2, y: 147.3, w: 237.6, h: 285.1 }],
+    ['1920 × 1080', { w: 1920, h: 1080 }, { x: 781.8, y: 226.8, w: 356.4, h: 427.7 }],
+    ['2560 × 1440', { w: 2560, h: 1440 }, { x: 1090, y: 381.2, w: 380, h: 456 }],
+    ['iPhone 13', { w: 390, h: 1074 }, { x: 74.1, y: 146.5, w: 241.8, h: 290.2 }],
+    ['Pixel 7', { w: 412, h: 1083 }, { x: 78.3, y: 150.6, w: 255.4, h: 306.5 }],
+    ['360 × 740', { w: 360, h: 1044 }, { x: 68.4, y: 141, w: 223.2, h: 267.8 }],
+  ];
+  const nearTop = (l: NightLayout) => project(l, { x: l.near.x, y: l.near.height - l.eye, z: l.near.z });
+
+  it('has its files in public/', () => {
+    for (const still of Object.values(NIGHT_STILLS)) expect(existsSync(join(__dirname, '../public', still.src))).toBe(true);
+  });
+
+  it('sits exactly on the layout it was rendered at', () => {
+    for (const still of Object.values(NIGHT_STILLS)) {
+      const p = stillPlacement(still, nightLayout(still.frame, still.mark, still.bar));
+      expect(p.scale).toBeCloseTo(1, 9);
+      expect(p.x).toBeCloseTo(0, 6);
+      expect(p.y).toBeCloseTo(0, 6);
+    }
+  });
+
+  it('uses the tall picture on phones and the wide one on wider screens', () => {
+    for (const [name, frame, mark] of screens) {
+      const kind = stillFor(nightLayout(frame, mark, 64));
+      expect([name, kind]).toEqual([name, frame.w < 700 ? 'tall' : 'wide']);
+    }
+  });
+
+  it('puts the post where the live scene stands it, at its scale, and covers the hero', () => {
+    for (const [name, frame, mark] of screens) {
+      const l = nightLayout(frame, mark, 64);
+      const still = NIGHT_STILLS[stillFor(l)];
+      const p = stillPlacement(still, l);
+      const r = nightLayout(still.frame, still.mark, still.bar);
+      // A metre at the near post is as many pixels, and its top lands on the live one (within the
+      // few pixels the picture may move to cover the hero).
+      expect((p.scale * r.f) / r.near.z).toBeCloseTo(l.f / l.near.z, 6);
+      const a = nearTop(l);
+      const b = nearTop(r);
+      expect([name, Math.abs(p.x + b.x * p.scale - a.x) < 8, Math.abs(p.y + b.y * p.scale - a.y) < 8]).toEqual([name, true, true]);
+      // The picture covers the whole hero.
+      const right = p.x + still.frame.w * p.scale;
+      const bottom = p.y + still.frame.h * p.scale;
+      expect([name, p.x <= 0, right >= frame.w, p.y <= 0, bottom >= frame.h]).toEqual([name, true, true, true, true]);
+    }
   });
 });

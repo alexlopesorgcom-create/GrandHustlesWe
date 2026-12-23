@@ -17,8 +17,10 @@
  * - A film finish: the glare of the heads in the lens (over the posts too), a filmic tone curve,
  *   deep blacks, grain and a vignette.
  *
- * It stops off screen, in hidden tabs and while the intro plays. With reduced motion, and on devices
- * that should not run WebGL scenes (tier "low"), it draws one still frame.
+ * It stops off screen, in hidden tabs and while the intro plays, and draws fewer pixels when frames
+ * keep arriving late. If motion becomes reduced while it runs, it holds one still frame. Devices that
+ * should not run WebGL scenes (tier "low", reduced motion at load included) and browsers without
+ * WebGL 2 see a picture of the same scene instead (NIGHT_STILLS, placed by startNightStill).
  */
 
 export type Tier = 'low' | 'medium' | 'high';
@@ -688,30 +690,40 @@ export type NightStreetOptions = {
   look?: Partial<Look>;
   /** A fixed time (s) for still frames, so tests and stills are reproducible. */
   stillTime?: number;
+  /** Pixels per CSS pixel. By default the screen's, capped by tier; the still pictures set it. */
+  pixelRatio?: number;
+  /** Samples per pixel and lamp when the fog is computed (once per size). */
+  samples?: number;
+  /** Called once if the scene cannot run here: no WebGL 2, or the GPU rejects its programs. */
+  onFallback?: () => void;
 };
 
 type GL = WebGL2RenderingContext;
 
-function compile(gl: GL, vs: string, fs: string): WebGLProgram | null {
+/** Compiles and links a program without waiting for the driver (see `linked`). */
+function program(gl: GL, vs: string, fs: string): WebGLProgram {
   const p = gl.createProgram();
-  const add = (type: number, src: string) => {
-    const s = gl.createShader(type);
-    if (!s) return false;
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    gl.attachShader(p, s);
-    gl.deleteShader(s);
-    return true;
-  };
-  if (!add(gl.VERTEX_SHADER, vs) || !add(gl.FRAGMENT_SHADER, fs)) return null;
-  gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
-    // Look development reads the reason here; the page itself falls back quietly to its still night.
-    (globalThis as { __nightLog?: string[] }).__nightLog?.push(String(gl.getProgramInfoLog(p)));
-    gl.deleteProgram(p);
-    return null;
+  for (const [type, src] of [
+    [gl.VERTEX_SHADER, vs],
+    [gl.FRAGMENT_SHADER, fs],
+  ] as const) {
+    const sh = gl.createShader(type);
+    if (!sh) continue;
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    gl.attachShader(p, sh);
+    gl.deleteShader(sh);
   }
+  gl.linkProgram(p);
   return p;
+}
+
+/** Whether a program linked. Waits for the driver if it is still compiling. */
+function linked(gl: GL, p: WebGLProgram): boolean {
+  if (gl.getProgramParameter(p, gl.LINK_STATUS)) return true;
+  // Look development reads the reason here; the page falls back quietly to the scene's picture.
+  (globalThis as { __nightLog?: string[] }).__nightLog?.push(String(gl.getProgramInfoLog(p)));
+  return false;
 }
 
 /** The lamp comes on the way lamps do: a flicker, then steady (seconds → level). */
@@ -738,19 +750,25 @@ export function lampOn(s: number): number {
 export function startNightStreet(o: NightStreetOptions): () => void {
   const look: Look = { ...LOOK, ...o.look };
   const gl = o.canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'default' });
-  if (!gl) return () => undefined;
-  const still = o.tier === 'low';
+  if (!gl) {
+    o.onFallback?.();
+    return () => undefined;
+  }
+  // With this extension the driver compiles in the background and the page asks whether it is done,
+  // instead of waiting for it.
+  const parallel = gl.getExtension('KHR_parallel_shader_compile');
   let reduced = o.isReduced();
+  let failed = false;
+  const fail = () => {
+    if (failed) return;
+    failed = true;
+    o.onFallback?.();
+  };
   let disposed = false;
   let lost = false;
 
-  type Res = {
-    bake: WebGLProgram;
-    sky: WebGLProgram;
-    solid: WebGLProgram;
-    snow: WebGLProgram;
-    final: WebGLProgram;
-    blur: WebGLProgram;
+  type Programs = { bake: WebGLProgram; sky: WebGLProgram; solid: WebGLProgram; snow: WebGLProgram; final: WebGLProgram; blur: WebGLProgram };
+  type Res = Programs & {
     empty: WebGLVertexArrayObject;
     postVao: WebGLVertexArrayObject;
     postBuf: WebGLBuffer;
@@ -767,6 +785,7 @@ export function startNightStreet(o: NightStreetOptions): () => void {
     float: boolean;
   };
   let R: Res | null = null;
+  let building: Programs | null = null;
   let postCount = 0;
   let flakes = 0;
   let maxFlakes = 0;
@@ -777,19 +796,32 @@ export function startNightStreet(o: NightStreetOptions): () => void {
   let BW = 0;
   let BH = 0;
   let dpr = 1;
+  let base = 1;
   let scaleOut = 1;
+  // Resolution: 1 at first, lowered (never raised) while frames keep arriving late.
+  let quality = 1;
 
-  function init(): Res | null {
+  function compileAll(): Programs {
     const g = gl!;
+    return {
+      bake: program(g, FULLSCREEN_VS, BAKE_FS(o.samples ?? 18)),
+      sky: program(g, FULLSCREEN_VS, SKY_FS),
+      solid: program(g, SOLID_VS, SOLID_FS),
+      snow: program(g, SNOW_VS, SNOW_FS),
+      final: program(g, FULLSCREEN_VS, FINAL_FS),
+      blur: program(g, FULLSCREEN_VS, BLUR_FS),
+    };
+  }
+
+  function init(progs: Programs): Res | null {
+    const g = gl!;
+    const all = Object.values(progs);
+    if (!all.every((p) => linked(g, p))) {
+      all.forEach((p) => g.deleteProgram(p));
+      return null;
+    }
+    const { snow, solid } = progs;
     const float = !!g.getExtension('EXT_color_buffer_float');
-    const samples = still ? 10 : 18;
-    const bake = compile(g, FULLSCREEN_VS, BAKE_FS(samples));
-    const sky = compile(g, FULLSCREEN_VS, SKY_FS);
-    const solid = compile(g, SOLID_VS, SOLID_FS);
-    const snow = compile(g, SNOW_VS, SNOW_FS);
-    const final = compile(g, FULLSCREEN_VS, FINAL_FS);
-    const blur = compile(g, FULLSCREEN_VS, BLUR_FS);
-    if (!bake || !sky || !solid || !snow || !final || !blur) return null;
     const empty = g.createVertexArray();
     // Tileable value noise: random values, smoothed by the texture's own filtering.
     const N = 64;
@@ -839,12 +871,7 @@ export function startNightStreet(o: NightStreetOptions): () => void {
     g.vertexAttribDivisor(loc(snow, 'aSeedB'), 1);
     g.bindVertexArray(null);
     return {
-      bake,
-      sky,
-      solid,
-      snow,
-      final,
-      blur,
+      ...progs,
       empty,
       postVao,
       postBuf,
@@ -896,18 +923,15 @@ export function startNightStreet(o: NightStreetOptions): () => void {
     if (!fr.width || !fr.height || !mr.width) return false;
     const small = fr.width < 700;
     const cap = o.tier === 'high' && !small ? 1.5 : 1.25;
-    dpr = Math.min(window.devicePixelRatio || 1, cap);
-    W = Math.max(1, Math.round(fr.width * dpr));
-    H = Math.max(1, Math.round(fr.height * dpr));
-    o.canvas.width = W;
-    o.canvas.height = H;
+    base = o.pixelRatio ?? Math.min(window.devicePixelRatio || 1, cap);
     const mark = { x: mr.left - fr.left, y: mr.top - fr.top, w: mr.width, h: mr.height };
     layout = nightLayout({ w: fr.width, h: fr.height }, mark, o.barHeight?.() ?? 72, look);
     heads = headsOf(layout, look);
     flakes = Math.min(maxFlakes, flakeCount(o.tier === 'low' ? 'medium' : o.tier, fr.width));
-    // Targets: the fog at a third of the size, the scene at full size.
-    BW = Math.max(96, Math.min(720, Math.round(W / 3)));
-    BH = Math.max(64, Math.round((BW * H) / W));
+    // The fog at a third of the size (it is soft, and computing it is the costly part), whatever the
+    // resolution does later.
+    BW = Math.max(96, Math.min(720, Math.round((fr.width * base) / 3)));
+    BH = Math.max(64, Math.round((BW * fr.height) / fr.width));
     const fmt = r.float ? g.RGBA16F : g.RGBA8;
     const type = r.float ? g.HALF_FLOAT : g.UNSIGNED_BYTE;
     scaleOut = r.float ? 1 : 1 / 8;
@@ -915,14 +939,7 @@ export function startNightStreet(o: NightStreetOptions): () => void {
     g.texImage2D(g.TEXTURE_2D, 0, fmt, BW, BH, 0, g.RGBA, type, null);
     g.bindFramebuffer(g.FRAMEBUFFER, r.bakeFbo);
     g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, r.bakeTex, 0);
-    g.bindTexture(g.TEXTURE_2D, r.sceneTex);
-    g.texImage2D(g.TEXTURE_2D, 0, fmt, W, H, 0, g.RGBA, type, null);
-    g.bindRenderbuffer(g.RENDERBUFFER, r.depth);
-    g.renderbufferStorage(g.RENDERBUFFER, g.DEPTH_COMPONENT24, W, H);
-    g.bindFramebuffer(g.FRAMEBUFFER, r.sceneFbo);
-    g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, r.sceneTex, 0);
-    g.framebufferRenderbuffer(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.RENDERBUFFER, r.depth);
-    if (g.checkFramebufferStatus(g.FRAMEBUFFER) !== g.FRAMEBUFFER_COMPLETE) return false;
+    if (!targets()) return false;
     // The posts.
     const geo = postGeometry(layout, look);
     postCount = geo.length / 7;
@@ -969,6 +986,30 @@ export function startNightStreet(o: NightStreetOptions): () => void {
     }
     g.bindFramebuffer(g.FRAMEBUFFER, null);
     return true;
+  }
+
+  /** The canvas and the scene's target, at the frame's size times the resolution. */
+  function targets(): boolean {
+    const g = gl!;
+    const r = R!;
+    const l = layout!;
+    dpr = base * quality;
+    W = Math.max(1, Math.round(l.w * dpr));
+    H = Math.max(1, Math.round(l.h * dpr));
+    o.canvas.width = W;
+    o.canvas.height = H;
+    const fmt = r.float ? g.RGBA16F : g.RGBA8;
+    const type = r.float ? g.HALF_FLOAT : g.UNSIGNED_BYTE;
+    g.bindTexture(g.TEXTURE_2D, r.sceneTex);
+    g.texImage2D(g.TEXTURE_2D, 0, fmt, W, H, 0, g.RGBA, type, null);
+    g.bindRenderbuffer(g.RENDERBUFFER, r.depth);
+    g.renderbufferStorage(g.RENDERBUFFER, g.DEPTH_COMPONENT24, W, H);
+    g.bindFramebuffer(g.FRAMEBUFFER, r.sceneFbo);
+    g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, r.sceneTex, 0);
+    g.framebufferRenderbuffer(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.RENDERBUFFER, r.depth);
+    const ok = g.checkFramebufferStatus(g.FRAMEBUFFER) === g.FRAMEBUFFER_COMPLETE;
+    g.bindFramebuffer(g.FRAMEBUFFER, null);
+    return ok;
   }
 
   // Levels: the near lamp, the far one and the snow, and the clock.
@@ -1087,16 +1128,33 @@ export function startNightStreet(o: NightStreetOptions): () => void {
   let inView = false;
   let ready = false;
   const intro = () => document.documentElement.dataset.intro === 'play';
-  const moving = () => !still && !reduced;
+  const moving = () => !reduced;
+
+  // Frames that keep arriving late (a weak or busy GPU) cost the page its smoothness: after a
+  // second and a half of them the scene draws a fifth fewer pixels per side, down to half. The fog
+  // is soft and the snow is blurred by its own motion, so the picture barely changes.
+  let late = 0;
+  let settle = 0;
+  function adapt(ms: number) {
+    late = late ? late * 0.94 + Math.min(ms, 100) * 0.06 : ms;
+    settle += ms;
+    if (settle < 1500 || late < 24 || quality <= 0.5 || o.pixelRatio) return;
+    settle = 0;
+    quality = Math.max(0.5, quality * 0.8);
+    if (targets()) return;
+    quality = 1;
+    targets();
+  }
 
   function frame(now: number) {
     raf = 0;
     if (disposed || lost || !ready) return;
-    const dt = Math.min((now - last) / 1000, 1 / 20);
+    const ms = now - last;
     last = now;
     if (!intro()) {
       if (onAt < 0) onAt = now;
-      t += dt;
+      t += Math.min(ms / 1000, 1 / 20);
+      adapt(ms);
       draw(now);
     }
     raf = requestAnimationFrame(frame);
@@ -1106,6 +1164,8 @@ export function startNightStreet(o: NightStreetOptions): () => void {
     const run = ready && moving() && inView && !document.hidden && !lost;
     if (run && !raf) {
       last = performance.now();
+      late = 0;
+      settle = 0;
       raf = requestAnimationFrame(frame);
     } else if (!run && raf) {
       cancelAnimationFrame(raf);
@@ -1114,9 +1174,21 @@ export function startNightStreet(o: NightStreetOptions): () => void {
   }
 
   function rebuild() {
-    if (disposed || lost) return;
-    if (!R) R = init();
-    if (!R) return;
+    if (disposed || lost || failed) return;
+    if (!R) {
+      building ??= compileAll();
+      const progs = building;
+      if (parallel && !Object.values(progs).every((p) => gl!.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR))) {
+        pending = requestAnimationFrame(() => {
+          pending = 0;
+          rebuild();
+        });
+        return;
+      }
+      building = null;
+      R = init(progs);
+      if (!R) return fail();
+    }
     if (!resize()) return;
     ready = true;
     draw(performance.now());
@@ -1166,6 +1238,7 @@ export function startNightStreet(o: NightStreetOptions): () => void {
     lost = true;
     ready = false;
     R = null;
+    building = null;
     sync();
   };
   const onRestored = () => {
@@ -1187,6 +1260,8 @@ export function startNightStreet(o: NightStreetOptions): () => void {
     offReduced();
     o.canvas.removeEventListener('webglcontextlost', onLost);
     o.canvas.removeEventListener('webglcontextrestored', onRestored);
+    if (building && !gl.isContextLost()) Object.values(building).forEach((p) => gl.deleteProgram(p));
+    building = null;
     if (R && !gl.isContextLost()) {
       const r = R;
       [r.bake, r.sky, r.solid, r.snow, r.final, r.blur].forEach((p) => gl.deleteProgram(p));
@@ -1197,5 +1272,93 @@ export function startNightStreet(o: NightStreetOptions): () => void {
       gl.deleteRenderbuffer(r.depth);
     }
     R = null;
+  };
+}
+
+// ─────────────────────────────── The picture ───────────────────────────────
+
+export type NightStill = {
+  /** Path of the WebP under public/. */
+  src: string;
+  /** The layout it was rendered at (CSS px): the hero's, as measured in a browser, but wider or
+   *  taller so it still covers frames of other proportions. */
+  frame: { w: number; h: number };
+  mark: Rect;
+  bar: number;
+  /** Pixels per CSS pixel of the file. */
+  density: number;
+};
+
+/**
+ * The scene as pictures (rendered by scripts/render-night.mjs with this file), for devices that
+ * should not run WebGL scenes and browsers without WebGL 2. "wide" is the hero of a desktop screen
+ * (the mark as at 1440 × 900) with the street widened to 2.16:1 and 2 m of air above the lamp, as
+ * much as a 2560 × 1440 screen shows; "tall" is a phone's hero (390 wide), where the post is taller.
+ */
+export const NIGHT_STILLS: Record<'wide' | 'tall', NightStill> = {
+  wide: { src: '/images/night/street.webp', frame: { w: 2160, h: 1000 }, mark: { x: 931.5, y: 278.4, w: 297, h: 356.4 }, bar: 64, density: 1.25 },
+  tall: { src: '/images/night/street-tall.webp', frame: { w: 390, h: 1200 }, mark: { x: 74.1, y: 146.5, w: 241.8, h: 290.2 }, bar: 64, density: 2 },
+};
+
+/** The picture that suits a layout: the tall one where the post had to grow (narrow frames). */
+export function stillFor(l: NightLayout, look: Look = LOOK): 'wide' | 'tall' {
+  return l.near.height > look.height + 0.01 ? 'tall' : 'wide';
+}
+
+/**
+ * Where a picture goes (CSS px, scale about its top left corner): the size and place that put its
+ * near post where the live scene would stand it, at the same scale, with the heads at the same
+ * height. Where that would leave an edge of the hero uncovered, the picture moves the few pixels
+ * that cover it (the top first).
+ */
+export function stillPlacement(still: NightStill, l: NightLayout, look: Look = LOOK): { scale: number; x: number; y: number } {
+  const r = nightLayout(still.frame, still.mark, still.bar, look);
+  const top = (m: NightLayout) => project(m, { x: m.near.x, y: m.near.height - m.eye, z: m.near.z });
+  const scale = l.f / l.near.z / (r.f / r.near.z);
+  const a = top(l);
+  const b = top(r);
+  const cover = (at: number, size: number, frame: number) => Math.min(0, Math.max(at, frame - size * scale));
+  return { scale, x: cover(a.x - b.x * scale, still.frame.w, l.w), y: cover(a.y - b.y * scale, still.frame.h, l.h) };
+}
+
+export type NightStillOptions = {
+  img: HTMLImageElement;
+  frame: HTMLElement;
+  mark: HTMLElement;
+  barHeight?: () => number;
+};
+
+/** Shows the scene's picture in an <img> and keeps it placed on the layout. Returns the stop. */
+export function startNightStill(o: NightStillOptions): () => void {
+  let kind: 'wide' | 'tall' | null = null;
+  const place = () => {
+    const fr = o.frame.getBoundingClientRect();
+    const mr = o.mark.getBoundingClientRect();
+    if (!fr.width || !fr.height || !mr.width) return;
+    const mark = { x: mr.left - fr.left, y: mr.top - fr.top, w: mr.width, h: mr.height };
+    const l = nightLayout({ w: fr.width, h: fr.height }, mark, o.barHeight?.() ?? 72);
+    const k = stillFor(l);
+    const still = NIGHT_STILLS[k];
+    if (k !== kind) {
+      kind = k;
+      delete o.img.dataset.on;
+      o.img.style.width = `${still.frame.w}px`;
+      o.img.style.height = `${still.frame.h}px`;
+      o.img.src = still.src;
+    }
+    const p = stillPlacement(still, l);
+    o.img.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) scale(${p.scale.toFixed(4)})`;
+  };
+  const onLoad = () => {
+    o.img.dataset.on = '';
+  };
+  o.img.addEventListener('load', onLoad);
+  const ro = new ResizeObserver(place);
+  ro.observe(o.frame);
+  ro.observe(o.mark);
+  place();
+  return () => {
+    ro.disconnect();
+    o.img.removeEventListener('load', onLoad);
   };
 }

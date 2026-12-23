@@ -472,6 +472,16 @@ html[data-mark3d] [data-mark-slot] > .site-mark-poster {
 .site-night[data-on] {
   opacity: 1;
 }
+/* The scene's picture (no WebGL): its own size, scaled and moved by night-street.ts so the post
+   stands where the live scene would put it, covering the hero. Its foot fades into the night. */
+.site-night--still {
+  inset: auto;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  mask-image: linear-gradient(180deg, #000 92%, transparent);
+}
 .site-hero__wall,
 .site-hero__floor,
 .site-hero__horizon {
