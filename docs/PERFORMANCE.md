@@ -12,6 +12,47 @@ se midió, cómo, y lo que todavía no se ha medido.
 | CLS (desplazamiento de diseño) | ≤ 0.1 |
 | Animación | cerca de 60 FPS en dispositivos compatibles |
 
+## Medición de laboratorio del 2026-12-23 · la S en la luz de la farola
+
+Tanda posterior a la nueva composición de la portada: la S más pequeña (21 % del alto de la
+ventana), dentro de la luz de la farola, el titular más pequeño y la farola lejana junto al rótulo
+(ninguna en teléfonos).
+
+- **Herramienta y entorno:** los mismos que en las tandas anteriores. Tres pasadas por página
+  (`--runs=3`); la tabla da la mediana.
+- **Datos crudos:** [`evidence/performance/performance-2026-12-23-4658d6f.json`](../evidence/performance/performance-2026-12-23-4658d6f.json).
+- **Código medido:** commit `4658d6f`.
+
+| Perfil | Página | LCP | CLS | INP (lab) | TBT | FPS al desplazar | Fotograma p95 |
+|---|---|---|---|---|---|---|---|
+| Escritorio | Inicio (`/en`) | 184 ms | 0 | 72 ms | 19 ms | 59.9 | 16.7 ms |
+| Escritorio | Inicio · 3D forzado (`?quality=high`) | 192 ms | 0 | 112 ms | 2 877 ms | 59.9 | 83.4 ms |
+| Escritorio | Atelier Flora | 196 ms | 0 | 48 ms | 0 ms | 59.9 | 16.7 ms |
+| Escritorio | SIGNATURE | 176 ms | 0 | 40 ms | 33 ms | 59.9 | 16.7 ms |
+| Escritorio | Experience Lab | 200 ms | 0 | — | 0 ms | 59.9 | 16.7 ms |
+| Escritorio | Lab · Brote | 152 ms | 0 | 40 ms | 6 ms | 59.9 | 16.8 ms |
+| Escritorio | Brote · 3D forzado | 156 ms | 0 | 760 ms | 5 865 ms | 3.2 | 350 ms |
+| Escritorio | Control · acceso | 180 ms | 0 | 16 ms | 5 ms | 59.9 | 16.7 ms |
+| Teléfono | Inicio (`/en`) | 1 072 ms | 0.014 | 40 ms | 234 ms | 59.9 | 16.7 ms |
+| Teléfono | Inicio · 3D forzado | 1 112 ms | 0.014 | 144 ms | 2 496 ms | 59.5 | 83.4 ms |
+| Teléfono | Atelier Flora | 1 328 ms | 0.025 | 96 ms | 285 ms | 59.9 | 16.7 ms |
+| Teléfono | SIGNATURE | 1 156 ms | 0.013 | 56 ms | 389 ms | 59.9 | 16.7 ms |
+| Teléfono | Experience Lab | 932 ms | 0.001 | — | 152 ms | 59.9 | 16.7 ms |
+| Teléfono | Lab · Brote | 996 ms | 0.002 | 88 ms | 272 ms | 59.9 | 16.8 ms |
+| Teléfono | Brote · 3D forzado | 1 004 ms | 0.002 | 976 ms | 7 620 ms | 0.3 | 5 749.8 ms |
+| Teléfono | Control · acceso | 904 ms | 0.03 | 24 ms | 154 ms | 59.9 | 16.7 ms |
+
+**Lectura:**
+
+- **Todas las páginas cumplen LCP, CLS e INP**, salvo Brote con el 3D forzado, el mismo peor caso
+  de siempre.
+- **El LCP de Inicio ya no es la fotografía de la marca**, que ahora es más pequeña: es el titular
+  en escritorio (184 ms) y el texto de entrada en el teléfono (1 072 ms). La fotografía de la marca
+  baja de tamaño (`sizes`), así que el navegador descarga una versión más ligera.
+- **Inicio con 3D forzado en el teléfono pasa de 30 a 59,5 FPS** al desplazarse. La marca 3D ocupa
+  menos píxeles y el teléfono ya no dibuja la farola lejana.
+- **Sin medir:** GPU reales, Safari y teléfonos reales.
+
 ## Medición de laboratorio del 2026-12-23 · calle nocturna en WebGL
 
 Tanda posterior a la calle nocturna en WebGL 2: la farola de dos cabezas y la del fondo en niebla
