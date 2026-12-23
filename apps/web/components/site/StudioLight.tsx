@@ -5,14 +5,17 @@ import { documentMotionReduced, onDocumentMotionChange } from '@shinovare/motion
 import { startStudioLight } from './studio-light';
 
 /**
- * The lamps over the mark and the dust in their light (studio-light.ts). Two decorative canvases,
- * placed after the content of the frame they fill (the hero, or the evolution scene's sticky frame):
- * the beams behind the mark, the dust in front of it. Both start transparent and fade in once drawn,
+ * The night light of the page (studio-light.ts). Two decorative canvases, placed after the content
+ * of the frame they fill (the hero, or the evolution scene's sticky frame): the light and its lamps
+ * behind the mark, the rain and dust in front of it. Both start transparent and come on once drawn,
  * so the first paint and the LCP never wait for them.
  */
-/** The hero's slot is large and its lamps would hang far above the window: they hang lower there,
- *  and a little brighter, so the bright part of each beam is on screen. */
-const HERO = { lift: 0.42, gain: 1.3 };
+/** The hero is a wet street under a lamp post, its heads just above the mark and brighter; the
+ *  evolution scene keeps two lamps hanging above the mark, with lighter rain. */
+const TUNE = {
+  hero: { variant: 'street', lift: 0.22, gain: 1.7, rain: 1 },
+  evolution: { variant: 'spots', rain: 0.55 },
+} as const;
 
 export function StudioLight({ slot = 'hero', foot, floor }: { slot?: 'hero' | 'evolution'; foot?: number; floor?: boolean }) {
   const beamsRef = useRef<HTMLCanvasElement>(null);
@@ -24,8 +27,7 @@ export function StudioLight({ slot = 'hero', foot, floor }: { slot?: 'hero' | 'e
     const hero = dustCanvas?.parentElement;
     const mark = hero?.querySelector<HTMLElement>(`[data-mark-slot="${slot}"]`);
     if (!beamsCanvas || !dustCanvas || !hero || !mark || typeof ResizeObserver === 'undefined') return;
-    const tune = slot === 'hero' ? HERO : {};
-    return startStudioLight({ hero, mark, foot, floor, ...tune, beamsCanvas, dustCanvas, isReduced: documentMotionReduced, onReducedChange: onDocumentMotionChange });
+    return startStudioLight({ hero, mark, foot, floor, ...TUNE[slot], beamsCanvas, dustCanvas, isReduced: documentMotionReduced, onReducedChange: onDocumentMotionChange });
   }, [slot, foot, floor]);
 
   return (

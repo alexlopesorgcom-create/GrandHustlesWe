@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * The link preview (Open Graph) picture: the hero's title and the mark under its lamps, 1200 × 630.
+ * The link preview (Open Graph) picture: the hero's street at night, its mark and its title, 1200 × 630.
  * It is a photograph of the site itself, so it changes when the hero changes: run this again then.
  *
  *   npm run build && npm run start      (in another terminal)
  *   node scripts/capture-og.mjs [--base http://localhost:3000]
  *
- * Writes apps/web/public/og/shinovare.jpg. Reduced motion, so the dust is the same still frame
+ * Writes apps/web/public/og/shinovare.jpg. Reduced motion, so the rain is the same still frame
  * every time. Uses the project's Playwright and Chromium; installs nothing.
  */
 import { chromium } from '@playwright/test';
@@ -22,15 +22,12 @@ const arg = (name, fallback) => {
 const base = arg('base', 'http://localhost:3000');
 const out = join(root, 'apps/web/public/og/shinovare.jpg');
 
-// The hero, recomposed for a 1200 × 630 card: only the title and the mark, side by side.
+// The hero, recomposed for a 1200 × 630 card: the street with its lamp, the mark and the title.
 const CARD_CSS = `
   .site-nav, .shv-skip-link, .site-hero__scroll, .site-hero__copy > :not(.site-hero__title) { display: none !important; }
-  .site-hero { min-height: 630px !important; height: 630px; padding: 0 !important; }
-  .site-hero__grid { grid-template-columns: 1.1fr 1fr !important; height: 630px; align-items: center; padding-inline: 72px !important; }
-  .site-hero__title { font-size: 156px !important; }
-  .site-hero__mark { --slot-w: 390px !important; margin-bottom: 0 !important; }
+  .site-hero { --slot-w: 290px !important; min-height: 630px !important; height: 630px; align-content: start !important; padding: calc(var(--slot-w) * 0.3 + 26px) 0 0 !important; }
+  .site-hero__title { font-size: 112px !important; }
 `;
-
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });

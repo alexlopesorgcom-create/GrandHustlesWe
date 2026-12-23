@@ -268,18 +268,24 @@ html[data-intro='play'] body {
 }
 
 /* ───────────── 02 IDENTITY — hero ───────────── */
+/* A street at night. The mark stands in the middle of the frame on a wet street, under the light of
+   a lamp post (studio-light.ts draws the post, its light and the rain); the title stands on the
+   street below it, over the mark's reflection, like the credits of a film poster. The slot's width
+   sets the scene: the room above it holds the lamp heads, under the bar. */
 .site-hero {
+  --slot-w: min(380px, 33svh);
   position: relative;
   min-height: 100svh;
   display: grid;
-  align-items: center;
-  padding-top: calc(var(--nav-h) + 24px);
-  padding-bottom: 48px;
-  /* The studio reaches past the mark's slot to the edges of the window. */
+  /* On a tall window the scene sits in the middle, its lamps still clear of the bar. */
+  align-content: center;
+  padding-top: calc(var(--nav-h) + var(--slot-w) * 0.3 + 12px);
+  padding-bottom: 56px;
+  /* The street reaches past the mark's slot to the edges of the window. */
   overflow: clip;
   isolation: isolate;
 }
-/* The studio's falloff: the light lives around the mark, the corners go to black. */
+/* The night: the light lives around the mark, the corners go to black. */
 .site-hero::before {
   content: '';
   position: absolute;
@@ -287,30 +293,36 @@ html[data-intro='play'] body {
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(120% 90% at 70% 46%, transparent 40%, rgba(0, 0, 0, 0.55) 100%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent 30%);
+    radial-gradient(110% 85% at 50% 40%, transparent 36%, rgba(0, 0, 0, 0.62) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.4), transparent 30%);
 }
 .site-hero__grid {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: clamp(24px, 4vw, 64px);
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  text-align: center;
 }
 .site-hero__copy {
-  display: grid;
-  gap: clamp(20px, 3.2vh, 36px);
   position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: clamp(10px, 1.7vh, 20px);
+  /* The words start on the street, just under the mark's foot, over its reflection. */
+  margin-top: calc(var(--slot-w) * -0.06);
 }
-/* The title is set like a magazine cover: the editorial serif, the second line in its italic and
-   stepped in. A grid, so the lines' padding and negative margins cancel exactly (no collapsing). */
+/* The title is set like a film poster: the editorial serif on one line, its last words in italic.
+   Flex, so the lines' padding and negative margins cancel exactly (no collapsing). */
 .site-hero__title {
   margin: 0;
-  display: grid;
-  justify-items: start;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.3em;
   font-family: var(--shv-font-editorial);
   font-weight: 400;
-  font-size: clamp(3.4rem, 9.4vw, 11.25rem);
-  line-height: 0.86;
+  font-size: min(8.2vw, 13svh, 10.5rem);
+  line-height: 0.9;
   letter-spacing: -0.02em;
 }
 /* The metal fill is clipped to each line's box: the padding gives the descenders and the italic's
@@ -334,7 +346,6 @@ html[data-intro='play'] body {
 }
 .site-hero__line + .site-hero__line {
   font-style: italic;
-  margin-inline-start: 0.5em;
   letter-spacing: -0.01em;
 }
 .site-hero__pillars {
@@ -350,24 +361,66 @@ html[data-intro='play'] body {
 }
 .site-hero__lede {
   margin: 0;
-  max-width: 54ch;
+  max-width: 70ch;
   font-size: var(--shv-type-body-l);
   line-height: 1.6;
   color: var(--ink-muted);
 }
-.site-hero__ctas {
-  max-width: 560px;
+/* The four actions in one row; the first is the lit one, a pale plate with the chamfered corners
+   (drawn on ::after, so the focus ring around the link is never clipped). */
+.site-hero__ctas .shv-index {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 28px;
+  border-top: 0;
+}
+.site-hero__ctas .shv-index__item {
+  border-bottom: 0;
+}
+.site-hero__ctas .shv-index__link {
+  grid-template-columns: auto auto auto;
+  gap: 10px;
+  padding: 12px 6px;
+}
+.site-hero__ctas [data-primary] .shv-index__link {
+  isolation: isolate;
+  padding-inline: 20px;
+  color: var(--shv-obsidian-950);
+}
+.site-hero__ctas [data-primary] .shv-index__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--shv-platinum-50);
+  clip-path: polygon(var(--shv-chamfer-m) 0, 100% 0, 100% calc(100% - var(--shv-chamfer-m)), calc(100% - var(--shv-chamfer-m)) 100%, 0 100%, 0 var(--shv-chamfer-m));
+  transition: background-color var(--shv-duration-base);
+}
+.site-hero__ctas [data-primary] .shv-index__link:hover {
+  color: var(--shv-obsidian-950);
+}
+.site-hero__ctas [data-primary] .shv-index__link:hover::after {
+  background: #ffffff;
+}
+.site-hero__ctas [data-primary] .shv-index__link::before {
+  display: none;
+}
+.site-hero__ctas [data-primary] .shv-index__label {
+  color: var(--shv-obsidian-950);
+}
+.site-hero__ctas [data-primary] .shv-index__num,
+.site-hero__ctas [data-primary] .shv-index__arrow {
+  color: rgba(6, 7, 9, 0.62);
 }
 .site-hero__mark {
-  --slot-w: min(100%, 470px, 54svh);
   position: relative;
+  order: -1;
   aspect-ratio: 100 / 120;
   width: var(--slot-w);
   justify-self: center;
-  /* Room under the slot for the mark's reflection on the floor. */
-  margin-bottom: calc(var(--slot-w) * 0.3);
 }
-/* The photograph covers the slot and the floor around it (scripts/stills/mark.ts, HERO.box). */
+/* The photograph covers the slot and the street around it (scripts/stills/mark.ts, HERO.box). */
 .site-hero__poster {
   position: absolute;
   left: -25%;
@@ -386,7 +439,7 @@ html[data-mark3d] [data-mark-slot] > svg,
 html[data-mark3d] [data-mark-slot] > .site-mark-poster {
   opacity: 0;
 }
-/* The studio. Its horizon sits at the mark's foot (93 % of the slot: the mark fills 86 % of it). */
+/* The street. Its horizon sits at the mark's foot (93 % of the slot: the mark fills 86 % of it). */
 .site-hero__studio {
   position: absolute;
   inset: 0;
@@ -400,14 +453,14 @@ html[data-mark3d] [data-mark-slot] > .site-mark-poster {
   left: 50%;
   translate: -50% 0;
 }
-/* A soft box above the mark lights the wall behind it, brightest where the wall meets the floor. */
+/* The night air behind the mark holds a little of the lamp's light, most of it near the street. */
 .site-hero__wall {
   bottom: 7%;
   width: 280%;
   height: 120%;
-  background: radial-gradient(50% 100% at 50% 100%, rgba(176, 190, 214, 0.16), rgba(120, 136, 164, 0.07) 45%, transparent 100%);
+  background: radial-gradient(50% 100% at 50% 100%, rgba(176, 190, 214, 0.08), rgba(120, 136, 164, 0.03) 45%, transparent 100%);
 }
-/* The black mirror: the wall's light pool repeated under the horizon, then the floor goes dark. */
+/* The wet street: the light pool repeated under the horizon, then the street goes dark. */
 .site-hero__floor {
   top: 93%;
   width: 280%;
@@ -422,7 +475,7 @@ html[data-mark3d] [data-mark-slot] > .site-mark-poster {
   top: 93%;
   width: 400%;
   height: 1px;
-  /* Brightest behind the mark, gone before it reaches the text. */
+  /* Brightest behind the mark, gone toward the edges. */
   background: linear-gradient(90deg, transparent 18%, rgba(226, 232, 242, 0.06) 32%, rgba(232, 238, 246, 0.34) 50%, rgba(226, 232, 242, 0.06) 68%, transparent 82%);
 }
 .site-hero__scroll {
@@ -459,16 +512,34 @@ html[data-mark3d] [data-mark-slot] > .site-mark-poster {
   }
 }
 @media (max-width: 900px) {
-  .site-hero__grid {
-    grid-template-columns: 1fr;
-  }
-  .site-hero__mark {
+  .site-hero {
     --slot-w: min(62vw, 300px, 40svh);
-    order: -1;
-    justify-self: center;
+    padding-top: calc(var(--nav-h) + var(--slot-w) * 0.3 + 10px);
   }
   .site-hero__title {
-    font-size: clamp(3.4rem, 18.5vw, 7.5rem);
+    flex-direction: column;
+    align-items: center;
+    font-size: clamp(3.2rem, 16vw, 6.5rem);
+  }
+  /* On a phone the actions are a list again, as wide as a thumb's reach. */
+  .site-hero__ctas {
+    width: 100%;
+    max-width: 440px;
+    text-align: start;
+  }
+  .site-hero__ctas .shv-index {
+    display: block;
+    border-top: 1px solid var(--line);
+  }
+  .site-hero__ctas .shv-index__item {
+    border-bottom: 1px solid var(--line);
+  }
+  .site-hero__ctas .shv-index__link {
+    grid-template-columns: 3.2em 1fr auto;
+    padding: 16px 4px;
+  }
+  .site-hero__ctas [data-primary] .shv-index__link {
+    padding-inline: 14px;
   }
   .site-hero__scroll {
     display: none;
@@ -1103,11 +1174,31 @@ a.site-lab__tile:hover .site-lab__open {
 /* The object of each experience, photographed on the tile's own surface (its edges are that
    colour, so the picture has no frame). The light of the hover crosses the picture too. */
 .site-lab__cover {
+  position: relative;
   display: block;
   margin-inline: -22px;
   aspect-ratio: 5 / 4;
   overflow: hidden;
   background: var(--tile-bg);
+}
+/* The lamp of the night scenes over each object: a soft light from above that comes up when the
+   tile is chosen. Screen on dark surfaces, soft light on pale ones, so it never greys them. */
+.site-lab__cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(58% 64% at 50% 30%, rgba(238, 240, 242, 0.22), rgba(238, 240, 242, 0.07) 46%, transparent 74%);
+  mix-blend-mode: screen;
+  opacity: 0.5;
+  transition: opacity 600ms var(--shv-curve-glide);
+}
+.site-lab > li[data-theme='porcelain'] .site-lab__cover::after {
+  mix-blend-mode: soft-light;
+}
+a.site-lab__tile:hover .site-lab__cover::after,
+a.site-lab__tile:focus-visible .site-lab__cover::after {
+  opacity: 1;
 }
 .site-lab__cover img {
   display: block;
@@ -2010,8 +2101,8 @@ html[data-mark3d] [data-mark-slot] .mark-sheen {
   }
 }
 
-/* ── 02 IDENTITY and 08 EVOLUTION: the studio light (StudioLight.tsx). The beams sit behind the
-   mark, the dust in front of it; both fade in once drawn, like lamps coming up. ── */
+/* ── 02 IDENTITY and 08 EVOLUTION: the night light (StudioLight.tsx). The lamps and their light sit
+   behind the mark, the rain and dust in front of it; both come up once drawn. ── */
 .site-light__beams,
 .site-light__dust {
   position: absolute;
@@ -2031,6 +2122,34 @@ html[data-mark3d] [data-mark-slot] .mark-sheen {
 .site-light__beams[data-on],
 .site-light__dust[data-on] {
   opacity: 1;
+}
+/* The street lamp comes on the way lamps do, with one flicker, and the rain shows in its light
+   after it. While the intro plays, its animations are paused, so the lamp comes on as it ends. */
+.site-hero .site-light__beams[data-on] {
+  animation: lamp-on 1500ms var(--shv-curve-precise) both;
+}
+.site-hero .site-light__dust[data-on] {
+  animation: rain-in 1400ms var(--shv-curve-glide) 450ms both;
+}
+@keyframes rain-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lamp-on {
+  0% {
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.85;
+  }
+  22% {
+    opacity: 0.2;
+  }
+  44%,
+  100% {
+    opacity: 1;
+  }
 }
 
 /* ── 08 EVOLUTION: the sentence lights up word by word as the scroll opens the mark ── */
@@ -2070,8 +2189,11 @@ html[data-motion='reduced'] .site-section__title {
   animation: none !important;
 }
 html[data-motion='reduced'] .site-light__beams,
-html[data-motion='reduced'] .site-light__dust {
+html[data-motion='reduced'] .site-light__dust,
+html[data-motion='reduced'] .site-hero .site-light__beams[data-on],
+html[data-motion='reduced'] .site-hero .site-light__dust[data-on] {
   transition: none;
+  animation: none;
 }
 html[data-motion='reduced'] .site-hero__title,
 html[data-motion='reduced'] .mark-sheen,
