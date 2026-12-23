@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { documentMotionReduced, getPerformanceTier, onDocumentMotionChange } from '@shinovare/motion-engine';
 import { startNightStill, startNightStreet } from './night-street';
+import { hero } from './hero-state';
 
 /** The hero, the mark's slot in it and the bar's height, once they are in the document. */
 function heroOf(canvas: HTMLCanvasElement | null) {
@@ -25,6 +26,9 @@ function savesData() {
  * transparent and comes on once its first frame is drawn, so the first paint and the LCP never
  * wait for it.
  *
+ * The hero camera and the lamp's cue come from hero-state.ts: the intro (hero-intro.ts) and the
+ * scroll (HeroScroll.tsx) direct them, so the street, the mark and the words move as one shot.
+ *
  * Where WebGL scenes should not run (tier "low": a software GPU, little memory, saved data, reduced
  * motion) or cannot (no WebGL 2), a picture of the same scene takes its place. With saved data
  * nothing is downloaded and the hero keeps its CSS night (site.css).
@@ -35,8 +39,8 @@ export function NightStreet() {
   const [still, setStill] = useState(false);
 
   useEffect(() => {
-    const hero = heroOf(canvasRef.current);
-    if (!hero) return;
+    const frame = heroOf(canvasRef.current);
+    if (!frame) return;
     const picture = () => {
       if (!savesData()) setStill(true);
     };
@@ -46,19 +50,23 @@ export function NightStreet() {
       return;
     }
     return startNightStreet({
-      ...hero,
+      ...frame,
       tier,
       isReduced: documentMotionReduced,
       onReducedChange: onDocumentMotionChange,
       onFallback: picture,
+      view: () => hero,
+      interactive: true,
+      // The intro is shot in the street: its first frame cannot wait for an idle moment.
+      eager: document.documentElement.dataset.intro === 'play',
     });
   }, []);
 
   useEffect(() => {
-    const hero = heroOf(canvasRef.current);
+    const frame = heroOf(canvasRef.current);
     const img = stillRef.current;
-    if (!still || !hero || !img) return;
-    return startNightStill({ img, frame: hero.frame, mark: hero.mark, words: hero.words, barHeight: hero.barHeight });
+    if (!still || !frame || !img) return;
+    return startNightStill({ img, frame: frame.frame, mark: frame.mark, words: frame.words, barHeight: frame.barHeight });
   }, [still]);
 
   return (

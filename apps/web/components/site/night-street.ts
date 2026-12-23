@@ -119,6 +119,16 @@ export const LOOK = {
   vignette: 0.55,
   /** A graduated filter: how much darker the bottom of the frame is. */
   grad: 0.7,
+  /** The wet street: how wet (0 dry, 1 puddles everywhere), and the heads' reflections: their
+   *  brightness, half their width (as a share of a head's length) and how far they stretch towards
+   *  the camera (as a share of their mirror image's distance below the horizon). */
+  wet: 0.85,
+  shine: 1.4,
+  streak: [0.9, 0.55] as readonly [number, number],
+  /** Air moved by the visitor: metres the camera rises per CSS pixel scrolled (near flakes travel
+   *  further than far ones), and how strongly the pointer parts the snow. */
+  lift: 0.001,
+  push: 1,
 };
 export type Look = typeof LOOK;
 
@@ -362,7 +372,16 @@ void main() {
   outColor = acc / wsum;
 }`;
 
-/** The air and the street: the baked fog (drifting) and the night sky. */
+/** The air and the street: the baked fog, drifting in layers, the night sky and the wet street.
+ *
+ * - The mist moves: four layers of noise, larger and slower far away, smaller and quicker near the
+ *   lens, carried by the wind, thicken and thin the fog's light. Inside the beam that reads as wisps
+ *   of mist crossing the light, the way fog moves under a street lamp.
+ * - The street is wet. Below the horizon each pixel sees the asphalt; puddles (a noise laid on the
+ *   ground plane, so they keep their place in perspective) are darker and reflect: what the street
+ *   reflects is the glow of the fog above the horizon, in the mirrored direction, blurred, rippled
+ *   and weighted by water's Fresnel term (2 % looking down, nearly a mirror at grazing angles). The
+ *   heads' own reflections are long streaks under their mirror images, as on wet asphalt. */
 const SKY_FS = `${HEAD}
 uniform vec2 uRes;
 uniform sampler2D uBake;
@@ -372,21 +391,55 @@ uniform sampler2D uNoise;
 uniform vec4 uLevel;
 uniform vec3 uLamp;
 uniform vec3 uFrame;
+uniform vec4 uStreet;
+uniform vec4 uMirror[4];
+uniform vec2 uMirrorK[4];
 out vec4 outColor;
+float mist(vec2 q, float t) {
+  float n1 = texture(uNoise, q * 0.45 + vec2(t * 0.011, t * 0.002)).r;
+  float n2 = texture(uNoise, q * 0.9 + vec2(t * 0.022, t * 0.004)).r;
+  float n3 = texture(uNoise, q * 2.3 + vec2(t * 0.046, -t * 0.006)).r;
+  float n4 = texture(uNoise, q * 5.1 + vec2(t * 0.09, t * 0.012)).r;
+  return 1.0 + 0.24 * (n1 - 0.5) + 0.16 * (n2 - 0.5) + 0.08 * (n3 - 0.5) + 0.035 * (n4 - 0.5);
+}
 void main() {
   vec2 uv = gl_FragCoord.xy / uRes;
   vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
   vec4 b = texture(uBake, uv) + uWideK * texture(uWide, uv);
   float t = uLevel.z;
   vec2 q = vec2(uv.x * uRes.x / uRes.y, uv.y);
-  float n1 = texture(uNoise, q * 0.9 + vec2(t * 0.016, t * 0.003)).r;
-  float n2 = texture(uNoise, q * 2.3 + vec2(t * 0.037, -t * 0.005)).r;
-  float drift = 1.0 + 0.16 * (n1 - 0.5) + 0.07 * (n2 - 0.5);
-  float fog = (b.r * uLevel.x + b.g * uLevel.y) * drift;
+  float fog = (b.r * uLevel.x + b.g * uLevel.y) * mist(q, t);
   float street = b.a * (uLevel.x * 0.85 + uLevel.y * 0.15);
   float hz = exp(-abs(px.y - uFrame.y) / (uRes.y * 0.3));
   vec3 sky = vec3(0.0016, 0.00155, 0.0015) * (0.5 + 1.5 * hz);
-  vec3 col = sky + uLamp * (fog + street);
+  vec3 col = sky + uLamp * fog;
+  float below = px.y - uFrame.y;
+  if (below > 0.0) {
+    // Where this pixel meets the street, in metres (f: uStreet.y, eye: uStreet.z, cx: uStreet.w).
+    float z = uStreet.z * uStreet.y / below;
+    vec2 ground = vec2((px.x - uStreet.w) * z / uStreet.y, z);
+    // Puddles about a metre and a half across, with smaller ones between them.
+    float puddle = smoothstep(0.42, 0.62, texture(uNoise, ground * 0.0104 + 0.37).r * 0.7 + texture(uNoise, ground * 0.039).r * 0.3);
+    float wet = uStreet.x * mix(0.35, 1.0, puddle);
+    // Ripples a few centimetres long, slow (melting snow, not rain): the reflection trembles a little.
+    vec2 rip = vec2(texture(uNoise, ground * 0.0625 + vec2(0.0, t * 0.021)).r, texture(uNoise, ground * 0.05 - vec2(t * 0.017, 0.0)).r) - 0.5;
+    vec2 m = vec2(px.x + rip.x * 2.5 * uFrame.x, uFrame.y - below + rip.y * 4.0 * uFrame.x);
+    vec2 muv = vec2(m.x, uRes.y - m.y) / uRes;
+    vec4 rb = 0.8 * texture(uBake, muv) + 2.6 * uWideK * texture(uWide, muv);
+    float glow = (rb.r * uLevel.x + rb.g * uLevel.y) * mist(vec2(muv.x * uRes.x / uRes.y, muv.y), t);
+    float c = below / sqrt(below * below + uStreet.y * uStreet.y);
+    float fres = 0.02 + 0.98 * pow(1.0 - c, 5.0);
+    float shine = 0.0;
+    for (int h = 0; h < 4; h++) {
+      if (uMirrorK[h].x <= 0.0) continue;
+      // Brightest at the mirror image, with a long tail up to the horizon: the rough water sends
+      // the light back from further and further away, more and more faintly.
+      vec2 d = (px - uMirror[h].xy) / uMirror[h].zw;
+      float streak = exp(-d.x * d.x) * (d.y < 0.0 ? exp(d.y) : exp(-d.y * d.y));
+      shine += uMirrorK[h].x * streak * (0.75 + 0.5 * rip.x) * (uMirrorK[h].y > 0.5 ? uLevel.y : uLevel.x);
+    }
+    col += uLamp * (street * (1.0 - 0.45 * wet) + wet * (fres * glow + shine));
+  }
   outColor = vec4(col * uFrame.z, 1.0);
 }`;
 
@@ -478,6 +531,8 @@ uniform vec4 uSnow2;
 uniform vec4 uSnow3;
 uniform vec2 uFlake;
 uniform vec4 uLevel;
+uniform vec4 uAir;
+uniform vec4 uPush;
 out vec2 vLocal;
 out vec3 vShape;
 out float vBright;
@@ -504,8 +559,14 @@ void main() {
   float y = fall * speed * t + 0.6 * amp / (1.3 * om) * sin(1.3 * om * t + ph);
   float margin = 140.0 * px1;
   vec2 ext = uRes + 2.0 * margin;
-  vec2 head = mod(aSeedA.xy * ext + k * vec2(x, y), ext) - margin;
-  vec2 vel = k * vec2(vx, vy);
+  // uAir: the air the visitor moved (m, x and y; a scroll lifts the camera, so near flakes travel
+  // further than far ones), and its speed (m/s), which lengthens the streaks.
+  vec2 head = mod(aSeedA.xy * ext + k * (vec2(x, y) + uAir.xy * pace), ext) - margin;
+  // The pointer parts the air around it, more for the flakes near the lens.
+  vec2 away = head - uPush.xy;
+  float near_ = clamp(k / uPush.w, 0.35, 2.5);
+  head += normalize(away + 1e-3) * uPush.z * near_ * 26.0 * px1 * exp(-dot(away, away) / (14400.0 * px1 * px1));
+  vec2 vel = k * (vec2(vx, vy) + uAir.zw * pace);
   vec2 tail = head - vel * shutter;
   // Its place in the street: under the street, there is no flake.
   vec3 p = vec3((head.x - uCam.x) / k, (uCam.y - head.y) / k, z);
@@ -580,6 +641,8 @@ uniform float uGrain;
 uniform vec4 uGlare[4];
 uniform float uGlareK[4];
 uniform vec4 uLampPx;
+uniform vec4 uView;
+uniform float uFade;
 out vec4 outColor;
 float hash(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -590,8 +653,12 @@ vec3 aces(vec3 x) {
   return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
 }
 void main() {
-  vec2 uv = gl_FragCoord.xy / uRes;
-  vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+  // The hero camera: uView = zoom, the point it keeps (x, y from the top) and a vertical lens shift.
+  // A zoom changes the focal length and a shift moves the lens, so both move the picture as one.
+  vec2 screen = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+  vec2 px = uView.yz + (screen - vec2(0.0, uView.w) - uView.yz) / uView.x;
+  vec2 uv = vec2(px.x, uRes.y - px.y) / uRes;
+  vec2 suv = gl_FragCoord.xy / uRes;
   float g = 0.0;
   for (int h = 0; h < 4; h++) {
     if (uGlareK[h] <= 0.0) continue;
@@ -606,9 +673,11 @@ void main() {
   vec3 s = pow(c, vec3(1.0 / 2.2));
   // The film's toe: deep blacks, as in night footage.
   s = pow(max(s - uGrade2.x, 0.0) / (1.0 - uGrade2.x), vec3(uGrade2.y));
-  vec2 v = (uv - 0.5) * vec2(uRes.x / uRes.y, 1.0);
+  vec2 v = (suv - 0.5) * vec2(uRes.x / uRes.y, 1.0);
   s *= 1.0 - uGrade.z * smoothstep(0.35, 1.15, length(v));
-  s *= 1.0 - uGrade2.z * smoothstep(0.5, 0.0, uv.y);
+  s *= 1.0 - uGrade2.z * smoothstep(0.5, 0.0, suv.y);
+  // Leaving the hero the camera pushes into the night: the frame goes dark from its edges in.
+  s *= 1.0 - uFade * (0.55 + 0.45 * smoothstep(0.15, 0.9, length(v)));
   float frame = floor(uGrade.y * 24.0);
   float n = hash(gl_FragCoord.xy + frame * 37.0) + hash(gl_FragCoord.xy * 1.37 + frame * 11.0) - 1.0;
   float sl = dot(s, vec3(0.333));
@@ -696,6 +765,15 @@ export function lensBox(l: NightLayout, h: Head, look: Look = LOOK): { x: number
 
 // ─────────────────────────────── Runtime ───────────────────────────────
 
+/** A head's reflection in the wet street: its mirror image under the street (CSS px), half as wide
+ *  as the head is long (a little more), and stretched towards the camera, longer the further below
+ *  the horizon the mirror image is (the rough water spreads it along the line of sight). */
+export function mirrorOf(l: NightLayout, h: Head, look: Look = LOOK): { x: number; y: number; w: number; h: number } {
+  const m = project(l, { x: h.x, y: -2 * l.eye - h.y, z: h.z });
+  const len = (look.head[0] * l.f) / h.z;
+  return { x: m.x, y: m.y, w: Math.max(2, len * look.streak[0]), h: Math.max(8, (m.y - l.hy) * look.streak[1]) };
+}
+
 export type NightStreetOptions = {
   canvas: HTMLCanvasElement;
   /** The frame the canvas fills (the hero) and the mark's slot in it. */
@@ -718,6 +796,17 @@ export type NightStreetOptions = {
   samples?: number;
   /** Called once if the scene cannot run here: no WebGL 2, or the GPU rejects its programs. */
   onFallback?: () => void;
+  /**
+   * The hero camera and the lamp's cue (hero-state.ts): a zoom about a point of the canvas (CSS px),
+   * a vertical lens shift, how much darker the picture is (0 to 1), and when the near lamp starts to
+   * come on (performance.now() ms, possibly ahead: the lamp stays off until then; NaN lets it come
+   * on when the hero is first drawn). The stills leave it out.
+   */
+  view?: () => { zoom: number; ox: number; oy: number; dy: number; lampAt: number; fade: number };
+  /** The air reacts to the pointer and to scrolling (off for the stills). */
+  interactive?: boolean;
+  /** Draw the first frame as soon as possible instead of at the first idle moment (the intro). */
+  eager?: boolean;
 };
 
 type GL = WebGL2RenderingContext;
@@ -948,7 +1037,8 @@ export function startNightStreet(o: NightStreetOptions): () => void {
   function resize(): boolean {
     const g = gl!;
     const r = R!;
-    const fr = o.frame.getBoundingClientRect();
+    // Relative to the canvas, which the scroll may move (with the mark's slot) for parallax.
+    const fr = o.canvas.getBoundingClientRect();
     const mr = o.mark.getBoundingClientRect();
     if (!fr.width || !fr.height || !mr.width) return false;
     const small = fr.width < 700;
@@ -957,6 +1047,7 @@ export function startNightStreet(o: NightStreetOptions): () => void {
     const mark = { x: mr.left - fr.left, y: mr.top - fr.top, w: mr.width, h: mr.height };
     layout = nightLayout({ w: fr.width, h: fr.height }, mark, o.barHeight?.() ?? 72, look, rectIn(o.words, fr));
     heads = headsOf(layout, look);
+    mirrors = heads.map((h) => mirrorOf(layout!, h, look));
     flakes = Math.min(maxFlakes, flakeCount(o.tier === 'low' ? 'medium' : o.tier, fr.width));
     // The fog at a third of the size (it is soft, and computing it is the costly part), whatever the
     // resolution does later.
@@ -1045,6 +1136,12 @@ export function startNightStreet(o: NightStreetOptions): () => void {
   // Levels: the near lamp, the far one and the snow, and the clock.
   let t = o.stillTime ?? 9.4;
   let onAt = -1;
+  // The heads' reflections in the wet street (CSS px): centre, half width, half length.
+  let mirrors: Array<{ x: number; y: number; w: number; h: number }> = [];
+  // Air moved by the visitor: the pointer (CSS px in the canvas, and how strongly, easing back to
+  // nothing when it stops) and the scroll (the camera's lift in metres, and its speed).
+  const air = { x: -1e4, y: -1e4, push: 0, want: 0, lift: 0, speed: 0, scroll: -1 };
+  const view = () => o.view?.() ?? { zoom: 1, ox: 0, oy: 0, dy: 0, lampAt: Number.NaN, fade: 0 };
 
   function draw(now: number) {
     const g = gl!;
@@ -1052,9 +1149,11 @@ export function startNightStreet(o: NightStreetOptions): () => void {
     const l = layout!;
     let near = 1;
     let snow = 1;
+    const v = view();
     if (moving()) {
-      // Until the loop starts (the intro, or the hero still off screen) the near lamp is off.
-      const s = onAt < 0 ? 0 : (now - onAt) / 1000;
+      // The intro holds the lamp off (lampAt -1) and then gives its cue; without an intro the lamp
+      // comes on when the hero is first drawn.
+      const s = Number.isNaN(v.lampAt) ? (onAt < 0 ? 0 : (now - onAt) / 1000) : (now - v.lampAt) / 1000;
       near = lampOn(s);
       snow = Math.min(1, Math.max(0, (s - 0.45) / 1.4));
     }
@@ -1091,6 +1190,15 @@ export function startNightStreet(o: NightStreetOptions): () => void {
       gk[i] = (h.far ? far * 0.55 : near) * h.power;
     });
     g.uniform3f(U(r.sky, 'uFrame'), sx, l.hy * sx, scaleOut);
+    g.uniform4f(U(r.sky, 'uStreet'), look.wet, l.f * sx, l.eye, l.cx * sx);
+    const mv = new Float32Array(16);
+    const mk = new Float32Array(8);
+    mirrors.forEach((m, i) => {
+      mv.set([m.x * sx, m.y * sx, m.w * sx, m.h * sx], i * 4);
+      mk.set([look.shine * heads[i]!.power, heads[i]!.far ? 1 : 0], i * 2);
+    });
+    g.uniform4fv(U(r.sky, 'uMirror'), mv);
+    g.uniform2fv(U(r.sky, 'uMirrorK'), mk);
     g.bindVertexArray(r.empty);
     g.drawArrays(g.TRIANGLES, 0, 3);
     // The posts.
@@ -1127,6 +1235,8 @@ export function startNightStreet(o: NightStreetOptions): () => void {
       g.uniform4f(U(r.snow, 'uSnow3'), l.eye, look.snowGain, look.gust, sx);
       g.uniform2f(U(r.snow, 'uFlake'), look.flake[0], look.flake[1]);
       g.uniform4f(U(r.snow, 'uLevel'), near, far, t, snow);
+      g.uniform4f(U(r.snow, 'uAir'), 0, -air.lift, 0, -air.speed);
+      g.uniform4f(U(r.snow, 'uPush'), air.x * sx, air.y * sx, air.push * look.push, (l.f * sx) / l.near.z);
       g.uniform3f(U(r.snow, 'uLamp'), look.lamp[0], look.lamp[1], look.lamp[2]);
       g.uniform3f(U(r.snow, 'uFrame'), sx, l.hy * sx, scaleOut);
       g.bindVertexArray(r.snowVao);
@@ -1148,6 +1258,8 @@ export function startNightStreet(o: NightStreetOptions): () => void {
     g.uniform4fv(U(r.final, 'uGlare'), gb);
     g.uniform1fv(U(r.final, 'uGlareK'), gk);
     g.uniform4f(U(r.final, 'uLampPx'), look.lamp[0], look.lamp[1], look.lamp[2], sx);
+    g.uniform4f(U(r.final, 'uView'), Math.max(1e-3, v.zoom), v.ox * sx, v.oy * sx, v.dy * sx);
+    g.uniform1f(U(r.final, 'uFade'), Math.min(1, Math.max(0, v.fade)));
     g.bindVertexArray(r.empty);
     g.drawArrays(g.TRIANGLES, 0, 3);
     g.bindVertexArray(null);
@@ -1157,7 +1269,6 @@ export function startNightStreet(o: NightStreetOptions): () => void {
   let last = 0;
   let inView = false;
   let ready = false;
-  const intro = () => document.documentElement.dataset.intro === 'play';
   const moving = () => !reduced;
 
   // Frames that keep arriving late (a weak or busy GPU) cost the page its smoothness: after a
@@ -1176,17 +1287,32 @@ export function startNightStreet(o: NightStreetOptions): () => void {
     targets();
   }
 
+  function stepAir(dt: number) {
+    if (!o.interactive) return;
+    // The pointer's push eases in while it moves and fades in about a second once it stops.
+    air.want = Math.max(0, air.want - dt * 0.9);
+    air.push += (air.want - air.push) * (1 - Math.exp(-dt * 6));
+    // A scroll lifts the camera (the hero's own height at most) and moves the air past the lens.
+    const y = Math.min(Math.max(window.scrollY, 0), o.frame.offsetHeight || 1e4);
+    if (air.scroll < 0) air.scroll = y;
+    const dy = y - air.scroll;
+    air.scroll = y;
+    air.lift = y * look.lift;
+    const speed = dt > 0 ? (dy * look.lift) / dt : 0;
+    air.speed += (speed - air.speed) * (1 - Math.exp(-dt * 8));
+  }
+
   function frame(now: number) {
     raf = 0;
     if (disposed || lost || !ready) return;
     const ms = now - last;
     last = now;
-    if (!intro()) {
-      if (onAt < 0) onAt = now;
-      t += Math.min(ms / 1000, 1 / 20);
-      adapt(ms);
-      draw(now);
-    }
+    if (onAt < 0) onAt = now;
+    const dt = Math.min(ms / 1000, 1 / 20);
+    t += dt;
+    stepAir(dt);
+    adapt(ms);
+    draw(now);
     raf = requestAnimationFrame(frame);
   }
 
@@ -1231,7 +1357,7 @@ export function startNightStreet(o: NightStreetOptions): () => void {
   let idle = 0;
   const schedule = () => {
     if (pending || idle) return;
-    if (!ready && typeof requestIdleCallback === 'function') {
+    if (!ready && !o.eager && typeof requestIdleCallback === 'function') {
       idle = requestIdleCallback(
         () => {
           idle = 0;
@@ -1257,6 +1383,14 @@ export function startNightStreet(o: NightStreetOptions): () => void {
   io.observe(o.frame);
   const onVisibility = () => sync();
   document.addEventListener('visibilitychange', onVisibility);
+  const onPointer = (e: PointerEvent) => {
+    if (!o.interactive || reduced) return;
+    const r = o.canvas.getBoundingClientRect();
+    air.x = e.clientX - r.left;
+    air.y = e.clientY - r.top;
+    air.want = 1;
+  };
+  if (o.interactive) window.addEventListener('pointermove', onPointer, { passive: true });
   const offReduced = o.onReducedChange((r) => {
     reduced = r;
     if (ready && !lost) draw(performance.now());
@@ -1288,6 +1422,7 @@ export function startNightStreet(o: NightStreetOptions): () => void {
     io.disconnect();
     mo.disconnect();
     document.removeEventListener('visibilitychange', onVisibility);
+    window.removeEventListener('pointermove', onPointer);
     offReduced();
     o.canvas.removeEventListener('webglcontextlost', onLost);
     o.canvas.removeEventListener('webglcontextrestored', onRestored);

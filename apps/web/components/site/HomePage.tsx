@@ -14,6 +14,7 @@ import { MarkArt } from './MarkArt';
 import { Emph, Words } from './Emph';
 import { StudioLight } from './StudioLight';
 import { NightStreet } from './NightStreet';
+import { HeroScroll } from './HeroScroll';
 import { ControlPoster, FloraPoster } from './ShowcasePosters';
 
 const usd = (n: number) => `$${n}`;
@@ -38,6 +39,7 @@ export function HomePage({ lang }: { lang: Lang }) {
       <SignatureStage skipLabel={c.intro.skip} introLabel={c.intro.label} />
       <SiteNav copy={c.nav} anchors={a} home={home} cta={c.identity.ctas.find((x) => x.num === '04')?.label} />
       <Reveal />
+      <HeroScroll />
 
       <main id="contenido" className="site-main" tabIndex={-1}>
         {/* 02 IDENTITY */}

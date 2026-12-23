@@ -7,6 +7,7 @@ evaluar cada tecnología según la necesidad real y no instalar dependencias de 
 
 - `next`, `react`, `react-dom`, `three`, `zod`, `uqr` y `server-only`;
 - `@electric-sql/pglite` y `pg`;
+- `gsap` (con ScrollTrigger), solo en las páginas públicas (D-25);
 - nada más.
 
 ## Resumen de la evaluación
@@ -17,7 +18,8 @@ evaluar cada tecnología según la necesidad real y no instalar dependencias de 
 | Three.js, WebGL, GLSL | Adoptadas | D-07 |
 | React Three Fiber, Drei | No por ahora | D-07 |
 | WebGPU | No por ahora; reevaluar | D-07 |
-| GSAP, ScrollTrigger, Motion | No: motor propio | D-08 |
+| GSAP, ScrollTrigger | Adoptadas en las páginas públicas, por indicación del propietario | D-25 |
+| Motion, Lenis, ScrollSmoother | No | D-08, D-25 |
 | Rive, Lottie | Sin uso hasta tener piezas animadas propias | D-08 |
 | Blender, GLTF/GLB | Fuera de este alcance: el isotipo es procedimental; el flujo GLB se planifica para los configuradores | D-09 |
 | PostgreSQL, Supabase | PostgreSQL adoptado; Supabase como alojamiento posible, no como SDK | D-04 |
@@ -121,6 +123,9 @@ uniforme en navegadores móviles; se reevaluará con `WebGPURenderer` de three.
 
 <a id="d-08"></a>
 ## D-08 · Motor de movimiento propio, sin GSAP, ScrollTrigger ni Motion
+
+> Revisada en D-25: GSAP y ScrollTrigger se usan ahora en las páginas públicas. El motor propio
+> sigue dando las curvas, los resortes, las preferencias y los niveles de calidad.
 
 Lo que hace falta es acotado:
 
@@ -302,3 +307,39 @@ entera en cada fotograma. La espera la lleva el componente (`MaterialSpecimen`),
 cambió nada en la medición.
 
 En Safari y Firefox no se ha comprobado qué propiedades mueve el compositor.
+
+<a id="d-25"></a>
+## D-25 · GSAP y ScrollTrigger en las páginas públicas
+
+El 23 de diciembre de 2026 el propietario pidió una narrativa de *scroll* cinematográfica y escribió:
+«Utiliza GSAP ScrollTrigger, Three.js, React Three Fiber y shaders personalizados cuando sean
+necesarios y compatibles con nuestra arquitectura». Esa indicación es la autorización que el
+CLAUDE.md exige para una dependencia nueva.
+
+Qué se adopta:
+
+- `gsap` 3.15.1, versión fija, con su complemento ScrollTrigger. Pesa unos 118 KB sin comprimir y no
+  usa `eval` ni `new Function`, así que la CSP no cambia.
+- Se carga bajo demanda (`components/site/cinema/gsap.ts`): nunca antes de la primera pintura, y
+  solo en las páginas que lo usan.
+- Las curvas de SIGNATURE se registran como *eases* de GSAP (`shv.glide`, `shv.precise`,
+  `shv.enter`, `shv.exit` y `shv.seam`). Siguen saliendo de `packages/motion-engine`.
+
+Qué no se adopta:
+
+- React Three Fiber: las escenas siguen siendo imperativas (D-07). Un reconciliador más no aporta
+  nada a escenas que ya controlan su propio bucle y su pausa fuera de pantalla.
+- Lenis y ScrollSmoother: el *scroll* es el del navegador. Ninguna escena lo secuestra ni lo
+  suaviza.
+- Los *pins* de ScrollTrigger: las escenas fijas usan `position: sticky`. Así no hay saltos cuando
+  las secciones se maquetan después de la carga (D-23), ni un `position: fixed` dentro de una sección
+  con contención.
+
+Licencia: la «Standard No Charge License» de GSAP (https://gsap.com/standard-license) permite usarlo
+gratis en sitios comerciales. Excluye los productos que compiten con los creadores visuales de
+sitios web. Por eso GSAP no se usa en el editor de páginas de SHINOVARE Control.
+
+Con `prefers-reduced-motion` (o la preferencia guardada en el pie), ninguna escena de GSAP se
+construye. Si la preferencia cambia con la página abierta, se deshacen todas y la página vuelve a su
+estado final.
+

@@ -176,79 +176,83 @@ html[data-motion='reduced'] [data-reveal] {
 .site-stage[data-ready] {
   opacity: 1;
 }
-html[data-intro='play'] .site-stage {
-  z-index: 2001;
+/* ───────────── 01 GENESIS — the intro, shot in the hero itself ───────────── */
+/* No curtain: the words are on the page from the first paint, dim, as if waiting for the lamp
+   (hero-intro.ts lights them at its cue with [data-intro-words]); the bar fades in with them. The
+   page scrolls and takes input all along, and any input ends the intro (SignatureStage.tsx). Under
+   the hero the skip control and the intro's progress stay at hand. */
+html[data-intro='play']:not([data-intro-words]) :is(.site-hero__copy > *, .site-hero__scroll) {
+  opacity: 0.07;
+  transform: translate3d(0, 14px, 0);
 }
-
-/* ───────────── 01 GENESIS — intro overlay ───────────── */
+html[data-intro='play'] .site-nav {
+  opacity: 0;
+}
+/* The mark gathers from points of light in its slot: its photograph waits for the end. */
+html[data-intro='play'] .site-hero__poster {
+  opacity: 0;
+}
+html[data-intro-words] :is(.site-hero__copy > *, .site-hero__scroll) {
+  transition:
+    opacity 1300ms var(--shv-curve-glide) var(--intro-d, 0ms),
+    transform 1300ms var(--shv-curve-glide) var(--intro-d, 0ms);
+}
+html[data-intro-words] .site-hero__copy > :nth-child(2) { --intro-d: 120ms; }
+html[data-intro-words] .site-hero__copy > :nth-child(3) { --intro-d: 260ms; }
+html[data-intro-words] .site-hero__copy > :nth-child(4) { --intro-d: 360ms; }
+html[data-intro-words] .site-hero__copy > :nth-child(5) { --intro-d: 460ms; }
+html[data-intro-words] .site-hero__scroll { --intro-d: 700ms; }
+html[data-intro-words] .site-nav {
+  transition:
+    opacity 900ms var(--shv-curve-glide),
+    background-color 400ms var(--shv-curve-glide),
+    border-color 400ms var(--shv-curve-glide),
+    backdrop-filter 400ms;
+}
 .site-intro {
   position: fixed;
-  inset: 0;
-  z-index: 2000;
-  background: radial-gradient(120% 90% at 50% 45%, #0b0d11 0%, var(--shv-obsidian-950) 70%);
+  inset: auto 0 0 0;
+  z-index: 110;
   display: none;
+  padding: 0 var(--site-pad) clamp(16px, 4vh, 36px);
+  pointer-events: none;
 }
-html[data-intro='play'] .site-intro,
-html[data-intro='leaving'] .site-intro {
+html[data-intro='play'] .site-intro {
   display: block;
+  animation: shv-intro-bar 600ms var(--shv-curve-glide) both;
 }
-html[data-intro='leaving'] .site-intro {
-  opacity: 0;
-  transition: opacity 1100ms var(--shv-curve-glide);
-  pointer-events: none;
+/* On phones and small tablets the words reach the bottom of the screen: the control waits at the
+   top, where the bar (hidden until the intro ends) will be. */
+@media (max-width: 900px) {
+  .site-intro {
+    inset: 0 0 auto 0;
+    height: var(--nav-h);
+    padding: 0 var(--site-pad);
+  }
+  .site-intro__bar {
+    height: 100%;
+  }
 }
-html[data-intro='play'] body {
-  overflow: hidden;
-}
-.site-intro__ui {
-  position: absolute;
-  inset: 0;
-  z-index: 2002;
-  display: grid;
-  grid-template-rows: 1fr auto;
-  padding: calc(var(--nav-h) + 16px) var(--site-pad) clamp(24px, 5vh, 48px);
-  pointer-events: none;
-}
-.site-intro__word {
-  align-self: end;
-  justify-self: center;
-  margin: 0 0 clamp(24px, 9vh, 96px);
-  font-family: var(--shv-font-display);
-  font-weight: 500;
-  font-size: clamp(0.95rem, 1.8vw, 1.25rem);
-  letter-spacing: 0.62em;
-  text-indent: 0.62em;
-  font-variation-settings: 'wdth' 125;
-  color: var(--shv-platinum-100);
-  opacity: 0;
-  animation: shv-intro-word 1400ms var(--shv-curve-glide) 2100ms forwards;
-}
-@keyframes shv-intro-word {
+@keyframes shv-intro-bar {
   from {
     opacity: 0;
-    letter-spacing: 1.1em;
-    filter: blur(6px);
-  }
-  to {
-    opacity: 1;
-    letter-spacing: 0.62em;
-    filter: blur(0);
   }
 }
 .site-intro__bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 16px;
+}
+.site-intro__bar > .shv-btn {
   pointer-events: auto;
 }
 .site-intro__progress {
-  flex: 1;
+  flex: 0 1 160px;
   height: 1px;
   background: var(--line);
   position: relative;
   overflow: hidden;
-  max-width: 280px;
 }
 .site-intro__progress::after {
   content: '';

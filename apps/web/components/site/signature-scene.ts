@@ -17,12 +17,17 @@ import {
   SPRINGS,
   type PerformanceTier,
 } from '@shinovare/motion-engine';
+import { hero, INTRO, onHero } from './hero-state';
 
 /**
  * The SHINOVARE mark as one persistent WebGL scene behind the page. The mark does not live in a
  * box: it follows DOM "slots" ([data-mark-slot]) so it sits exactly where the SVG fallback is,
- * scrolls with the content, forms from particles in the intro and separates along its seam in
- * the closing scene. Rendering stops whenever no slot is on screen.
+ * scrolls with the content, gathers from points of light in the intro and separates along its seam
+ * in the closing scene. Rendering stops whenever no slot is on screen.
+ *
+ * In the hero it is part of one shot with the night street (hero-state.ts): the same camera zoom
+ * about its centre, the same lens shift, and the light of the same lamp. In the intro it gathers in
+ * its own slot, in the dark, and its metal comes up with the lamp's flicker.
  *
  * The mark turns toward the pointer, and the studio light that the metal reflects turns with it
  * (ENV_FOLLOW): the faces keep the softbox of the photograph whichever way the mark faces, while
@@ -33,8 +38,8 @@ import {
  * only when the page scrolls or resizes, to keep the mark in its slot.
  */
 export interface SceneController {
-  playIntro(ms: number): Promise<void>;
-  skipIntro(): void;
+  /** Readies the points the mark gathers from; the intro's clock is hero-state's `introAt`. */
+  prepareIntro(): void;
   dispose(): void;
 }
 
@@ -94,15 +99,11 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
   scene.add(pivot);
 
 
-  const particleCount = opts.tier === 'high' ? 16000 : 9000;
   let formation: ReturnType<typeof createFormation> | null = null;
 
   // ── State ───────────────────────────────────────────────
   const rotX = new Spring(0, SPRINGS.gentle);
   const rotY = new Spring(0, SPRINGS.gentle);
-  const placeX = new Spring(0, SPRINGS.heavy);
-  const placeY = new Spring(0, SPRINGS.heavy);
-  const placeS = new Spring(1, SPRINGS.heavy);
   const glow = new Spring(0.35, SPRINGS.snappy);
   const separation = new Spring(0, SPRINGS.gentle);
   const envTilt = new Spring(0, SPRINGS.gentle);
@@ -113,11 +114,7 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
   const heroSlot = document.querySelector<HTMLElement>('[data-mark-slot="hero"]');
   const evoSlot = document.querySelector<HTMLElement>('[data-mark-slot="evolution"]');
   const evoSection = document.querySelector<HTMLElement>('[data-evolution]');
-  let intro: { start: number; ms: number; done: () => void } | null = null; // start < 0: not drawn yet
-  let introExit = 0; // seconds since intro ended (for the glide to the hero slot)
-  let introPlayed = false; // after the intro the mark dims to the night as it glides to the hero
   let visibleFrames = 0;
-  let placedOnce = false;
   let disposed = false;
   let evoActive = false; // the closing section is on screen: its scroll drives the mark
   let compiling = 0; // shader programs still compiling; the loop waits for them
@@ -166,12 +163,11 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
 
   const offMotion = onDocumentMotionChange((r) => {
     reduced = r;
-    if (r && intro) {
-      const done = intro.done;
-      intro = null;
-      introExit = 2;
-      done();
-    }
+    restFrames = 0;
+    wake();
+  });
+  // The intro and the scroll direct the hero's camera and light: each change is a frame to draw.
+  const offHero = onHero(() => {
     restFrames = 0;
     wake();
   });
@@ -198,27 +194,29 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
     let inHero = false;
     let particleOpacity = 0;
     let meshOpacity = 1;
+    // Seconds into the intro, or -1 when none is running (hero-intro.ts keeps the clock).
+    // Before the intro's clock starts (the lamp waits at +Infinity) the shot holds on its first frame.
+    const waiting = hero.lampAt === Number.POSITIVE_INFINITY;
+    const introT = !formation || reduced ? -1 : waiting ? 0 : !Number.isNaN(hero.introAt) ? (performance.now() - hero.introAt) / 1000 : -1;
 
-    if (intro) {
-      if (intro.start < 0) intro.start = performance.now();
-      const k = clamp((performance.now() - intro.start) / intro.ms, 0, 1);
-      const h = visibleHeight();
-      const size = Math.min(vh * 0.42, window.innerWidth * 0.5);
-      target = { x: 0, y: 0.04 * h, s: ((size / vh) * h) / MARK_HEIGHT };
-      const formP = easeInOutCubic(clamp(k / 0.62, 0, 1));
-      particleOpacity = smoothstep(0, 0.06, k) * (1 - smoothstep(0.56, 0.72, k));
-      meshOpacity = smoothstep(0.5, 0.68, k);
-      formation?.update(formP, t, particleOpacity);
-      glow.set(0.35 + smoothstep(0.55, 0.7, k) * 1.2 * (1 - smoothstep(0.75, 0.95, k)));
-      rotY.set(Math.sin(t * 0.5) * 0.25 + (1 - k) * 0.8);
-      if (k >= 1) {
-        const done = intro.done;
-        intro = null;
-        introExit = 0;
-        done();
+    if (introT >= 0 && formation) {
+      // The mark gathers in its own slot, in the dark: points of light first, then the metal as the
+      // lamp comes on (INTRO.lampAt), with a flash along the seam when the last points arrive.
+      const slot = slotPlacement(heroSlot);
+      if (slot) {
+        target = slot;
+        inHero = true;
       }
+      const formed = INTRO.formed;
+      const formP = easeInOutCubic(clamp(introT / formed, 0, 1));
+      particleOpacity = smoothstep(0, 0.3, introT) * (1 - smoothstep(formed - 0.25, formed + 0.45, introT));
+      meshOpacity = smoothstep(formed - 0.45, formed + 0.25, introT);
+      formation.update(formP, t, particleOpacity);
+      glow.set(0.35 + smoothstep(formed - 0.2, formed + 0.1, introT) * 1.2 * (1 - smoothstep(formed + 0.3, formed + 1.1, introT)));
+      rotY.set(Math.sin(t * 0.5) * 0.2 + (1 - formP) * 0.8);
+      rotX.set(0);
+      separation.set(0);
     } else {
-      introExit += dt;
       const evo = slotPlacement(evoSlot);
       const hero = slotPlacement(heroSlot);
       if (hero?.visible) {
@@ -242,8 +240,13 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
       }
     }
 
-    const dim = introPlayed && !reduced ? smoothstep(0, 1.2, introExit) : 1;
-    scene.environmentIntensity = inHero ? 1 + (HERO_LIGHT - 1) * dim : 1;
+    // In the hero the metal is lit by the street's lamp: while the intro directs it, by its flicker.
+    const lamp = Number.isNaN(hero.lampAt) || reduced ? 1 : 0.06 + 0.94 * hero.lamp;
+    scene.environmentIntensity = inHero ? HERO_LIGHT * lamp : 1;
+    // The hero camera (hero-state.ts): a zoom about the mark's centre and a lens shift.
+    if (inHero && target) {
+      target = { x: target.x, y: target.y - (hero.dy / vh) * visibleHeight(), s: target.s * hero.zoom };
+    }
     if (!target) {
       pivot.visible = false;
       visibleFrames++;
@@ -253,29 +256,15 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
     visibleFrames = 0;
     pivot.visible = true;
 
-    if (!placedOnce) {
-      placeX.jump(target.x);
-      placeY.jump(target.y);
-      placeS.jump(target.s);
-      placedOnce = true;
-    } else {
-      placeX.set(target.x);
-      placeY.set(target.y);
-      placeS.set(target.s);
-    }
-    // While gliding out of the intro use springs; afterwards track the slot tightly so the
-    // mark scrolls with the page without lag.
-    const gliding = !reduced && (intro !== null || introExit < 1.4);
-    for (const s of [placeX, placeY, placeS]) {
-      if (gliding) s.step(dt);
-      else s.jump(s.target);
-    }
-    pivot.position.set(placeX.value, placeY.value, 0);
-    pivot.scale.setScalar(placeS.value);
+    // The mark tracks its slot exactly, so it scrolls with the page without lag.
+    pivot.position.set(target.x, target.y, 0);
+    pivot.scale.setScalar(target.s);
 
-    if (!intro && !evoActive) {
-      rotY.set(reduced ? 0 : pointer.x * 0.42 + Math.sin(t * 0.35) * 0.14);
-      rotX.set(reduced ? 0 : pointer.y * 0.14 + Math.sin(t * 0.27) * 0.05);
+    if (introT < 0 && !evoActive) {
+      // Leaving the hero (hero.exit) the mark turns away a little, as the camera pushes past it.
+      const away = inHero ? hero.exit : 0;
+      rotY.set(reduced ? 0 : pointer.x * 0.42 + Math.sin(t * 0.35) * 0.14 + away * 0.85);
+      rotX.set(reduced ? 0 : pointer.y * 0.14 + Math.sin(t * 0.27) * 0.05 - away * 0.18);
     }
     // The studio's tilt offsets part of the mark's own tilt, so the face stays chrome while the
     // pointer is low on the page (over the actions) instead of turning to gunmetal. Its turn follows
@@ -285,15 +274,15 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
       if (reduced) s.jump(s.target);
       else s.step(dt);
     }
-    const awayX = Math.atan2(placeX.value, CAMERA_Z) - Math.atan2(PHOTO_PIVOT.x, CAMERA_Z);
-    const awayY = Math.atan2(placeY.value, CAMERA_Z) - Math.atan2(PHOTO_PIVOT.y, CAMERA_Z);
+    const awayX = Math.atan2(target.x, CAMERA_Z) - Math.atan2(PHOTO_PIVOT.x, CAMERA_Z);
+    const awayY = Math.atan2(target.y, CAMERA_Z) - Math.atan2(PHOTO_PIVOT.y, CAMERA_Z);
     scene.environmentRotation.set(envTilt.value - awayY, ENV_YAW + rotY.value * ENV_FOLLOW + awayX, 0);
     spin.rotation.set(rotX.value, rotY.value, 0);
     mark.setSeparation(Math.max(0, separation.value));
     (mark.seam.material as THREE.MeshBasicMaterial).opacity = clamp(glow.value, 0, 1.6) * meshOpacity * 0.6;
     setOpacity(meshOpacity, particleOpacity);
     // At rest nothing changes between frames: draw two more, then wait for a scroll or resize.
-    if (reduced && !intro && ++restFrames > 2) stage.stop();
+    if (reduced && ++restFrames > 2) stage.stop();
   }
 
   function wake() {
@@ -339,32 +328,22 @@ export function createSignatureScene(canvas: HTMLCanvasElement, opts: { tier: Pe
   if (evoSection) io.observe(evoSection);
 
   return {
-    playIntro(ms: number) {
-      return new Promise<void>((resolve) => {
-        if (!formation) {
-          formation = createFormation(isotipoParticleTargets(particleCount, 0.36), { size: 34, spread: 6 });
-          mark.group.add(formation.points);
-        }
-        formation.points.visible = true;
-        placedOnce = false;
-        introPlayed = true;
-        intro = { start: -1, ms, done: resolve };
-        warm(formation.points);
-      });
-    },
-    skipIntro() {
-      if (intro) {
-        const done = intro.done;
-        intro = null;
-        introExit = 0;
-        done();
-      }
-      wake();
+    prepareIntro() {
+      if (formation) return;
+      // As many points as the slot's size calls for: a small mark of 16,000 points is a blur of light.
+      const slot = slotPlacement(heroSlot);
+      const k = clamp((slot?.s ?? 0.5) / 0.94, 0.25, 1);
+      const count = Math.round((opts.tier === 'high' ? 16000 : 9000) * Math.max(0.3, k ** 1.2));
+      formation = createFormation(isotipoParticleTargets(count, 0.36), { size: 34 * Math.max(0.6, Math.sqrt(k)), spread: 6 });
+      formation.points.visible = true;
+      mark.group.add(formation.points);
+      warm(formation.points);
     },
     dispose() {
       disposed = true;
       io.disconnect();
       offMotion();
+      offHero();
       window.removeEventListener('pointermove', onPointer);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
