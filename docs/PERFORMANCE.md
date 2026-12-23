@@ -12,6 +12,76 @@ se midió, cómo, y lo que todavía no se ha medido.
 | CLS (desplazamiento de diseño) | ≤ 0.1 |
 | Animación | cerca de 60 FPS en dispositivos compatibles |
 
+## Medición de laboratorio del 2026-12-23 · rediseño «Estudio de materiales»
+
+Tanda posterior al rediseño: la marca del hero, sus dos piezas, las muestras de material y las
+portadas del Lab pasan de dibujos SVG a fotografías renderizadas con el motor 3D, y el hero gana el
+suelo de espejo con su reflejo.
+
+- **Herramienta y entorno:** los mismos que en la medición del 2026-12-12 (más abajo).
+- **Datos crudos:** [`evidence/performance/performance-2026-12-23.json`](../evidence/performance/performance-2026-12-23.json).
+  La primera tanda del rediseño, antes de los ajustes de carga que se explican abajo, está en
+  [`performance-2026-12-23-first.json`](../evidence/performance/performance-2026-12-23-first.json).
+- **Código medido:** commit `def9fc7`.
+
+| Perfil | Página | LCP | CLS | INP (lab) | TBT | FPS al desplazar | Fotograma p95 |
+|---|---|---|---|---|---|---|---|
+| Escritorio | Inicio | 204 ms | 0 | 72 ms | 34 ms | 59.9 | 16.7 ms |
+| Escritorio | Inicio · 3D forzado (`?quality=high`) | 212 ms | 0 | 80 ms | 2 134 ms | 59.9 | 50.0 ms |
+| Escritorio | Atelier Flora | 236 ms | 0 | 64 ms | 0 ms | 59.9 | 16.7 ms |
+| Escritorio | SIGNATURE | 212 ms | 0 | 32 ms | 59 ms | 59.9 | 16.7 ms |
+| Escritorio | Experience Lab | 184 ms | 0 | — | 0 ms | 59.9 | 16.7 ms |
+| Escritorio | Lab · Brote | 168 ms | 0 | 48 ms | 16 ms | 59.9 | 16.8 ms |
+| Escritorio | Brote · 3D forzado | 176 ms | 0 | 1 128 ms | 8 303 ms | 2.3 | 466.7 ms |
+| Escritorio | Control · acceso | 224 ms | 0 | 16 ms | 23 ms | 59.9 | 16.7 ms |
+| Teléfono | Inicio | 968 ms | 0 | 72 ms | 369 ms | 59.9 | 16.7 ms |
+| Teléfono | Inicio · 3D forzado | 948 ms | 0 | 80 ms | 2 797 ms | 12.0 | 100.1 ms |
+| Teléfono | Atelier Flora | 1 012 ms | 0.025 | 104 ms | 375 ms | 59.9 | 16.8 ms |
+| Teléfono | SIGNATURE | 1 092 ms | 0.012 | 56 ms | 484 ms | 59.9 | 16.7 ms |
+| Teléfono | Experience Lab | 796 ms | 0 | — | 253 ms | 59.9 | 16.7 ms |
+| Teléfono | Lab · Brote | 812 ms | 0.002 | 112 ms | 357 ms | 59.9 | 33.4 ms |
+| Teléfono | Brote · 3D forzado | 820 ms | 0.002 | 1 216 ms | 9 451 ms | 59.9 | 7 249.7 ms |
+| Teléfono | Control · acceso | 772 ms | 0.03 | 32 ms | 148 ms | 59.9 | 16.7 ms |
+
+**Lectura:**
+
+- **Todas las páginas cumplen LCP, CLS e INP.** Las únicas filas fuera de objetivo son las de Brote
+  con el 3D forzado, como en la tanda anterior: ese peor caso no cambió con el rediseño.
+- **El elemento principal de la portada es ahora la fotografía del hero**, no el texto. En la
+  primera tanda, en el teléfono, llegó a los **2 268 ms**: este Chromium elige la primera versión
+  con al menos tantos píxeles como pide la pantalla, y en una de densidad 2,6 eso era la de 1 280 px
+  (93 KB). En el perfil de teléfono, a 1,6 Mbps, compartía la línea con una fuente de 88 KB y unos
+  200 KB de JavaScript. Dos ajustes:
+  - hasta 900 px de ancho, `<picture>` ofrece como mucho la versión de 760 px, el doble de los
+    píxeles de la foto en pantalla;
+  - al guardar las fotos con transparencia se borra la cola invisible de sus degradados (alfa 1 o 2
+    de 255), un 10 % del archivo.
+
+  La foto que recibe el teléfono pesa ahora 33 KB, y el LCP baja a **968 ms**. Antes del rediseño,
+  con el texto como elemento principal, era de 804 ms.
+- **Experience Lab en escritorio: 184 ms.** En la primera tanda del rediseño llegó a 1 136 ms (antes
+  del rediseño, con el título como elemento principal, 100 ms). Las tarjetas entran cuando los
+  scripts marcan que están en pantalla, y hasta entonces son invisibles. Con fotografías, la primera
+  foto pasó a ser el elemento principal y esperaba a esa entrada. En ventanas de más de 1 100 px, la
+  primera fila llega ahora con la página. En el teléfono se mantiene la entrada: allí las tarjetas
+  empiezan debajo del texto inicial. Una tanda intermedia, con la primera fila sin entrada en todos
+  los anchos, dio en el teléfono CLS 0,017 (el cambio de fuente desplazaba la primera tarjeta) y un
+  LCP 190 ms más tarde
+  ([`performance-2026-12-23-eager.json`](../evidence/performance/performance-2026-12-23-eager.json)).
+- **El 3D forzado en el teléfono baja de 30 a 12 FPS.** Es el peor caso: la GPU por software
+  calcula cada píxel en la CPU, que además va cuatro veces más lenta. La S del hero ocupa ahora el
+  86 % de su hueco en lugar del 62 %, casi el doble de píxeles, y se dibuja otra vez reflejada. El
+  reflejo descarta antes de iluminarlos los fragmentos que quedarían por debajo de medio nivel
+  de 255. Con ese cambio, la cifra pasó de 10 FPS en la primera tanda a 12 en esta, aunque la
+  variación entre tandas también cuenta. La portada no ejecuta el 3D con WebGL por software
+  ([DECISIONS.md](DECISIONS.md#d-15)).
+- **Con una GPU real no se ha medido:** PENDIENTE DE PRUEBAS. En un teléfono de gama baja, la S más
+  grande y su reflejo cuestan más que antes; el limitador de densidad de píxeles de `createStage`
+  reduce la resolución si los fotogramas tardan.
+- **Brote con el 3D forzado en el teléfono** da una mediana de 59,9 FPS con un fotograma p95 de
+  7,2 s: pocos fotogramas, separados por bloqueos de varios segundos. Esa mediana no indica
+  fluidez. En la tanda anterior, la misma página dio 2,4 FPS.
+
 ## Medición de laboratorio del 2026-12-22 · Brote en 3D
 
 Tanda posterior al vaso y la botella en 3D de Brote (`/lab/beverage`). El script mide ahora esa
@@ -192,7 +262,8 @@ Tiene estado **PENDIENTE DE PRUEBAS**:
 - **GPU reales.** Las filas «3D forzado» miden el peor caso (3D en CPU). El comportamiento con una
   GPU de verdad no se ha medido aquí.
 - **Dispositivos físicos** (iPhone, Android de gama media o baja) ni Safari o Firefox.
-- **Datos de campo de usuarios reales** (CrUX o RUM): no hay despliegue público.
+- **Datos de campo de usuarios reales** (CrUX o RUM): no se recogen. El sitio no tiene instalada
+  ninguna medición de usuarios reales.
 - **INP real.** El INP de laboratorio sale de interacciones guionizadas (clics y teclas) medidas
   con Event Timing. El INP real depende de lo que hagan las personas.
 
@@ -206,10 +277,10 @@ Cada técnica de la sección 17 de la directiva, con su estado:
 | Niveles de detalle adaptativos | IMPLEMENTADO Y PROBADO: tres niveles, partículas 9 000 / 16 000 y densidad de píxeles 1–2 con ajuste en marcha ([MOTION-ENGINE.md](MOTION-ENGINE.md)) |
 | Pausa fuera de pantalla de las animaciones CSS | IMPLEMENTADO Y PROBADO: regiones `[data-play]`; una prueba E2E comprueba que el póster se detiene al salir de pantalla y sigue al volver |
 | Pausa fuera de pantalla del 3D | IMPLEMENTADO, PENDIENTE DE PRUEBAS: `IntersectionObserver` y `visibilitychange`, sin prueba automática propia |
-| Alternativa sin WebGL | IMPLEMENTADO Y PROBADO: isotipo estático |
+| Alternativa sin WebGL | IMPLEMENTADO Y PROBADO: fotografías de la marca renderizadas con el propio motor; una prueba E2E comprueba que la del hero carga y se ve |
 | Movimiento reducido | IMPLEMENTADO Y PROBADO (E2E) |
 | Texturas comprimidas | No aplica todavía: no se cargan texturas; se generan en tiempo de ejecución. KTX2 está planificado para los configuradores con modelos GLB |
-| Imágenes WebP/AVIF | Las ilustraciones son SVG o CSS. Las fotos subidas se aceptan en WebP/AVIF/JPEG/PNG y se sirven tal cual; convertirlas o redimensionarlas está PLANIFICADO |
+| Imágenes WebP/AVIF | IMPLEMENTADO Y PROBADO en las fotografías del sitio (marca, materiales y portadas del Lab): WebP en dos a cuatro anchuras con `srcset`, `sizes` y dimensiones fijas. En pantallas de hasta 900 px, la foto del hero llega como mucho al doble de sus píxeles (`<picture>`). Las fotos subidas en Control se aceptan en WebP/AVIF/JPEG/PNG y se sirven tal cual; convertirlas o redimensionarlas está PLANIFICADO |
 | Navegación accesible | IMPLEMENTADO Y PROBADO (axe-core y teclado) |
 | Pantallas pequeñas y grandes | IMPLEMENTADO Y PROBADO: escritorio de 1440×900 y Pixel 7 (412 px), sin desplazamiento lateral |
 
