@@ -6,6 +6,7 @@ import type { Lang } from '@/lib/content/site';
 import { CASES, DEFAULT_WATCH, DIALS, LUXURY_COPY, PARTS, STRAPS, SWATCH, parseWatch, watchPrice, watchQuery, watchReference, type PartId, type WatchConfig } from '@/lib/lab/luxury';
 import { replaceQuery, useMotionReduced } from '../client';
 import { copyCurrentLink, useLabScene, useOrbit } from '../useLabScene';
+import { LightControl } from '../LightControl';
 import './luxury.css';
 
 /**
@@ -18,6 +19,7 @@ export function LuxuryExperience({ lang }: { lang: Lang }) {
   const reduced = useMotionReduced();
   const [config, setConfigState] = useState<WatchConfig>(DEFAULT_WATCH);
   const [explode, setExplode] = useState(0);
+  const [light, setLight] = useState(0);
   const [selected, setSelected] = useState<PartId | null>(null);
   const [poster, setPoster] = useState<'assembled' | 'exploded' | null>(null);
   const [status, setStatus] = useState('');
@@ -70,6 +72,7 @@ export function LuxuryExperience({ lang }: { lang: Lang }) {
   }, [mode, reduced]);
 
   useEffect(() => sceneRef.current?.setExplode(explode), [explode, mode, sceneRef]);
+  useEffect(() => sceneRef.current?.setLight(light), [light, mode, sceneRef]);
   useEffect(() => sceneRef.current?.setConfig(config), [config, mode, sceneRef]);
   useEffect(() => sceneRef.current?.setReduced(reduced), [reduced, mode, sceneRef]);
   useEffect(() => {
@@ -227,6 +230,7 @@ export function LuxuryExperience({ lang }: { lang: Lang }) {
               options={STRAPS.map((v) => ({ value: v, label: <><i className="lab-dot" style={{ background: SWATCH.strap[v] }} />{t.straps[v]}</> }))}
             />
           </div>
+          {mode === '3d' ? <LightControl lang={lang} value={light} onChange={setLight} onSweep={() => sceneRef.current?.sweepLight()} reduced={reduced} /> : null}
 
           <div className="lab-total lux__total">
             <div>

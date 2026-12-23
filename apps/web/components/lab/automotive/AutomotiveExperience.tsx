@@ -25,6 +25,7 @@ import {
 } from '@/lib/lab/automotive';
 import { replaceQuery, useMotionReduced } from '../client';
 import { copyCurrentLink, useLabScene, useOrbit } from '../useLabScene';
+import { LightControl } from '../LightControl';
 import './automotive.css';
 
 /**
@@ -38,6 +39,7 @@ export function AutomotiveExperience({ lang }: { lang: Lang }) {
   const [config, setConfigState] = useState<CarConfig>(DEFAULT_CAR);
   const [view, setViewState] = useState<ViewId>('front');
   const [poster, setPoster] = useState(false);
+  const [light, setLight] = useState(0);
   const [status, setStatus] = useState('');
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -77,6 +79,7 @@ export function AutomotiveExperience({ lang }: { lang: Lang }) {
 
   useEffect(() => scene.current?.setConfig(config), [config, mode, scene]);
   useEffect(() => scene.current?.setReduced(reduced), [reduced, mode, scene]);
+  useEffect(() => scene.current?.setLight(light), [light, mode, scene]);
 
   const copyLink = useCallback(async () => setStatus((await copyCurrentLink()) ? t.copied : t.copyFailed), [t]);
   // Car prices read in whole dollars.
@@ -211,6 +214,7 @@ export function AutomotiveExperience({ lang }: { lang: Lang }) {
               }))}
             />
           </div>
+          {mode === '3d' ? <LightControl lang={lang} value={light} onChange={setLight} onSweep={() => scene.current?.sweepLight()} reduced={reduced} /> : null}
 
           <div className="lab-total car__total">
             <div>

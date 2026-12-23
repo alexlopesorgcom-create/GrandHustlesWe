@@ -5,6 +5,7 @@ import { createContactShadow, createStage } from '@shinovare/three-engine';
 import { Spring, SPRINGS, clamp, damp, type PerformanceTier } from '@shinovare/motion-engine';
 import type { CaliperId, CarConfig, PaintId, RoofId, ViewId, WheelId } from '@/lib/lab/automotive';
 import { bakeContactShadow, createStudioFloor } from '../studio3d';
+import { studioLight } from '../light';
 
 /*
  * Boreal GT, built from code. The body is lofted from cross-sections along the car: each section
@@ -37,6 +38,10 @@ export interface CarScene {
   ready: Promise<void>;
   setConfig(c: CarConfig): void;
   setView(v: ViewId): void;
+  /** Turns the studio light around the car, in degrees. */
+  setLight(deg: number): void;
+  /** One slow turn of the light (not with reduced motion). */
+  sweepLight(): void;
   setReduced(r: boolean): void;
   drag(dx: number, dy: number): void;
   release(): void;
@@ -881,6 +886,7 @@ export function createCarScene(canvasEl: HTMLCanvasElement, opts: CarSceneOption
   renderer.toneMappingExposure = 0.95;
   const env = carStudio(renderer, opts.tier === 'low' ? 256 : 512);
   scene.environment = env;
+  const light = studioLight(scene);
 
   let reduced = opts.reduced;
   let disposed = false;
@@ -1348,6 +1354,7 @@ export function createCarScene(canvasEl: HTMLCanvasElement, opts: CarSceneOption
   };
 
   let sleeping = false;
+  let lightMoving = false;
   let view: ViewId = opts.view;
   function update(dt: number) {
     if (reduced || opts.still) {
@@ -1359,6 +1366,7 @@ export function createCarScene(canvasEl: HTMLCanvasElement, opts: CarSceneOption
       spin = spinTarget;
       paintColor.copy(paintTarget);
       paintMix = 1;
+      light.snap();
     } else {
       if (!dragging) {
         az.target += azVel * dt;
@@ -1374,12 +1382,13 @@ export function createCarScene(canvasEl: HTMLCanvasElement, opts: CarSceneOption
         paintMix = Math.min(1, paintMix + dt / 0.45);
         paintColor.lerp(paintTarget, paintMix);
       }
+      lightMoving = light.step(dt);
     }
     paint.color.copy(paintColor);
     for (const w of wheels) w.spin.rotation.z = -spin;
     placeCamera();
     // Sleep when nothing moves: the loop stops until the next change.
-    const still = az.settled && el.settled && fitW.settled && fitH.settled && aimX.settled && Math.abs(spin - spinTarget) < 1e-3 && paintMix >= 1 && Math.abs(azVel) < 1e-3 && !dragging;
+    const still = az.settled && el.settled && fitW.settled && fitH.settled && aimX.settled && Math.abs(spin - spinTarget) < 1e-3 && paintMix >= 1 && Math.abs(azVel) < 1e-3 && !dragging && !lightMoving;
     if (still && !reduced && !opts.still) {
       sleeping = true;
       stage.stop();
@@ -1448,6 +1457,17 @@ export function createCarScene(canvasEl: HTMLCanvasElement, opts: CarSceneOption
       wake();
     },
     setView: goTo,
+    setLight(deg) {
+      light.set(deg);
+      lightMoving = true;
+      wake();
+    },
+    sweepLight() {
+      if (reduced || opts.still) return;
+      light.sweep();
+      lightMoving = true;
+      wake();
+    },
     setReduced(r) {
       reduced = r;
       if (r) {

@@ -350,6 +350,59 @@ test('lab en inglés: rutas en inglés y aviso del idioma de las demos', async (
   await expect(page.getByRole('link', { name: 'Español', exact: true }).first()).toHaveAttribute('href', '/lab');
 });
 
+test('lab coche: la luz del estudio gira alrededor del coche y mueve los reflejos', async ({ page }) => {
+  const w = watchErrors(page);
+  // quality=high forces the 3D path even where WebGL only runs in software (headless CI).
+  await page.goto('/lab/automotive?quality=high');
+  const stage = page.locator('.car__stage');
+  await expect(stage).toHaveAttribute('data-mode', /^(3d|still)$/, { timeout: 60_000 });
+  const light = page.getByRole('slider', { name: 'Luz', exact: true });
+  if ((await stage.getAttribute('data-mode')) !== '3d') {
+    // The still image keeps the light it was taken with: there is nothing to turn.
+    await expect(light).toHaveCount(0);
+    test.info().annotations.push({ type: 'webgl', description: 'Sin WebGL en este navegador: se comprueba que no hay control de luz.' });
+    return;
+  }
+  const canvas = stage.locator('canvas');
+  // Once the car has arrived the picture stops changing (the loop sleeps).
+  await expect
+    .poll(async () => {
+      const a = await canvas.screenshot();
+      await page.waitForTimeout(600);
+      return Buffer.compare(a, await canvas.screenshot());
+    }, { timeout: 40_000 })
+    .toBe(0);
+  const before = await canvas.screenshot();
+  await light.fill('140');
+  await expect(light).toHaveAttribute('aria-valuetext', 'Girada 140°');
+  await expect(page.locator('.lab-light output')).toHaveText('Girada 140°');
+  await expect.poll(async () => Buffer.compare(before, await canvas.screenshot()), { timeout: 15_000, message: 'la luz no cambió el dibujo' }).not.toBe(0);
+  await expect(page.getByRole('button', { name: 'Pasar la luz' })).toBeVisible();
+  w.expectNone();
+});
+
+test('lab coche: con movimiento reducido la luz cambia de una vez y no hay barrido', async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  const w = watchErrors(page);
+  await page.goto('/lab/automotive?quality=high');
+  const stage = page.locator('.car__stage');
+  await expect(stage).toHaveAttribute('data-mode', /^(3d|still)$/, { timeout: 60_000 });
+  test.skip((await stage.getAttribute('data-mode')) !== '3d', 'Sin WebGL en este navegador: no hay 3D que comprobar.');
+  await expect(page.getByRole('button', { name: 'Pasar la luz' })).toHaveCount(0);
+  const canvas = stage.locator('canvas');
+  await page.waitForTimeout(600);
+  const before = await canvas.screenshot();
+  await page.getByRole('slider', { name: 'Luz', exact: true }).fill('140');
+  await page.waitForTimeout(600);
+  const after = await canvas.screenshot();
+  expect(Buffer.compare(before, after), 'la luz no cambió el dibujo').not.toBe(0);
+  await page.waitForTimeout(1200);
+  expect(Buffer.compare(after, await canvas.screenshot()), 'el 3D se mueve después del cambio').toBe(0);
+  w.expectNone();
+  await context.close();
+});
+
 test('lab bebida: el vaso 3D sustituye al dibujo, se mueve y sigue la receta', async ({ page }) => {
   const w = watchErrors(page);
   // quality=high forces the 3D path even where WebGL only runs in software (headless CI).

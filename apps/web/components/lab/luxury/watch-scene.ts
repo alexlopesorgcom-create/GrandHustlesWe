@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { createContactShadow, createStage, createStudioEnvironment } from '@shinovare/three-engine';
 import { Spring, SPRINGS, clamp, damp, smoothstep, type PerformanceTier } from '@shinovare/motion-engine';
 import { PARTS, type CaseId, type DialId, type PartId, type StrapId, type WatchConfig } from '@/lib/lab/luxury';
+import { studioLight } from '../light';
 
 /*
  * Maison Oblique · Calibre 33, built from code: lathe profiles for the case, bezel and crystal, a
@@ -27,6 +28,10 @@ export interface WatchSceneOptions {
 export interface WatchScene {
   setExplode(v: number): void;
   setConfig(c: WatchConfig): void;
+  /** Turns the studio light around the watch, in degrees. */
+  setLight(deg: number): void;
+  /** One slow turn of the light (not with reduced motion). */
+  sweepLight(): void;
   select(p: PartId | null): void;
   setReduced(r: boolean): void;
   /** Pointer drag, in CSS pixels. */
@@ -425,6 +430,7 @@ export function createWatchScene(canvasEl: HTMLCanvasElement, opts: WatchSceneOp
   renderer.toneMappingExposure = 1.18;
   scene.environment = createStudioEnvironment(renderer, { accent: 0xc9a96b, warmth: 0.35 });
   scene.environmentIntensity = 1;
+  const light = studioLight(scene);
 
   let reduced = opts.reduced;
   let config = opts.config;
@@ -927,8 +933,13 @@ export function createWatchScene(canvasEl: HTMLCanvasElement, opts: WatchSceneOp
 
   function update(dt: number) {
     if (disposed) return;
-    if (reduced || opts.still) explode.jump(explode.target);
-    else explode.step(dt);
+    if (reduced || opts.still) {
+      explode.jump(explode.target);
+      light.snap();
+    } else {
+      explode.step(dt);
+      light.step(dt);
+    }
     if (!dragging) {
       yaw += yawVel * dt;
       yawVel = damp(yawVel, 0, 3.2, dt);
@@ -995,6 +1006,13 @@ export function createWatchScene(canvasEl: HTMLCanvasElement, opts: WatchSceneOp
     setConfig(c) {
       applyConfig(c);
       if (reduced || opts.still) invalidate();
+    },
+    setLight(deg) {
+      light.set(deg);
+      if (reduced || opts.still) invalidate();
+    },
+    sweepLight() {
+      if (!reduced && !opts.still) light.sweep();
     },
     select(p) {
       selected = p;
