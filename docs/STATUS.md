@@ -221,7 +221,7 @@ Detalle en [SECURITY.md](SECURITY.md).
 | Código funcional | Este repositorio | Ver arriba |
 | Rama de desarrollo | `claude/shinovare-project-genesis-ulsneq` | En GitHub desde el 2026-12-13. `main` no se ha tocado |
 | Enlace de demostración | <https://shinovare-genesis-preview-grand-hustles.vercel.app> ([DEPLOYMENT.md](DEPLOYMENT.md)) | Preview de Vercel con PostgreSQL (Neon). 77 de 77 E2E contra el enlace. **No es producción** |
-| Producción | <https://shinovare-genesis.vercel.app> ([DEPLOYMENT.md](DEPLOYMENT.md#producción)) | Publicada el 2026-12-22 con autorización expresa del propietario (`a11a933`). Sin variables: base de demostración en memoria (PGlite). No se abrió desde este entorno |
+| Producción | <https://shinovare-genesis.vercel.app> ([DEPLOYMENT.md](DEPLOYMENT.md#producción)) | Publicada el 2026-12-23 con autorización expresa del propietario: código `4209ce8` (inglés principal, acabado editorial y portada nocturna). Sin variables: base de demostración en memoria (PGlite). No se abrió desde este entorno |
 | Sistema de diseño | `packages/design-system`, `/signature`, [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) | IMPLEMENTADO Y PROBADO |
 | Biblioteca de animaciones | `packages/motion-engine`, `packages/three-engine` | IMPLEMENTADO Y PROBADO |
 | Página corporativa renovada | `/`, `/en` | IMPLEMENTADO Y PROBADO |
@@ -256,7 +256,7 @@ Sección 21 de la directiva.
 | Base de datos Neon gratuita, solo para Preview | Instalada desde el Marketplace de Vercel en el equipo Grand Hustles; conectada solo al Preview de `shinovare-genesis`. Costo: $0 |
 | Preview público con el enlace | Publicado ([DEPLOYMENT.md](DEPLOYMENT.md)) |
 | Un único despliegue inicial de producción, con `--prod --skip-domain`, sin dominios ni datos de producción y protegido | Hecho una vez porque Vercel lo exige en un proyecto nuevo. Falló en la compilación y se eliminó |
-| Publicar en producción el código `a11a933` y después el `258dcbe` | Hecho el 2026-12-22, cada uno con su autorización expresa ([DEPLOYMENT.md](DEPLOYMENT.md#producción)). La producción sirve `258dcbe`. **Cada despliegue de producción nuevo necesita otra autorización**: el inglés como versión principal y el acabado editorial solo están en el Preview |
+| Publicar en producción el código `a11a933`, después el `258dcbe` y después el `4209ce8` | Hecho el 2026-12-22 y el 2026-12-23, cada uno con su autorización expresa ([DEPLOYMENT.md](DEPLOYMENT.md#producción)). La producción sirve `4209ce8`. **Cada despliegue de producción nuevo necesita otra autorización** |
 
 ### Pendientes
 

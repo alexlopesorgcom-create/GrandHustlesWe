@@ -1,6 +1,6 @@
 # Despliegue de Preview en Vercel
 
-Fecha: 2026-12-23 · Rama: `claude/shinovare-project-genesis-ulsneq` · Preview: `4209ce8` · Producción: `258dcbe`
+Fecha: 2026-12-23 · Rama: `claude/shinovare-project-genesis-ulsneq` · Preview: `4209ce8` · Producción: `4209ce8`
 
 ## Enlace
 
@@ -33,14 +33,23 @@ Al instalar Neon se aceptaron, para el equipo, los términos del Marketplace de 
 
 **<https://shinovare-genesis.vercel.app>** (también `shinovare-genesis-grand-hustles.vercel.app`)
 
-- **Actual:** despliegue `dpl_9ZX7DArJx7RFVs9QbdmLPgXCjLKU`, código `258dcbe` (el Boreal con render de
+- **Actual:** despliegue `dpl_GZrUdwBKfYNZPFRe3BNQfJ9aFrP7`, código `4209ce8` (inglés como versión
+  principal, acabado editorial y portada nocturna; se compiló desde `4cfc739`, que solo añade
+  documentación). Publicado el 2026-12-23 con la autorización expresa del propietario: a la pregunta
+  «¿Publico esta versión con la portada de noche, que abre en inglés, en el sitio público de
+  SHINOVARE que tienes en Instagram?» respondió «Sí, pero ya ve del video que te mandé así de ese
+  estilo de realismo…». Se compiló con `--prod --skip-domain` y después se promovió con
+  `vercel promote`; según la API de Vercel está `READY` y `shinovare-genesis.vercel.app` y
+  `shinovare-genesis-grand-hustles.vercel.app` apuntan a él. El mismo código se verificó antes en el
+  Preview `dpl_8dKLbQHa3zgDiBhpZ9jaJZkwV1n4` (más abajo).
+- Anterior: `dpl_9ZX7DArJx7RFVs9QbdmLPgXCjLKU`, código `258dcbe` (el Boreal con render de
   estudio). Publicado el 2026-12-22 con la autorización expresa del propietario: a la pregunta
   «¿Publico en producción, en el sitio público de SHINOVARE, esta versión con el Boreal nuevo?»
   respondió «Si sigue mejorando, todo visualmente, todo lo visual». Se compiló con
   `--prod --skip-domain` y después se promovió con `vercel promote`. Antes, en local contra
   `next start` con el mismo código: tipos, 184 pruebas unitarias, 92 de 92 E2E y `audit-ui` sin
   problemas; el mismo código en el Preview `dpl_5ixYopUwH2fkNECauRnBfqeCKoTe` se revisó con Chromium.
-- Anterior: `dpl_GaNDwJjwP1fUtXu9METdJRAW6Uae`, código `a11a933`, publicado el mismo día con la
+- Antes: `dpl_GaNDwJjwP1fUtXu9METdJRAW6Uae`, código `a11a933`, publicado el 2026-12-22 con la
   autorización «pones ese en la nueva versión de producción y me das el link para verla». Se compiló
   y se promovió igual.
 - **Producción no tiene variables**: sin `DATABASE_URL`, el servidor usa la base de demostración en
@@ -48,7 +57,7 @@ Al instalar Neon se aceptaron, para el equipo, los términos del Marketplace de 
   una instancia. La base Neon sigue conectada solo a Preview.
 - Sus respuestas no llevan `X-Robots-Tag: noindex` (`apps/web/proxy.ts` solo lo añade fuera de
   producción), así que los buscadores pueden indexarla.
-- Vercel marcó las dos como `READY`. **No se abrieron desde este entorno**: su red no permite esos
+- Vercel marcó las tres como `READY`. **No se abrieron desde este entorno**: su red no permite esos
   dominios.
 - El primer despliegue de producción (`dpl_3jBXncMKH6uVa3WDwHNDVrxMHh66`, con `--skip-domain` y
   protegido) falló en la compilación y se eliminó.
