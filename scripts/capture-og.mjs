@@ -25,8 +25,8 @@ const out = join(root, 'apps/web/public/og/shinovare.jpg');
 // The hero, recomposed for a 1200 × 630 card: the street with its lamp, the mark and the title.
 const CARD_CSS = `
   .site-nav, .shv-skip-link, .site-hero__scroll, .site-hero__copy > :not(.site-hero__title) { display: none !important; }
-  .site-hero { --slot-w: 290px !important; min-height: 630px !important; height: 630px; align-content: start !important; padding: calc(var(--slot-w) * 0.3 + 26px) 0 0 !important; }
-  .site-hero__title { font-size: 112px !important; }
+  .site-hero { --slot-w: 220px !important; min-height: 630px !important; height: 630px; align-content: start !important; padding: calc(var(--slot-w) * 0.55 + 26px) 0 0 !important; }
+  .site-hero__title { font-size: 100px !important; }
 `;
 const browser = await chromium.launch();
 try {

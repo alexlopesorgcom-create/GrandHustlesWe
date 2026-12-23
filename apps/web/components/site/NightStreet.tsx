@@ -10,7 +10,8 @@ function heroOf(canvas: HTMLCanvasElement | null) {
   const mark = frame?.querySelector<HTMLElement>('[data-mark-slot="hero"]');
   if (!canvas || !frame || !mark || typeof ResizeObserver === 'undefined') return null;
   const bar = document.querySelector<HTMLElement>('.site-nav');
-  return { canvas, frame, mark, barHeight: () => bar?.offsetHeight ?? 64 };
+  const words = frame.querySelector<HTMLElement>('.site-hero__copy > .shv-eyebrow');
+  return { canvas, frame, mark, words, barHeight: () => bar?.offsetHeight ?? 64 };
 }
 
 /** The visitor asked the browser to save data. */
@@ -57,7 +58,7 @@ export function NightStreet() {
     const hero = heroOf(canvasRef.current);
     const img = stillRef.current;
     if (!still || !hero || !img) return;
-    return startNightStill({ img, frame: hero.frame, mark: hero.mark, barHeight: hero.barHeight });
+    return startNightStill({ img, frame: hero.frame, mark: hero.mark, words: hero.words, barHeight: hero.barHeight });
   }, [still]);
 
   return (

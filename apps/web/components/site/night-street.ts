@@ -71,10 +71,17 @@ export const LOOK = {
   /** How much of that turn shows in the heads themselves (the rest is in their aim). */
   yawShown: 10,
   poleRadius: 0.075,
+  /** The posts stand in a row along the kerb, this far right of the mark's line (m), so the mark is in
+   *  the near lamp's light and the far lamp stands behind it, down the street. */
+  kerb: 2.1,
+  /** The heads hang this share of the mark's height above its top (or just under the bar). */
+  headroom: 0.7,
   nearZ: 13,
   /** The most pixels per metre at the near post, as a share of the frame's width. */
   scaleMax: 0.24,
-  farZ: 27,
+  /** How far down the street the far lamp may stand (m): as far as it takes for its heads to come
+   *  level with the words under the mark, as in the footage, within this range. */
+  farZ: [20, 40] as readonly [number, number],
   farPower: 0.9,
   /** The near lamp's output, in the units the fog and the flakes are lit in. */
   power: 9.5,
@@ -116,16 +123,18 @@ export const LOOK = {
 export type Look = typeof LOOK;
 
 /**
- * Where the camera and the lamps are, from the frame and the mark's slot (CSS pixels, relative to
- * the frame). The near post stands right of the mark, its crossbar just under the site's bar and
- * its foot below the frame; its left head is over the mark's shoulder. On a narrow frame the post
- * moves in so that head stays inside. The far post stands down the street on the other side of the
- * mark, when there is room for it.
+ * Where the camera and the lamps are, from the frame, the mark's slot and the line of words under it
+ * (CSS pixels, relative to the frame). The near post stands right of the mark, its crossbar just
+ * under the site's bar and its foot below the frame, so the mark hangs in its left head's light. The
+ * far post stands further down the same kerb, as far away as it takes for its heads to come level
+ * with the words, right of them; the near post then stands right of it. Where that does not fit (a
+ * phone) or there are no words, there is no far lamp, and on a narrow frame the near post moves in to
+ * stay inside.
  */
-export function nightLayout(frame: { w: number; h: number }, mark: Rect, barH = 72, look: Look = LOOK): NightLayout {
+export function nightLayout(frame: { w: number; h: number }, mark: Rect, barH = 72, look: Look = LOOK, words?: Rect): NightLayout {
   const W = mark.w;
   const cxMark = mark.x + W / 2;
-  const top = Math.max(barH + 20, mark.y - mark.h * 0.22);
+  const top = Math.max(barH + 20, mark.y - mark.h * look.headroom);
   // The near post reaches from under the bar to the foot of the frame. In a narrow, tall frame (a
   // phone) a post of the usual height would come out far too big for the width, lamp and snow
   // alike: there the post is taller, like a highway lamp, so the scale stays in proportion.
@@ -136,12 +145,23 @@ export function nightLayout(frame: { w: number; h: number }, mark: Rect, barH = 
   const f = k * look.nearZ;
   const hy = base - k * look.eye;
   const cx = frame.w / 2;
-  const poleX = Math.min(cxMark + 0.95 * W, frame.w - 0.1 * W);
-  const near: Lamp = { x: (poleX - cx) / k, z: look.nearZ, height, arm: look.arm, power: 1 };
-  // The far post, down the street between the mark and the near post, when there is room for it.
-  const kf = f / look.farZ;
-  const farX = cxMark + 0.72 * W;
-  const far: Lamp | null = farX + look.arm * kf < poleX - 4 * look.poleRadius * k ? { x: (farX - cx) / kf, z: look.farZ, height, arm: look.arm, power: look.farPower } : null;
+  const edge = frame.w * 0.94;
+  const lamp = (x: number, z: number, power: number): Lamp => ({ x, z, height, arm: look.arm, power });
+  let near = lamp((Math.min(cxMark + look.kerb * k, edge) - cx) / k, look.nearZ, 1);
+  let far: Lamp | null = null;
+  if (words) {
+    const level = words.y + words.h / 2;
+    const z = hy > level ? ((height - look.eye) * f) / (hy - level) : Infinity;
+    const kf = f / z;
+    // From a lens's centre to the outer end of its lamp's heads.
+    const reach = (look.arm + look.head[0]) * kf;
+    const farX = Math.max(cxMark + look.kerb * kf, Math.max(mark.x + W, words.x + words.w) + 12 + reach);
+    const poleX = Math.max(cxMark + look.kerb * k, farX + reach + 0.5 * k);
+    if (z >= look.farZ[0] && z <= look.farZ[1] && poleX <= edge) {
+      near = lamp((poleX - cx) / k, look.nearZ, 1);
+      far = lamp((farX - cx) / kf, z, look.farPower);
+    }
+  }
   return { w: frame.w, h: frame.h, cx, hy, f, eye: look.eye, near, far, focus: look.nearZ };
 }
 
@@ -681,6 +701,8 @@ export type NightStreetOptions = {
   /** The frame the canvas fills (the hero) and the mark's slot in it. */
   frame: HTMLElement;
   mark: HTMLElement;
+  /** The line of words under the mark: the far lamp stands level with it, clear of it. */
+  words?: HTMLElement | null;
   tier: Tier;
   isReduced: () => boolean;
   onReducedChange: (cb: (reduced: boolean) => void) => () => void;
@@ -701,6 +723,14 @@ export type NightStreetOptions = {
 type GL = WebGL2RenderingContext;
 
 /** Compiles and links a program without waiting for the driver (see `linked`). */
+/** An element's box relative to the frame's (CSS px), or nothing when there is no element or it
+ *  is not laid out. */
+function rectIn(el: HTMLElement | null | undefined, fr: DOMRect): Rect | undefined {
+  const r = el?.getBoundingClientRect();
+  if (!r || (!r.width && !r.height)) return undefined;
+  return { x: r.left - fr.left, y: r.top - fr.top, w: r.width, h: r.height };
+}
+
 function program(gl: GL, vs: string, fs: string): WebGLProgram {
   const p = gl.createProgram();
   for (const [type, src] of [
@@ -925,7 +955,7 @@ export function startNightStreet(o: NightStreetOptions): () => void {
     const cap = o.tier === 'high' && !small ? 1.5 : 1.25;
     base = o.pixelRatio ?? Math.min(window.devicePixelRatio || 1, cap);
     const mark = { x: mr.left - fr.left, y: mr.top - fr.top, w: mr.width, h: mr.height };
-    layout = nightLayout({ w: fr.width, h: fr.height }, mark, o.barHeight?.() ?? 72, look);
+    layout = nightLayout({ w: fr.width, h: fr.height }, mark, o.barHeight?.() ?? 72, look, rectIn(o.words, fr));
     heads = headsOf(layout, look);
     flakes = Math.min(maxFlakes, flakeCount(o.tier === 'low' ? 'medium' : o.tier, fr.width));
     // The fog at a third of the size (it is soft, and computing it is the costly part), whatever the
@@ -1219,6 +1249,7 @@ export function startNightStreet(o: NightStreetOptions): () => void {
   const ro = new ResizeObserver(schedule);
   ro.observe(o.frame);
   ro.observe(o.mark);
+  if (o.words) ro.observe(o.words);
   const io = new IntersectionObserver(([e]) => {
     inView = !!e?.isIntersecting;
     sync();
@@ -1284,6 +1315,10 @@ export type NightStill = {
    *  taller so it still covers frames of other proportions. */
   frame: { w: number; h: number };
   mark: Rect;
+  /** The line of words under the mark, when it was rendered with one (the far lamp stands level
+   *  with it). The pictures have none: where the words fall next to the post changes from screen to
+   *  screen, so a far lamp drawn into the picture would land behind them on some. */
+  words?: Rect;
   bar: number;
   /** Pixels per CSS pixel of the file. */
   density: number;
@@ -1294,10 +1329,11 @@ export type NightStill = {
  * should not run WebGL scenes and browsers without WebGL 2. "wide" is the hero of a desktop screen
  * (the mark as at 1440 × 900) with the street widened to 2.16:1 and 2 m of air above the lamp, as
  * much as a 2560 × 1440 screen shows; "tall" is a phone's hero (390 wide), where the post is taller.
+ * Both show the near lamp alone (see NightStill.words).
  */
 export const NIGHT_STILLS: Record<'wide' | 'tall', NightStill> = {
-  wide: { src: '/images/night/street.webp', frame: { w: 2160, h: 1000 }, mark: { x: 931.5, y: 278.4, w: 297, h: 356.4 }, bar: 64, density: 1.25 },
-  tall: { src: '/images/night/street-tall.webp', frame: { w: 390, h: 1200 }, mark: { x: 74.1, y: 146.5, w: 241.8, h: 290.2 }, bar: 64, density: 2 },
+  wide: { src: '/images/night/street.webp', frame: { w: 2160, h: 1000 }, mark: { x: 985.5, y: 359, w: 189, h: 226.8 }, bar: 64, density: 1.25 },
+  tall: { src: '/images/night/street-tall.webp', frame: { w: 390, h: 1200 }, mark: { x: 117, y: 152, w: 156, h: 187.2 }, bar: 64, density: 2 },
 };
 
 /** The picture that suits a layout: the tall one where the post had to grow (narrow frames). */
@@ -1312,7 +1348,7 @@ export function stillFor(l: NightLayout, look: Look = LOOK): 'wide' | 'tall' {
  * that cover it (the top first).
  */
 export function stillPlacement(still: NightStill, l: NightLayout, look: Look = LOOK): { scale: number; x: number; y: number } {
-  const r = nightLayout(still.frame, still.mark, still.bar, look);
+  const r = nightLayout(still.frame, still.mark, still.bar, look, still.words);
   const top = (m: NightLayout) => project(m, { x: m.near.x, y: m.near.height - m.eye, z: m.near.z });
   const scale = l.f / l.near.z / (r.f / r.near.z);
   const a = top(l);
@@ -1325,6 +1361,7 @@ export type NightStillOptions = {
   img: HTMLImageElement;
   frame: HTMLElement;
   mark: HTMLElement;
+  words?: HTMLElement | null;
   barHeight?: () => number;
 };
 
@@ -1336,7 +1373,7 @@ export function startNightStill(o: NightStillOptions): () => void {
     const mr = o.mark.getBoundingClientRect();
     if (!fr.width || !fr.height || !mr.width) return;
     const mark = { x: mr.left - fr.left, y: mr.top - fr.top, w: mr.width, h: mr.height };
-    const l = nightLayout({ w: fr.width, h: fr.height }, mark, o.barHeight?.() ?? 72);
+    const l = nightLayout({ w: fr.width, h: fr.height }, mark, o.barHeight?.() ?? 72, LOOK, rectIn(o.words, fr));
     const k = stillFor(l);
     const still = NIGHT_STILLS[k];
     if (k !== kind) {
@@ -1356,6 +1393,7 @@ export function startNightStill(o: NightStillOptions): () => void {
   const ro = new ResizeObserver(place);
   ro.observe(o.frame);
   ro.observe(o.mark);
+  if (o.words) ro.observe(o.words);
   place();
   return () => {
     ro.disconnect();

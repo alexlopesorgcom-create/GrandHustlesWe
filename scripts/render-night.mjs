@@ -44,13 +44,14 @@ html,body{margin:0;background:#000;overflow:hidden}
 #frame{position:relative;width:${still?.frame.w ?? 16}px;height:${still?.frame.h ?? 16}px;overflow:hidden}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block}
 #mark{position:absolute;left:${still?.mark.x ?? 0}px;top:${still?.mark.y ?? 0}px;width:${still?.mark.w ?? 8}px;height:${still?.mark.h ?? 8}px}
+#words{position:absolute;left:${still?.words?.x ?? 0}px;top:${still?.words?.y ?? 0}px;width:${still?.words?.w ?? 0}px;height:${still?.words?.h ?? 0}px}
 </style>
-<div id="frame"><canvas id="c"></canvas><div id="mark"></div></div>
+<div id="frame"><canvas id="c"></canvas><div id="mark"></div>${still?.words ? '<div id="words"></div>' : ''}</div>
 <script type="module">
 const m = await import('${MODULE}');
 window.__stills = m.NIGHT_STILLS;
 window.__start = (o) => m.startNightStreet({
-  canvas: document.getElementById('c'), frame: document.getElementById('frame'), mark: document.getElementById('mark'),
+  canvas: document.getElementById('c'), frame: document.getElementById('frame'), mark: document.getElementById('mark'), words: document.getElementById('words'),
   tier: 'high', isReduced: () => true, onReducedChange: () => () => {}, barHeight: () => o.bar,
   pixelRatio: o.density, samples: o.samples, look: o.look, stillTime: o.time,
   onFallback: () => { window.__failed = true; },

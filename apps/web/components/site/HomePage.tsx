@@ -71,11 +71,11 @@ export function HomePage({ lang }: { lang: Lang }) {
                   soft photograph gains nothing visible, and on a slow line every byte delays the
                   first paint (docs/PERFORMANCE.md). */}
               <picture className="site-mark-poster site-hero__poster">
-                <source media="(max-width: 900px)" srcSet="/images/mark/hero-480.webp 480w, /images/mark/hero-760.webp 760w" sizes="min(93vw, 450px, 60vh)" />
+                <source media="(max-width: 900px)" srcSet="/images/mark/hero-480.webp 480w, /images/mark/hero-760.webp 760w" sizes="min(60vw, 300px, 39vh)" />
                 <img
                   src="/images/mark/hero-760.webp"
                   srcSet="/images/mark/hero-760.webp 760w, /images/mark/hero-1000.webp 1000w, /images/mark/hero.webp 1280w"
-                  sizes="min(705px, 81vh)"
+                  sizes="min(375px, 32vh)"
                   width={1280}
                   height={1587}
                   alt=""

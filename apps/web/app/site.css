@@ -268,18 +268,18 @@ html[data-intro='play'] body {
 }
 
 /* ───────────── 02 IDENTITY — hero ───────────── */
-/* A street at night. The mark stands in the middle of the frame, in foggy air under a lamp post
-   whose light draws a cone in the falling snow (night-street.ts, WebGL 2); the title stands under
-   it like the credits of a film poster. The slot's width sets the scene: the room above it holds
-   the lamp heads, under the bar. */
+/* A street at night. The mark hangs in the middle of the frame, small, in the light of a lamp post
+   whose beam draws a cone in the foggy air and the falling snow (night-street.ts, WebGL 2); the
+   title stands under it like the credits of a film poster. The room above the slot holds the lamp
+   heads, under the bar. */
 .site-hero {
-  --slot-w: min(380px, 33svh);
+  --slot-w: min(250px, 21svh);
   position: relative;
   min-height: 100svh;
   display: grid;
   /* On a tall window the scene sits in the middle, its lamps still clear of the bar. */
   align-content: center;
-  padding-top: calc(var(--nav-h) + var(--slot-w) * 0.3 + 12px);
+  padding-top: calc(var(--nav-h) + var(--slot-w) * 0.5 + 12px);
   padding-bottom: 56px;
   /* The street reaches past the mark's slot to the edges of the window. */
   overflow: clip;
@@ -321,7 +321,7 @@ html[data-intro='play'] body {
   column-gap: 0.3em;
   font-family: var(--shv-font-editorial);
   font-weight: 400;
-  font-size: min(8.2vw, 13svh, 10.5rem);
+  font-size: min(5.6vw, 9svh, 7.5rem);
   line-height: 0.9;
   letter-spacing: -0.02em;
 }
@@ -549,13 +549,13 @@ html[data-mark3d] [data-mark-slot] > .site-mark-poster {
 }
 @media (max-width: 900px) {
   .site-hero {
-    --slot-w: min(62vw, 300px, 40svh);
-    padding-top: calc(var(--nav-h) + var(--slot-w) * 0.3 + 10px);
+    --slot-w: min(40vw, 200px, 26svh);
+    padding-top: calc(var(--nav-h) + var(--slot-w) * 0.5 + 10px);
   }
   .site-hero__title {
     flex-direction: column;
     align-items: center;
-    font-size: clamp(3.2rem, 16vw, 6.5rem);
+    font-size: clamp(2.6rem, 12.5vw, 5rem);
   }
   /* On a phone the actions are a list again, as wide as a thumb's reach. */
   .site-hero__ctas {

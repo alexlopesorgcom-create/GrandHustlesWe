@@ -17,22 +17,27 @@ import {
   stillFor,
   stillPlacement,
   type NightLayout,
+  type Rect,
 } from '../components/site/night-street';
 
 /**
  * The hero's night street (night-street.ts). The pictures themselves are checked in a browser; these
  * tests hold the geometry and the light the shaders are written against.
  */
-// The hero as it is laid out at 1440 × 900: the mark's slot (297 px wide) under the 72 px bar.
-const desktop = { frame: { w: 1440, h: 900 }, mark: { x: 571.5, y: 178, w: 297, h: 356.4 }, bar: 72 };
-// A phone: a tall hero, the slot 242 px wide.
-const phone = { frame: { w: 390, h: 1086 }, mark: { x: 74, y: 148, w: 242, h: 290.4 }, bar: 64 };
+// The hero as it is laid out at 1440 × 900: the mark's slot (189 px wide) under the 64 px bar.
+const desktop = { frame: { w: 1440, h: 900 }, mark: { x: 625.5, y: 259, w: 189, h: 226.8 }, words: { x: 600, y: 474.5, w: 239.9, h: 17.6 }, bar: 64 };
+// A phone (iPhone 13): a tall hero, the slot 156 px wide.
+const phone = { frame: { w: 390, h: 957.2 }, mark: { x: 117, y: 152, w: 156, h: 187.2 }, words: { x: 75, y: 329.8, w: 239.9, h: 17.6 }, bar: 64 };
 
 describe('night street: the scene', () => {
-  const l = nightLayout(desktop.frame, desktop.mark, desktop.bar);
+  const l = nightLayout(desktop.frame, desktop.mark, desktop.bar, LOOK, desktop.words);
   const heads = headsOf(l);
   const near = heads.filter((h) => !h.far);
   const far = heads.filter((h) => h.far);
+
+  it('has no far lamp without the words to stand it by', () => {
+    expect(nightLayout(desktop.frame, desktop.mark, desktop.bar).far).toBeNull();
+  });
 
   it('stands the near post right of the mark, its heads under the bar and above the mark', () => {
     const pole = project(l, { x: l.near.x, y: 0, z: l.near.z });
@@ -46,14 +51,17 @@ describe('night street: the scene', () => {
     }
   });
 
-  it('puts a smaller post farther down the street, between the mark and the near post', () => {
+  it('puts a smaller post farther down the street, level with the words under the mark and right of them', () => {
     expect(l.far).not.toBeNull();
     expect(far).toHaveLength(2);
     const nearPole = project(l, { x: l.near.x, y: 0, z: l.near.z }).x;
+    const w = desktop.words;
     for (const h of far) {
       const p = project(l, h);
-      expect(p.x).toBeGreaterThan(desktop.mark.x + desktop.mark.w);
-      expect(p.x).toBeLessThan(nearPole);
+      const b = lensBox(l, h);
+      expect(Math.abs(p.y - (w.y + w.h / 2))).toBeLessThan(w.h);
+      expect(p.x - b.hw).toBeGreaterThan(Math.max(w.x + w.w, desktop.mark.x + desktop.mark.w));
+      expect(p.x + b.hw).toBeLessThan(nearPole);
       // Farther away: lower in the frame and smaller than the near heads.
       expect(p.y).toBeGreaterThan(project(l, near[0]!).y);
       expect(lensBox(l, h).hw).toBeLessThan(lensBox(l, near[0]!).hw);
@@ -78,7 +86,7 @@ describe('night street: the scene', () => {
   });
 
   it('on a phone makes the post taller rather than the lamp and the snow bigger, and leaves the far post out', () => {
-    const p = nightLayout(phone.frame, phone.mark, phone.bar);
+    const p = nightLayout(phone.frame, phone.mark, phone.bar, LOOK, phone.words);
     expect(p.near.height).toBeGreaterThan(LOOK.height);
     // Pixels per metre at the near post stay in proportion to the width.
     expect(p.f / p.near.z).toBeCloseTo(phone.frame.w * LOOK.scaleMax, 6);
@@ -107,7 +115,7 @@ describe('night street: the light', () => {
   });
 
   it('lights the street under the lamp and leaves the air above it and far from it dark', () => {
-    const l = nightLayout(desktop.frame, desktop.mark, desktop.bar);
+    const l = nightLayout(desktop.frame, desktop.mark, desktop.bar, LOOK, desktop.words);
     const heads = headsOf(l);
     const under = lightAt(heads, { x: l.near.x, y: -l.eye + 0.5, z: l.near.z });
     const aside = lightAt(heads, { x: l.near.x - 20, y: -l.eye + 0.5, z: l.near.z });
@@ -147,7 +155,7 @@ describe('night street: the snow and the posts', () => {
   });
 
   it('builds both posts in front of the camera, with lenses that face the street', () => {
-    const l = nightLayout(desktop.frame, desktop.mark, desktop.bar);
+    const l = nightLayout(desktop.frame, desktop.mark, desktop.bar, LOOK, desktop.words);
     const v = postGeometry(l);
     expect(v.length % 7).toBe(0);
     const materials = new Set<number>();
@@ -166,14 +174,15 @@ describe('night street: the snow and the posts', () => {
 
 describe('night street: the picture (no WebGL)', () => {
   // The hero as measured in a browser at these sizes (frame, mark slot, bar).
-  const screens: Array<[string, { w: number; h: number }, { x: number; y: number; w: number; h: number }]> = [
-    ['1440 × 900', { w: 1440, h: 900 }, { x: 571.5, y: 178.4, w: 297, h: 356.4 }],
-    ['1280 × 720', { w: 1280, h: 754 }, { x: 521.2, y: 147.3, w: 237.6, h: 285.1 }],
-    ['1920 × 1080', { w: 1920, h: 1080 }, { x: 781.8, y: 226.8, w: 356.4, h: 427.7 }],
-    ['2560 × 1440', { w: 2560, h: 1440 }, { x: 1090, y: 381.2, w: 380, h: 456 }],
-    ['iPhone 13', { w: 390, h: 1074 }, { x: 74.1, y: 146.5, w: 241.8, h: 290.2 }],
-    ['Pixel 7', { w: 412, h: 1083 }, { x: 78.3, y: 150.6, w: 255.4, h: 306.5 }],
-    ['360 × 740', { w: 360, h: 1044 }, { x: 68.4, y: 141, w: 223.2, h: 267.8 }],
+  const screens: Array<[string, { w: number; h: number }, Rect, Rect]> = [
+    ['1440 × 900', { w: 1440, h: 900 }, { x: 625.5, y: 259, w: 189, h: 226.8 }, { x: 600, y: 474.5, w: 239.9, h: 17.6 }],
+    ['1280 × 720', { w: 1280, h: 720 }, { x: 564.4, y: 194.6, w: 151.2, h: 181.4 }, { x: 520, y: 366.9, w: 239.9, h: 17.6 }],
+    ['1920 × 1080', { w: 1920, h: 1080 }, { x: 846.6, y: 323.4, w: 226.8, h: 272.2 }, { x: 840, y: 581.9, w: 239.9, h: 17.6 }],
+    ['2560 × 1440', { w: 2560, h: 1440 }, { x: 1155, y: 482.4, w: 250, h: 300 }, { x: 1160, y: 767.4, w: 239.9, h: 17.6 }],
+    ['768 × 1024', { w: 768, h: 1024 }, { x: 284, y: 182.9, w: 200, h: 240 }, { x: 264, y: 410.9, w: 239.9, h: 17.6 }],
+    ['iPhone 13', { w: 390, h: 957.2 }, { x: 117, y: 152, w: 156, h: 187.2 }, { x: 75, y: 329.8, w: 239.9, h: 17.6 }],
+    ['Pixel 7', { w: 412, h: 959.7 }, { x: 123.6, y: 156.4, w: 164.8, h: 197.8 }, { x: 86, y: 344.3, w: 239.9, h: 17.6 }],
+    ['360 × 740', { w: 360, h: 936 }, { x: 108, y: 146, w: 144, h: 172.8 }, { x: 60, y: 310.2, w: 239.9, h: 17.6 }],
   ];
   const nearTop = (l: NightLayout) => project(l, { x: l.near.x, y: l.near.height - l.eye, z: l.near.z });
 
@@ -183,26 +192,33 @@ describe('night street: the picture (no WebGL)', () => {
 
   it('sits exactly on the layout it was rendered at', () => {
     for (const still of Object.values(NIGHT_STILLS)) {
-      const p = stillPlacement(still, nightLayout(still.frame, still.mark, still.bar));
+      const p = stillPlacement(still, nightLayout(still.frame, still.mark, still.bar, LOOK, still.words));
       expect(p.scale).toBeCloseTo(1, 9);
       expect(p.x).toBeCloseTo(0, 6);
       expect(p.y).toBeCloseTo(0, 6);
     }
   });
 
+  it('stands the far lamp by the words on every desktop and tablet screen, and leaves it out on phones', () => {
+    for (const [name, frame, mark, words] of screens) {
+      const l = nightLayout(frame, mark, 64, LOOK, words);
+      expect([name, l.far !== null]).toEqual([name, frame.w >= 700]);
+    }
+  });
+
   it('uses the tall picture on phones and the wide one on wider screens', () => {
-    for (const [name, frame, mark] of screens) {
-      const kind = stillFor(nightLayout(frame, mark, 64));
+    for (const [name, frame, mark, words] of screens) {
+      const kind = stillFor(nightLayout(frame, mark, 64, LOOK, words));
       expect([name, kind]).toEqual([name, frame.w < 700 ? 'tall' : 'wide']);
     }
   });
 
   it('puts the post where the live scene stands it, at its scale, and covers the hero', () => {
-    for (const [name, frame, mark] of screens) {
-      const l = nightLayout(frame, mark, 64);
+    for (const [name, frame, mark, words] of screens) {
+      const l = nightLayout(frame, mark, 64, LOOK, words);
       const still = NIGHT_STILLS[stillFor(l)];
       const p = stillPlacement(still, l);
-      const r = nightLayout(still.frame, still.mark, still.bar);
+      const r = nightLayout(still.frame, still.mark, still.bar, LOOK, still.words);
       // A metre at the near post is as many pixels, and its top lands on the live one (within the
       // few pixels the picture may move to cover the hero).
       expect((p.scale * r.f) / r.near.z).toBeCloseTo(l.f / l.near.z, 6);
