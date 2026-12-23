@@ -789,7 +789,9 @@ html:has(.site-main > [data-cv]:not([data-cv-done])) {
   position: sticky;
   top: 0;
   height: 100svh;
-  margin-bottom: -100svh;
+  /* No negative margin here: a sticky box may hang past its container by its negative margin, and
+     the stage then covered (and, on phones, took the taps of) the 100svh after the theatre. The
+     list moves up over the stage instead (margin-top below), so the stage leaves with the film. */
   overflow: clip;
   background: radial-gradient(110% 80% at 66% 42%, #0c1017 0%, #05070a 62%);
 }
@@ -816,6 +818,7 @@ html:has(.site-main > [data-cv]:not([data-cv-done])) {
 .site-theatre[data-theatre='live'] .site-theatre__acts {
   display: block;
   position: relative;
+  margin-top: -100svh;
   padding-block: calc((100svh - var(--act-h)) / 2);
 }
 .site-theatre[data-theatre='live'] .site-act {
@@ -991,7 +994,7 @@ html:has(.site-main > [data-cv]:not([data-cv-done])) {
   position: sticky;
   top: 0;
   height: 100svh;
-  margin-bottom: -100svh;
+  /* The steps move up over the stage (margin-top below), so it never hangs past the film. */
   overflow: clip;
   background: radial-gradient(110% 80% at 64% 42%, #0c1017 0%, #05070a 62%);
 }
@@ -1056,6 +1059,7 @@ html:has(.site-main > [data-cv]:not([data-cv-done])) {
 .site-flow[data-flow='live'] .site-flow__steps {
   display: block;
   position: relative;
+  margin-top: -100svh;
   padding-block: calc((100svh - var(--act-h)) / 2);
 }
 .site-flow[data-flow='live'] .site-step {
