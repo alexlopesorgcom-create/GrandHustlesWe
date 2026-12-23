@@ -1,6 +1,6 @@
 # Despliegue de Preview en Vercel
 
-Fecha: 2026-12-23 · Rama: `claude/shinovare-project-genesis-ulsneq` · Preview: `aa9a679` · Producción: `4209ce8`
+Fecha: 2026-12-23 · Rama: `claude/shinovare-project-genesis-ulsneq` · Preview: `9b2d584` · Producción: `4209ce8`
 
 ## Enlace
 
@@ -67,7 +67,8 @@ Al instalar Neon se aceptaron, para el equipo, los términos del Marketplace de 
 
 | Despliegue | Código | Estado |
 |---|---|---|
-| `dpl_3XkK4tUHuWW4U1hattF35AfgSy9A` | `aa9a679` | **Actual**: el alias apunta aquí. Trae la calle nocturna en WebGL (niebla, nieve y dos farolas) con la S pequeña dentro de la luz, que **no está en producción** |
+| `dpl_GU9Jaxoz2EUH421ee1kVCfpT6Xp6` | `9b2d584` | **Actual**: el alias apunta aquí. Trae la intro rodada en la calle nocturna (la S se forma con puntos de luz y la farola la ilumina), la salida del *hero* con GSAP ScrollTrigger, el teatro de las once divisiones, el pedido continuo de la mesa al panel y la luz giratoria del Lab, que **no están en producción** |
+| `dpl_3XkK4tUHuWW4U1hattF35AfgSy9A` | `aa9a679` | Anterior. Sigue en su propia URL. Trae la calle nocturna en WebGL (niebla, nieve y dos farolas) con la S pequeña dentro de la luz, que **no está en producción** |
 | `dpl_BsgR1SDVVFkUJ2Y8ZjifWnc1jmAL` | `6d19b14` | Anterior. Sigue en su propia URL. Primera calle nocturna en WebGL, con la S grande |
 | `dpl_8dKLbQHa3zgDiBhpZ9jaJZkwV1n4` | `4209ce8` | Anterior. Sigue en su propia URL. Es el mismo código que la producción actual (la portada nocturna en Canvas 2D) |
 | `dpl_FmpT1hhDXBkVcFVBE3piARLae5Kw` | `48e475c` | Anterior. Sigue en su propia URL. Abre en inglés y trae el acabado editorial con la luz de estudio, que **no están en producción** |
@@ -123,7 +124,31 @@ subida: importan Vitest, y `next build` revisa los tipos de todo lo que incluye 
 `npm run build` en local no lo detecta, porque allí Vitest sí está instalado. `npm run typecheck`
 revisa esas pruebas desde el tsconfig de la raíz.
 
-## Verificación del Preview actual (2026-12-23, código `aa9a679`)
+## Verificación del Preview actual (2026-12-23, código `9b2d584`)
+
+| Comprobación | Resultado |
+|---|---|
+| Alias | Apunta a `dpl_GU9Jaxoz2EUH421ee1kVCfpT6Xp6`, según la API de Vercel. El de producción sigue en `dpl_GZrUdwBKfYNZPFRe3BNQfJ9aFrP7` (`4209ce8`) |
+| `/` | 307 a `/en`, con la consulta intacta |
+| `/en`, `/es`, `/lab`, `/en/lab`, `/lab/automotive`, `/en/lab/automotive`, `/lab/luxury`, `/en/lab/luxury`, `/lab/food`, `/signature`, `/lab/flora`, `/control/login`, `/api/health` y `/og/shinovare.jpg` | 200, con `X-Robots-Tag: noindex, nofollow` |
+| Imágenes servidas | Las 36 imágenes fijas del teatro (`/images/theatre/`) y del pedido (`/images/flow/`) son idénticas, byte a byte, a las del repositorio |
+| Pruebas del sitio, solo lectura: `E2E_BASE_URL=<enlace> npx playwright test tests/e2e/site.spec.ts --project desktop --no-deps --grep-invert "contacto:" --trace off` | **26 de 26** superadas (3,5 min). No escriben en la base de datos del Preview |
+| Capturas en 1440 × 900 (DSF 2) y en un iPhone 13 emulado, en Chromium con GPU por software: la intro, la portada, tres actos del teatro, seis pasos del pedido, la luz del coche a 0° y a 140°, y el reloj | Se ven como se esperaba y la consola no registra errores. Una selección está en `evidence/screenshots/genesis-film/` |
+
+- **Intro de escritorio:** se capturó con el reloj de la página 12 veces más lento, solo en el
+  navegador de prueba. Con GPU por software, cada fotograma a DSF 2 tarda más que la intro entera
+  (4,2 s). El sitio no cambia.
+- **En local**, contra `next start` con el código de la aplicación de `464b74f` (`9b2d584` solo
+  añade documentación):
+  - tipos y 207 pruebas unitarias;
+  - 100 de 100 E2E;
+  - `audit-ui` sin problemas;
+  - la medición de [PERFORMANCE.md](PERFORMANCE.md).
+- **Fallo encontrado y corregido durante la verificación** (`464b74f`): los escenarios 3D del teatro
+  y del pedido seguían en pantalla 100svh después de su película. Tapaban las pestañas de
+  divisiones y, en el teléfono, recibían sus toques.
+
+## Verificación anterior (2026-12-23, código `aa9a679`)
 
 | Comprobación | Resultado |
 |---|---|
