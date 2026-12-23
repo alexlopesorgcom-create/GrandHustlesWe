@@ -12,6 +12,72 @@ se midió, cómo, y lo que todavía no se ha medido.
 | CLS (desplazamiento de diseño) | ≤ 0.1 |
 | Animación | cerca de 60 FPS en dispositivos compatibles |
 
+## Medición de laboratorio del 2026-12-23 · teatro de divisiones y pedido continuo
+
+Tanda posterior al teatro de las once divisiones, la secuencia «Un pedido, de la mesa al panel» y
+la luz giratoria del Lab.
+
+- **Herramienta y entorno:** los mismos que en las tandas anteriores (Chromium sin ventana con GPU
+  por software; escritorio 1440 × 900 sin limitar; teléfono Pixel 7 con la CPU 4× más lenta y red
+  de 150 ms y 1,6 Mbps). Tres pasadas por página; la tabla da la mediana.
+- **Filas nuevas:** «Teatro · 3D forzado» y «Pedido · 3D forzado» cuentan los fotogramas mientras
+  se recorren esas escenas, una vez dibujadas (`scrollFrom` en el script). Antes solo se medían los
+  primeros 4000 px de la portada.
+- **Datos crudos:** [`evidence/performance/performance-2026-12-23-464b74f.json`](../evidence/performance/performance-2026-12-23-464b74f.json).
+- **Código medido:** commit `464b74f`.
+
+| Perfil | Página | LCP | CLS | INP (lab) | TBT | FPS al desplazar | Fotograma p95 |
+|---|---|---|---|---|---|---|---|
+| Escritorio | Inicio (`/en`) | 268 ms | 0 | 88 ms | 93 ms | 59.9 | 16.8 ms |
+| Escritorio | Inicio · 3D forzado (`?quality=high`) | 256 ms | 0 | 440 ms | 4 737 ms | 5 | 633 ms |
+| Escritorio | Teatro · 3D forzado | 264 ms | 0 | — | 4 830 ms | 4.6 | 700 ms |
+| Escritorio | Pedido · 3D forzado | 272 ms | 0 | — | 4 932 ms | 2.6 | 433 ms |
+| Escritorio | Atelier Flora | 288 ms | 0 | 80 ms | 9 ms | 59.9 | 16.7 ms |
+| Escritorio | SIGNATURE | 292 ms | 0 | 40 ms | 108 ms | 59.9 | 16.7 ms |
+| Escritorio | Experience Lab | 288 ms | 0 | — | 2 ms | 59.9 | 16.7 ms |
+| Escritorio | Lab · Brote | 200 ms | 0 | 64 ms | 41 ms | 59.9 | 16.8 ms |
+| Escritorio | Brote · 3D forzado | 212 ms | 0 | 1 136 ms | 8 092 ms | 2.4 | 500 ms |
+| Escritorio | Control · acceso | 212 ms | 0 | 16 ms | 26 ms | 59.9 | 16.8 ms |
+| Teléfono | Inicio (`/en`) | 1 356 ms | 0.014 | 80 ms | 959 ms | 59.9 | 16.8 ms |
+| Teléfono | Inicio · 3D forzado | 1 404 ms | 0.014 | 624 ms | 3 226 ms | 3.2 | 700 ms |
+| Teléfono | Teatro · 3D forzado | 1 280 ms | 0.014 | — | 2 849 ms | 3.5 | 733 ms |
+| Teléfono | Pedido · 3D forzado | 1 232 ms | 0.014 | — | 4 450 ms | 2.5 | 500 ms |
+| Teléfono | Atelier Flora | 1 356 ms | 0.025 | 96 ms | 328 ms | 59.9 | 16.8 ms |
+| Teléfono | SIGNATURE | 1 332 ms | 0.013 | 64 ms | 580 ms | 59.9 | 16.7 ms |
+| Teléfono | Experience Lab | 1 060 ms | 0.001 | — | 352 ms | 59.9 | 16.7 ms |
+| Teléfono | Lab · Brote | 1 124 ms | 0.002 | 152 ms | 608 ms | 59.9 | 33.4 ms |
+| Teléfono | Brote · 3D forzado | 1 104 ms | 0.002 | 1 216 ms | 2 568 ms | 0.3 | 6 466 ms |
+| Teléfono | Control · acceso | 984 ms | 0.03 | 32 ms | 213 ms | 59.9 | 16.7 ms |
+
+**Lectura:**
+
+- **Lo que recibe un visitante en esta máquina cumple LCP, CLS e INP en todas las páginas**, y
+  desplaza a 59,9 FPS. En el Inicio sin forzar, el teatro y el pedido son imágenes fijas: la GPU por
+  software cuenta como nivel `low`, que no carga el 3D.
+- **Con el 3D forzado sobre GPU por software (el peor caso), el teatro y el pedido bajan a 2,5–5
+  FPS** y el TBT sube a 2,8–4,9 s. El INP del Inicio forzado llega a 440 ms en escritorio y a 624 ms
+  en el teléfono (antes, 112 y 144 ms: entonces el teatro no existía). En la web real este caso no
+  se da, porque el nivel `low` no carga el 3D.
+- **El coste es de píxeles, no de CPU por fotograma.** Se contaron las llamadas de dibujo
+  envolviendo el contexto WebGL desde fuera de la web, en escritorio y en un iPhone 13 emulado:
+  el teatro hace 16–31 por fotograma y el pedido 9–20. Los lienzos fuera de pantalla hacen 0. Todo
+  está muy por debajo del presupuesto de unas 100 para teléfonos.
+- **TBT del Inicio en el teléfono: 959 ms de mediana** (234 ms en la tanda anterior). Parte es ruido
+  de la máquina, porque las demás páginas también suben (SIGNATURE pasa de 389 a 580 ms, Experience
+  Lab de 152 a 352 ms).
+  - Se compararon las tareas largas al cargar con el mismo guion (Pixel 7, CPU 4×, tres pasadas).
+    El Preview anterior (`aa9a679`, sin teatro ni pedido) da 401–462 ms; esta versión, 347–753 ms,
+    con una mediana de unos 570 ms.
+  - El aumento atribuible al teatro y al pedido ronda los +150 ms con la CPU 4× más lenta, lo que
+    cuesta hidratar once actos y siete pasos. Mejora pendiente: renderizar esas listas en el
+    servidor y dejar en el cliente solo el lienzo.
+- **Corregido durante esta medición** (commit `464b74f`): el escenario fijo del teatro seguía en
+  pantalla 100svh después de acabar el teatro. Tapaba las pestañas de divisiones y, en el teléfono,
+  recibía sus toques. El script se detuvo al no poder pulsarlas. El escenario del pedido tenía el
+  mismo fallo.
+- **Sin medir:** GPU reales, Safari y teléfonos reales. Tampoco las páginas del coche y del reloj
+  del Lab, donde está la luz giratoria: no forman parte de la lista del script.
+
 ## Medición de laboratorio del 2026-12-23 · la S en la luz de la farola
 
 Tanda posterior a la nueva composición de la portada: la S más pequeña (21 % del alto de la
