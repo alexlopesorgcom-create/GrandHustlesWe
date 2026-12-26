@@ -592,6 +592,59 @@ test('lab reloj: en el nivel bajo la foto fija hace de respaldo, quieta, sobre s
   }
 });
 
+test('lab reloj: el reloj 3D sustituye a la foto, marcha y sigue la configuración', async ({ page }) => {
+  const w = watchErrors(page);
+  // quality=high forces the 3D path even where WebGL only runs in software (headless CI).
+  await page.goto('/lab/luxury?quality=high');
+  const stage = page.locator('.lux__stage');
+  await expect(stage).toHaveAttribute('data-mode', /^(3d|still)$/, { timeout: 60_000 });
+  const mode = await stage.getAttribute('data-mode');
+  const canvas = stage.locator('canvas.lab-stage__canvas');
+  if (mode === '3d') {
+    await expect(canvas).toHaveCSS('opacity', '1');
+    for (const img of await stage.locator('img.lab-stage__poster').all()) await expect(img).toHaveCSS('opacity', '0');
+    // The movement runs (the seconds hand steps eight times a second): two frames apart, the picture differs.
+    const a = await canvas.screenshot();
+    await page.waitForTimeout(800);
+    expect(Buffer.compare(a, await canvas.screenshot()), 'el 3D no se mueve').not.toBe(0);
+  } else {
+    test.info().annotations.push({ type: 'webgl', description: 'Sin WebGL en este navegador: se comprueban las fotos.' });
+  }
+  // The stage describes the watch it shows, assembled or in its parts.
+  const live = page.locator('.lux p[aria-live="polite"]');
+  await page.getByRole('radio', { name: 'Ónix' }).click();
+  await expect(live).toContainText('esfera ónix');
+  await page.locator('.lux__explode input[type="range"]').fill('100');
+  await expect(live).toContainText('separado en sus piezas');
+  await expect(stage).toHaveAttribute('data-mode', mode!);
+  w.expectNone();
+});
+
+test('lab reloj: con movimiento reducido el reloj 3D es una imagen fija', async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  const w = watchErrors(page);
+  await page.goto('/lab/luxury?quality=high');
+  const stage = page.locator('.lux__stage');
+  await expect(stage).toHaveAttribute('data-mode', /^(3d|still)$/, { timeout: 60_000 });
+  test.skip((await stage.getAttribute('data-mode')) !== '3d', 'Sin WebGL en este navegador: no hay 3D que comprobar.');
+  const canvas = stage.locator('canvas.lab-stage__canvas');
+  await expect(canvas).toHaveCSS('opacity', '1');
+  await page.waitForTimeout(500);
+  const still = await canvas.screenshot();
+  await page.waitForTimeout(1200);
+  expect(Buffer.compare(still, await canvas.screenshot()), 'el 3D se mueve con movimiento reducido').toBe(0);
+  // A change is drawn at once, and the picture stays still afterwards.
+  await page.getByRole('radio', { name: 'Ónix' }).click();
+  await page.waitForTimeout(600);
+  const changed = await canvas.screenshot();
+  expect(Buffer.compare(still, changed), 'el cambio no se dibujó').not.toBe(0);
+  await page.waitForTimeout(1200);
+  expect(Buffer.compare(changed, await canvas.screenshot()), 'el 3D se mueve después del cambio').toBe(0);
+  w.expectNone();
+  await context.close();
+});
+
 test('signature: el contraste se calcula a partir de los tokens', async ({ page }) => {
   const w = watchErrors(page);
   await page.goto('/signature');
