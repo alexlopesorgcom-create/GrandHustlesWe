@@ -3072,6 +3072,13 @@ html[data-motion='reduced'] .site-plan[data-featured]::after {
   html[data-intro-words]:not([data-motion='reduced']) .site-hero__line + .site-hero__line {
     animation-delay: 220ms;
   }
+  /* The intro holds the hero's animations until it ends (the rule under "Nothing animates off
+     screen"), and the words come up 1.65 s before that: held on its first frame, the headline was
+     cut to nothing while the other words lit up, and only came in after the intro. It plays at the
+     lamp's cue, on screen only. */
+  html[data-intro='play'][data-intro-words] .site-hero[data-playing] .site-hero__line {
+    animation-play-state: running !important;
+  }
   /* Ola de luz entre actos: banda diagonal que DivisionTheatre mueve con el scroll (GSAP scrub).
      Solo existe visualmente con el teatro en vivo; en stills/reduced no se pinta. */
   html:not([data-motion='reduced']) .site-theatre[data-theatre='live'] .site-theatre__wave {
