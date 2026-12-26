@@ -583,3 +583,15 @@ html[data-motion='reduced'] .lab-stage::before { animation: none !important; opa
 }
 @media (hover:hover) and (pointer:fine) { .lab-x .shv-segmented__item:hover { transform:translate3d(0,-2px,0); } .lab-stepper__btn:hover { transform:scale(1.12); } }
 html[data-motion='reduced'] .lab-x .shv-segmented__item,.lab-stepper__btn { animation:none !important; transition:none !important; }
+
+/* Oleada 8b · Entradas internas escalonadas y total con luz elegante que viaja sola. Sin explosión. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) { html:not([data-motion='reduced']) 
+.lab-group { animation:shv8-rise .9s cubic-bezier(.22,1,.36,1) backwards; }
+.lab-group:nth-of-type(2){animation-delay:.12s} .lab-group:nth-of-type(3){animation-delay:.24s} .lab-group:nth-of-type(4){animation-delay:.36s} .lab-group:nth-of-type(5){animation-delay:.48s}
+.lab-total { position:relative; overflow:hidden; animation:shv8-rise .9s cubic-bezier(.22,1,.36,1) .55s backwards; }
+.lab-total::before { content:''; position:absolute; inset:0; pointer-events:none; opacity:0; background:linear-gradient(105deg,transparent 35%,rgba(238,240,242,.16) 50%,transparent 65%); animation:shv8-total-light 8s ease-in-out infinite; }
+.lab-head__lede,.lab-note { animation:shv8-rise 1s ease .2s backwards; }
+}
+@keyframes shv8-rise { from{transform:translate3d(0,18px,0);opacity:0} to{transform:none;opacity:1} }
+@keyframes shv8-total-light { 0%,25%{transform:translate3d(-70%,0,0);opacity:0} 45%{opacity:1} 70%,100%{transform:translate3d(70%,0,0);opacity:0} }
+html[data-motion='reduced'] .lab-group,.lab-total,.lab-total::before { animation:none !important; transition:none !important; }
