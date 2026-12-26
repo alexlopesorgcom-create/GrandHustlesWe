@@ -74,7 +74,7 @@ export function LabGrid({
           </>
         );
         return (
-          <li key={v.id} data-reveal data-lead={lead && i < 4 ? '' : undefined} style={style} data-theme={light ? 'porcelain' : 'obsidian'}>
+          <li key={v.id} data-reveal data-play data-lead={lead && i < 4 ? '' : undefined} style={style} data-theme={light ? 'porcelain' : 'obsidian'}>
             {v.href ? (
               <a className="site-lab__tile" href={v.href} style={style}>
                 {inner}
