@@ -3140,8 +3140,10 @@ html[data-motion='reduced'] .flora-poster__title {
    se desplaza con tilt leve de la imagen. Solo transform/opacity; el still
    de respaldo no se toca y reduced motion lo apaga. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* backwards, not both: its last frame is the picture at rest, and a fill held after the end
+     outranked the hover's zoom below, which stopped working. */
   html:not([data-motion='reduced']) .site-lab > li[data-inview] .site-lab__cover img {
-    animation: shv-lab-cover-in 1200ms var(--shv-curve-glide) both;
+    animation: shv-lab-cover-in 1200ms var(--shv-curve-glide) backwards;
     animation-delay: calc(var(--d, 0) * 90ms);
   }
   @media (hover: hover) {
