@@ -681,3 +681,15 @@
     transition: none;
   }
 }
+
+/* Oleada 7 · Beauty: brillo suave que viaja, tarjeta ritual con respiro, dial sereno: premium limpio, sin explosión. Luz suave autónoma de lado a lado, protagonista grande con respiro elegante, tipografía cuidada. Solo transform/opacity; reduced motion apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .barro-card { animation: shv7-breathe 12s ease-in-out infinite; }
+  .barro-dial { animation: shv7-glow 8s ease-in-out infinite; }
+  .barro__day { animation: shv7-rise 9s ease-in-out infinite; }
+}
+@keyframes shv7-glow { 0%,100%{transform:scale(1);opacity:.92} 50%{transform:scale(1.02);opacity:1} }
+@keyframes shv7-rise { 0%,100%{transform:translate3d(0,0,0);opacity:.85} 50%{transform:translate3d(0,-3px,0);opacity:1} }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+}
+html[data-motion='reduced'] .lab-stage::before { animation: none !important; opacity: 0 !important; }

@@ -222,3 +222,27 @@
     margin-top: var(--shv-space-3);
   }
 }
+
+/* Oleada 7 · Luxury reloj/joya: luz metálica lenta que recorre el stage, piezas con respiro, total sereno: premium limpio, sin explosión. Luz suave autónoma de lado a lado, protagonista grande con respiro elegante, tipografía cuidada. Solo transform/opacity; reduced motion apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .lux__stage .lab-stage__poster { animation: shv7-breathe 14s ease-in-out infinite; }
+  .lux__part-list li { animation: shv7-rise 9s ease-in-out infinite; }
+  .lux__part-list li:nth-child(2){animation-delay:1.2s} .lux__part-list li:nth-child(3){animation-delay:2.4s} .lux__part-list li:nth-child(4){animation-delay:3.6s}
+}
+@keyframes shv7-rise { 0%,100%{transform:translate3d(0,0,0);opacity:.82} 50%{transform:translate3d(4px,0,0);opacity:1} }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+}
+html[data-motion='reduced'] .lab-stage::before { animation: none !important; opacity: 0 !important; }
+
+/* Oleada 8 · Luxury: piezas y total con luz metálica serena al cambiar estado. Premium limpio, sin explosión; solo transform/opacity/clip-path. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) { html:not([data-motion='reduced']) 
+.lux__part-list li { transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .55s ease; animation:shv8-lux-in .9s cubic-bezier(.22,1,.36,1) backwards; }
+.lux__part-list li:nth-child(2){animation-delay:.1s} .lux__part-list li:nth-child(3){animation-delay:.2s} .lux__part-list li:nth-child(4){animation-delay:.3s}
+.lux__total { position:relative; overflow:hidden; }
+.lux__total::before { content:''; position:absolute; inset:0; pointer-events:none; opacity:0; background:linear-gradient(105deg,transparent 35%,rgba(238,240,242,.15) 50%,transparent 65%); animation:shv8-lux-light 9s ease-in-out infinite; }
+}
+@media (hover:hover) and (pointer:fine) { .lux__part-list li:hover { transform:translate3d(0,-3px,0) scale(1.01); } }
+.lux__part-list li:active { transform:scale(.98); opacity:.88; }
+@keyframes shv8-lux-in { from{transform:translate3d(0,16px,0);opacity:0} to{transform:none;opacity:1} }
+@keyframes shv8-lux-light { 0%,30%{transform:translate3d(-70%,0,0);opacity:0} 50%{opacity:1} 75%,100%{transform:translate3d(70%,0,0);opacity:0} }
+html[data-motion='reduced'] .lux__part-list li,.lux__total { animation:none !important; transition:none !important; }

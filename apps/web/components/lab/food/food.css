@@ -618,3 +618,28 @@
     font-size: 1.3rem;
   }
 }
+
+/* Oleada 7 · Food: zoom apetitoso lento en platillos, vapor suave subiendo, orden con respiro: premium limpio, sin explosión. Luz suave autónoma de lado a lado, protagonista grande con respiro elegante, tipografía cuidada. Solo transform/opacity; reduced motion apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .comal__dish { animation: shv7-zoom 11s ease-in-out infinite; }
+  .comal__dish:nth-child(2n){animation-delay:1.5s} .comal__dish:nth-child(3n){animation-delay:3s}
+  .comal__heat { animation: shv7-steam 5s ease-in-out infinite; }
+}
+@keyframes shv7-zoom { 0%,100%{transform:scale(1)} 50%{transform:scale(1.018)} }
+@keyframes shv7-steam { 0%,100%{transform:translate3d(0,2px,0);opacity:.55} 50%{transform:translate3d(0,-4px,0);opacity:1} }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+}
+html[data-motion='reduced'] .lab-stage::before { animation: none !important; opacity: 0 !important; }
+
+/* Oleada 8 · Food: platillos y orden con entrada apetitosa suave. Premium limpio, sin explosión; solo transform/opacity/clip-path. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) { html:not([data-motion='reduced']) 
+.comal__dish { transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .55s ease; animation:shv8-food-in .9s cubic-bezier(.22,1,.36,1) backwards; }
+.comal__dish:nth-child(2){animation-delay:.1s} .comal__dish:nth-child(3){animation-delay:.2s} .comal__dish:nth-child(4){animation-delay:.3s}
+.comal__order,.comal__sum { position:relative; overflow:hidden; }
+.comal__order::before { content:''; position:absolute; inset:0; pointer-events:none; opacity:0; background:linear-gradient(105deg,transparent 35%,rgba(238,240,242,.15) 50%,transparent 65%); animation:shv8-food-light 9s ease-in-out infinite; }
+}
+@media (hover:hover) and (pointer:fine) { .comal__dish:hover { transform:translate3d(0,-3px,0) scale(1.01); } }
+.comal__dish:active { transform:scale(.98); opacity:.88; }
+@keyframes shv8-food-in { from{transform:translate3d(0,16px,0);opacity:0} to{transform:none;opacity:1} }
+@keyframes shv8-food-light { 0%,30%{transform:translate3d(-70%,0,0);opacity:0} 50%{opacity:1} 75%,100%{transform:translate3d(70%,0,0);opacity:0} }
+html[data-motion='reduced'] .comal__dish,.comal__order,.comal__sum { animation:none !important; transition:none !important; }

@@ -594,3 +594,15 @@
 :root[data-motion='reduced'] .trazo__summary-dot {
   transition: none;
 }
+
+/* Oleada 7 · Fashion: pasarela, prenda que desfila de lado a lado con balanceo elegante: premium limpio, sin explosión. Luz suave autónoma de lado a lado, protagonista grande con respiro elegante, tipografía cuidada. Solo transform/opacity; reduced motion apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .trazo-g { animation: shv7-runway 10s ease-in-out infinite; }
+  .trazo-row { animation: shv7-rise 9s ease-in-out infinite; }
+  .trazo-row:nth-child(2n){animation-delay:1.4s}
+}
+@keyframes shv7-runway { 0%,100%{transform:translate3d(-1.5%,0,0) rotate(-.6deg)} 50%{transform:translate3d(1.5%,-4px,0) rotate(.6deg)} }
+@keyframes shv7-rise { 0%,100%{transform:translate3d(0,0,0);opacity:.85} 50%{transform:translate3d(3px,0,0);opacity:1} }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+}
+html[data-motion='reduced'] .lab-stage::before { animation: none !important; opacity: 0 !important; }
