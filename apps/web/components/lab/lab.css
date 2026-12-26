@@ -595,3 +595,22 @@ html[data-motion='reduced'] .lab-x .shv-segmented__item,.lab-stepper__btn { anim
 @keyframes shv8-rise { from{transform:translate3d(0,18px,0);opacity:0} to{transform:none;opacity:1} }
 @keyframes shv8-total-light { 0%,25%{transform:translate3d(-70%,0,0);opacity:0} 45%{opacity:1} 70%,100%{transform:translate3d(70%,0,0);opacity:0} }
 html[data-motion='reduced'] .lab-group,.lab-total,.lab-total::before { animation:none !important; transition:none !important; }
+
+/* Oleada 10 (rama -2) · Lab interno premium sin explosión: hilo de luz elegante que
+   viaja solo por el borde del stage, lista About en cascada y referencia con lift.
+   Solo transform/opacity; reduced-motion lo apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) { html:not([data-motion='reduced'])
+.lab-stage::after { content:''; position:absolute; left:0; right:0; bottom:0; height:1px; pointer-events:none; opacity:0;
+  background:linear-gradient(90deg,transparent,rgba(238,240,242,.55),transparent);
+  transform:translate3d(-60%,0,0); animation:shv10-edge 9s ease-in-out infinite; }
+.lab-about__list > * { animation:shv8-rise .9s cubic-bezier(.22,1,.36,1) backwards; }
+.lab-about__list > *:nth-child(2){animation-delay:.1s} .lab-about__list > *:nth-child(3){animation-delay:.2s}
+.lab-about__list > *:nth-child(4){animation-delay:.3s} .lab-about__list > *:nth-child(5){animation-delay:.4s}
+.lab-ref { transition:transform .5s cubic-bezier(.22,1,.36,1),opacity .5s ease; }
+.lab-total__value { display:inline-block; animation:shv10-value 8s ease-in-out infinite; }
+}
+@media (hover:hover) and (pointer:fine) { .lab-ref:hover { transform:translate3d(0,-3px,0); } }
+@keyframes shv10-edge { 0%,20%{transform:translate3d(-60%,0,0);opacity:0} 45%{opacity:1} 75%,100%{transform:translate3d(60%,0,0);opacity:0} }
+@keyframes shv10-value { 0%,100%{transform:scale(1)} 50%{transform:scale(1.025)} }
+html[data-motion='reduced'] .lab-stage::after,.lab-about__list > *,.lab-total__value { animation:none !important; transition:none !important; }
+html[data-motion='reduced'] .lab-stage::after { opacity:0 !important; }
