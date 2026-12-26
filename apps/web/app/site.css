@@ -3017,9 +3017,9 @@ html[data-motion='reduced'] .control-poster ::after {
   html:not([data-motion='reduced']) .site-plan {
     transition: opacity 700ms var(--shv-curve-glide), transform 700ms var(--shv-curve-glide);
   }
-  html:not([data-motion='reduced']) .site-plans .site-plan:nth-child(2) { transition-delay: 90ms; }
-  html:not([data-motion='reduced']) .site-plans .site-plan:nth-child(3) { transition-delay: 180ms; }
-  html:not([data-motion='reduced']) .site-plans .site-plan:nth-child(4) { transition-delay: 270ms; }
+  html:not([data-motion='reduced']) .site-plans .site-plan:nth-child(2) { transition-delay: 90ms, 90ms, 0s; }
+  html:not([data-motion='reduced']) .site-plans .site-plan:nth-child(3) { transition-delay: 180ms, 180ms, 0s; }
+  html:not([data-motion='reduced']) .site-plans .site-plan:nth-child(4) { transition-delay: 270ms, 270ms, 0s; }
   /* The sheen travels past the card's sides. Its chamfer already hid it, but the page still
      counted it as width: 651 px on a 412 px phone. */
   html:not([data-motion='reduced']) .site-plan[data-featured] {
@@ -3539,13 +3539,13 @@ html[data-motion='reduced'] .site-footer__mark {
   html:not([data-motion='reduced']) .site-plan,
   html:not([data-motion='reduced']) a.site-lab__tile,
   html:not([data-motion='reduced']) .site-work__visual {
-    transition: transform 420ms var(--shv-curve-glide);
+    transition: translate 420ms var(--shv-curve-glide);
   }
   html:not([data-motion='reduced']) .site-plan:hover,
   html:not([data-motion='reduced']) a.site-lab__tile:hover,
   html:not([data-motion='reduced']) a.site-lab__tile:focus-visible,
   html:not([data-motion='reduced']) .site-work__visual:hover {
-    transform: translateY(-3px);
+    translate: 0 -3px;
   }
   html:not([data-motion='reduced']) .site-footer a,
   html:not([data-motion='reduced']) .site-footer button.site-linkish {
@@ -3565,6 +3565,7 @@ html[data-motion='reduced'] .site-footer a,
 html[data-motion='reduced'] .site-footer button.site-linkish {
   transition: none !important;
   transform: none !important;
+  translate: none !important;
 }
 
 /* ── Oleada 5f · Flora estilo reel (Dos Hielos adaptado) ────────────────
@@ -3695,9 +3696,12 @@ html[data-motion='reduced'] .site-lab__cover img {
     opacity: 0;
     transform: rotateX(16deg) rotateY(-7deg) translateY(46px) scale(0.96);
   }
+  /* The hover's lift (5e) moves translate, not transform, with its own 420 ms and no delay: on
+     transform it took this entrance's 900 ms and the cards' stagger (up to 270 ms, wave 1) and
+     answered the pointer late. The delays above (wave 1) list the same three. */
   html:not([data-motion='reduced']) .site-plan[data-reveal] {
-    transition: opacity 700ms var(--shv-curve-glide), transform 900ms var(--shv-curve-seam);
-    transition-delay: calc(var(--d, 0) * 110ms);
+    transition: opacity 700ms var(--shv-curve-glide), transform 900ms var(--shv-curve-seam), translate 420ms var(--shv-curve-glide);
+    transition-delay: calc(var(--d, 0) * 110ms), calc(var(--d, 0) * 110ms), 0s;
     transform-origin: 50% 100%;
   }
   html:not([data-motion='reduced']) .site-plan[data-reveal][data-inview] .site-plan__price {
