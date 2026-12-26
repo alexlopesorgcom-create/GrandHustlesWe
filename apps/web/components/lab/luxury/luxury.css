@@ -245,4 +245,4 @@ html[data-motion='reduced'] .lab-stage::before { animation: none !important; opa
 .lux__part-list li:active { transform:scale(.98); opacity:.88; }
 @keyframes shv8-lux-in { from{transform:translate3d(0,16px,0);opacity:0} to{transform:none;opacity:1} }
 @keyframes shv8-lux-light { 0%,30%{transform:translate3d(-70%,0,0);opacity:0} 50%{opacity:1} 75%,100%{transform:translate3d(70%,0,0);opacity:0} }
-html[data-motion='reduced'] .lux__part-list li,.lux__total { animation:none !important; transition:none !important; }
+html[data-motion='reduced'] .lux__part-list li, html[data-motion='reduced'] .lux__total { animation:none !important; transition:none !important; }

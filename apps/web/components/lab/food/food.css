@@ -642,4 +642,4 @@ html[data-motion='reduced'] .lab-stage::before { animation: none !important; opa
 .comal__dish:active { transform:scale(.98); opacity:.88; }
 @keyframes shv8-food-in { from{transform:translate3d(0,16px,0);opacity:0} to{transform:none;opacity:1} }
 @keyframes shv8-food-light { 0%,30%{transform:translate3d(-70%,0,0);opacity:0} 50%{opacity:1} 75%,100%{transform:translate3d(70%,0,0);opacity:0} }
-html[data-motion='reduced'] .comal__dish,.comal__order,.comal__sum { animation:none !important; transition:none !important; }
+html[data-motion='reduced'] .comal__dish, html[data-motion='reduced'] .comal__order, html[data-motion='reduced'] .comal__sum { animation:none !important; transition:none !important; }

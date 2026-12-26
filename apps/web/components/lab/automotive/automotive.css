@@ -218,4 +218,4 @@ html[data-motion='reduced'] .lab-stage::before { animation: none !important; opa
 .car__spec:active { transform:scale(.98); opacity:.88; }
 @keyframes shv8-car-in { from{transform:translate3d(0,16px,0);opacity:0} to{transform:none;opacity:1} }
 @keyframes shv8-car-light { 0%,30%{transform:translate3d(-70%,0,0);opacity:0} 50%{opacity:1} 75%,100%{transform:translate3d(70%,0,0);opacity:0} }
-html[data-motion='reduced'] .car__spec,.car__chip,.car__total { animation:none !important; transition:none !important; }
+html[data-motion='reduced'] .car__spec, html[data-motion='reduced'] .car__chip, html[data-motion='reduced'] .car__total { animation:none !important; transition:none !important; }
