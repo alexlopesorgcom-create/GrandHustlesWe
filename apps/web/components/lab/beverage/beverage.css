@@ -262,7 +262,9 @@
   .bev__art { animation: shv7-float 7s ease-in-out infinite; }
   .bev__botanical { animation: shv7-sway 9s ease-in-out infinite; transform-origin:50% 100%; }
 }
-@keyframes shv7-wave { 0%,100%{transform:translate3d(-4%,0,0);opacity:.75} 50%{transform:translate3d(4%,0,0);opacity:1} }
+/* The colour breathes in place. It used to slide 4% of the drawing to each side, and the liquid's
+   clip slid with it: the drink left the glass and the bottle. */
+@keyframes shv7-wave { 0%,100%{opacity:.75} 50%{opacity:1} }
 @keyframes shv7-float { 0%,100%{transform:translate3d(0,0,0)} 50%{transform:translate3d(0,-6px,0)} }
 @keyframes shv7-sway { 0%,100%{transform:rotate(-1.2deg)} 50%{transform:rotate(1.2deg)} }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
