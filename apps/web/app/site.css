@@ -3045,3 +3045,48 @@ html[data-motion='reduced'] .site-plan[data-featured]::after {
   animation: none !important;
   opacity: 0 !important;
 }
+
+/* ── Oleada 2 (prueba/animaciones-premium): titular con la farola + ola del teatro ──
+   Solo transform/opacity/clip-path; reduced motion y tier low (sin data-theatre=live) no lo ven. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* El titular se revela línea por línea cuando hero-intro enciende las palabras
+     (data-intro-words llega tras el parpadeo de la farola): máscara en ángulo de costura. */
+  html[data-intro-words]:not([data-motion='reduced']) .site-hero__line {
+    animation: shv-hero-line 1100ms var(--shv-curve-glide) both;
+  }
+  html[data-intro-words]:not([data-motion='reduced']) .site-hero__line + .site-hero__line {
+    animation-delay: 220ms;
+  }
+  /* Ola de luz entre actos: banda diagonal que DivisionTheatre mueve con el scroll (GSAP scrub).
+     Solo existe visualmente con el teatro en vivo; en stills/reduced no se pinta. */
+  html:not([data-motion='reduced']) .site-theatre[data-theatre='live'] .site-theatre__wave {
+    position: absolute;
+    top: -12%;
+    bottom: -12%;
+    left: 0;
+    width: 42%;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(100deg, transparent 8%, rgba(107, 143, 255, 0.10) 38%, rgba(238, 240, 242, 0.16) 50%, rgba(107, 143, 255, 0.08) 62%, transparent 92%);
+    transform: translate3d(-130%, 0, 0) skewX(-14deg);
+    will-change: transform, opacity;
+  }
+}
+@keyframes shv-hero-line {
+  from {
+    clip-path: polygon(0 0, 0 0, -18% 100%, -18% 100%);
+    transform: translate3d(0, 0.18em, 0);
+  }
+  to {
+    clip-path: polygon(0 0, 118% 0, 100% 100%, -18% 100%);
+    transform: translate3d(0, 0, 0);
+  }
+}
+html[data-motion='reduced'] .site-hero__line,
+html[data-motion='reduced'] .site-theatre__wave {
+  animation: none !important;
+  clip-path: none !important;
+}
+html[data-motion='reduced'] .site-theatre__wave {
+  opacity: 0 !important;
+}
