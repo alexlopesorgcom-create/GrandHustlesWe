@@ -4090,3 +4090,9 @@ html[data-motion='reduced'] .site-section::after {
   animation: none !important;
   opacity: 0 !important;
 }
+
+/* ── Oleada 6m · Contención del viaje de luz ───────────────────────────
+   La luz autónoma de 6l no debe crear scroll horizontal en teléfono. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-section { overflow-x: clip; }
+}
