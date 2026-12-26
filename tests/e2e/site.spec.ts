@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { watchErrors } from './helpers';
 
 /**
@@ -454,6 +454,142 @@ test('lab bebida: con movimiento reducido el vaso 3D es una imagen fija', async 
   expect(Buffer.compare(changed, await canvas.screenshot()), 'el 3D se mueve después del cambio').toBe(0);
   w.expectNone();
   await context.close();
+});
+
+/** CSS animations of a Lab stage, its pseudo-elements and its children, by state. */
+async function stageLoops(page: Page, stage: string): Promise<{ running: string[]; paused: string[] }> {
+  return page.locator(stage).evaluate((el) => {
+    const all = el.getAnimations({ subtree: true }) as CSSAnimation[];
+    const of = (state: AnimationPlayState) => all.filter((a) => a.playState === state).map((a) => a.animationName);
+    return { running: of('running'), paused: of('paused') };
+  });
+}
+
+/** Records, frame by frame, the top (relative to the stage) of the botanical the next click adds. */
+async function watchDrop(page: Page): Promise<() => Promise<number[]>> {
+  await page.locator('.bev__stage').evaluate((el) => {
+    const before = new Set(el.querySelectorAll('.bev__botanical[data-on]'));
+    const tops: number[] = [];
+    (window as unknown as { __drop: number[] }).__drop = tops;
+    const t0 = performance.now();
+    const tick = () => {
+      const g = [...el.querySelectorAll('.bev__botanical[data-on]')].find((n) => !before.has(n));
+      if (g) tops.push(g.getBoundingClientRect().top - el.getBoundingClientRect().top);
+      if (performance.now() - t0 < 2500) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  return async () => {
+    await page.waitForTimeout(2600);
+    return page.evaluate(() => (window as unknown as { __drop: number[] }).__drop);
+  };
+}
+
+test('lab bebida: en el nivel bajo el dibujo hace de respaldo y sigue la receta sin redibujarse solo', async ({ page }) => {
+  const w = watchErrors(page);
+  // quality=low is the tier of the devices that do not run the 3D: the drawing is what they see.
+  await page.goto('/lab/beverage?quality=low');
+  const stage = page.locator('.bev__stage');
+  await expect(stage).toHaveAttribute('data-mode', 'still');
+  for (const art of await stage.locator('.bev__art').all()) await expect(art).toHaveCSS('opacity', '1');
+  // Nothing loops inside the drawing: a loop there repaints it on every frame.
+  const inner = await stage.evaluate((el) => [...el.querySelectorAll('.bev__tint, .bev__botanical')].flatMap((n) => n.getAnimations()).length);
+  expect(inner, 'algo se anima dentro del dibujo').toBe(0);
+  // Each base keeps the glow it was given: nothing replaces its opacity.
+  await page.getByRole('radio', { name: 'Agua mineral' }).click();
+  const glow = stage.locator('use.bev__tint');
+  await expect
+    .poll(() => glow.evaluate((u) => Math.abs(Number(getComputedStyle(u).opacity) - Number(u.style.opacity))))
+    .toBeLessThan(0.01);
+  // A chosen botanical drops into the drink.
+  const drop = await watchDrop(page);
+  await page.getByRole('button', { name: 'Pepino' }).click();
+  const tops = await drop();
+  expect(tops.length, 'la guarnición no apareció').toBeGreaterThan(5);
+  expect(tops[tops.length - 1]! - Math.min(...tops), 'la guarnición apareció en su sitio, sin caer').toBeGreaterThan(60);
+  // On screen the stage's light and float run; off screen they stop, and they go on when it is back.
+  expect((await stageLoops(page, '.bev__stage')).running.length).toBeGreaterThan(0);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect.poll(async () => (await stageLoops(page, '.bev__stage')).running).toEqual([]);
+  await stage.scrollIntoViewIfNeeded();
+  await expect.poll(async () => (await stageLoops(page, '.bev__stage')).running.length).toBeGreaterThan(0);
+  w.expectNone();
+});
+
+/** A context with motion reduced by the system setting, or by the choice stored on the page. */
+async function reducedContext(browser: import('@playwright/test').Browser, by: 'system' | 'page') {
+  const context = await browser.newContext({ reducedMotion: by === 'system' ? 'reduce' : 'no-preference', viewport: { width: 1440, height: 900 } });
+  if (by === 'page') await context.addInitScript(() => localStorage.setItem('shv:motion', 'reduced'));
+  return context;
+}
+
+for (const by of ['system', 'page'] as const) {
+  test(`lab bebida: con movimiento reducido (${by === 'system' ? 'del sistema' : 'elegido en la página'}) el dibujo está quieto y la guarnición aparece en su sitio`, async ({ browser }) => {
+    const context = await reducedContext(browser, by);
+    const page = await context.newPage();
+    const w = watchErrors(page);
+    await page.goto('/lab/beverage?quality=low');
+    await expect(page.locator('.bev__stage')).toHaveAttribute('data-mode', 'still');
+    await expect.poll(async () => (await stageLoops(page, '.bev__stage')).running, 'algo se anima con movimiento reducido').toEqual([]);
+    const drop = await watchDrop(page);
+    await page.getByRole('button', { name: 'Pepino' }).click();
+    const tops = await drop();
+    expect(tops.length, 'la guarnición no apareció').toBeGreaterThan(5);
+    expect(Math.max(...tops) - Math.min(...tops), 'la guarnición se movió').toBeLessThan(2);
+    w.expectNone();
+    await context.close();
+  });
+}
+
+/** The still photo a stage falls back to: shown, loaded and not moving. */
+async function expectPosterStill(stage: Locator) {
+  const posters = stage.locator('img.lab-stage__poster');
+  await expect
+    .poll(() => posters.evaluateAll((imgs) => imgs.filter((i) => getComputedStyle(i).opacity === '1' && (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0).length), 'no se ve la foto fija')
+    .toBeGreaterThan(0);
+  expect(await posters.evaluateAll((imgs) => imgs.flatMap((i) => i.getAnimations()).length), 'la foto fija se mueve').toBe(0);
+}
+
+test('lab coche: en el nivel bajo la foto fija hace de respaldo, quieta; su luz para fuera de pantalla y no corre con movimiento reducido', async ({ browser }) => {
+  for (const motion of ['full', 'system', 'page'] as const) {
+    const context = motion === 'full' ? await browser.newContext({ viewport: { width: 1440, height: 900 } }) : await reducedContext(browser, motion);
+    const page = await context.newPage();
+    const w = watchErrors(page);
+    await page.goto('/lab/automotive?quality=low');
+    const stage = page.locator('.car__stage');
+    await expect(stage).toHaveAttribute('data-mode', 'still');
+    await expectPosterStill(stage);
+    if (motion === 'full') {
+      expect((await stageLoops(page, '.car__stage')).running, 'la luz del escenario no corre').toContain('shv7-light');
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await expect.poll(async () => (await stageLoops(page, '.car__stage')).running).toEqual([]);
+    } else {
+      await expect.poll(async () => (await stageLoops(page, '.car__stage')).running, `algo se anima (${motion})`).toEqual([]);
+    }
+    w.expectNone();
+    await context.close();
+  }
+});
+
+test('lab reloj: en el nivel bajo la foto fija hace de respaldo, quieta, sobre su cuadrícula de dibujo', async ({ browser }) => {
+  for (const motion of ['full', 'system', 'page'] as const) {
+    const context = motion === 'full' ? await browser.newContext({ viewport: { width: 1440, height: 900 } }) : await reducedContext(browser, motion);
+    const page = await context.newPage();
+    const w = watchErrors(page);
+    await page.goto('/lab/luxury?quality=low');
+    const stage = page.locator('.lux__stage');
+    await expect(stage).toHaveAttribute('data-mode', 'still');
+    await expectPosterStill(stage);
+    // The drafting grid behind the watch is its stage's ::before: in sight, still and under the watch.
+    const grid = await stage.evaluate((el) => {
+      const cs = getComputedStyle(el, '::before');
+      return { opacity: cs.opacity, transform: cs.transform, zIndex: cs.zIndex, animation: cs.animationName, grid: cs.backgroundSize };
+    });
+    expect(grid, `la cuadrícula se mueve, se tapa o desaparece (${motion})`).toEqual({ opacity: '1', transform: 'none', zIndex: 'auto', animation: 'none', grid: '48px 48px, 48px 48px' });
+    await expect.poll(async () => (await stageLoops(page, '.lux__stage')).running, `algo se anima en el escenario (${motion})`).toEqual([]);
+    w.expectNone();
+    await context.close();
+  }
 });
 
 test('signature: el contraste se calcula a partir de los tokens', async ({ page }) => {
