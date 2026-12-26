@@ -643,3 +643,14 @@ html[data-motion='reduced'] .lab-stage::before { animation: none !important; opa
 @keyframes shv8-food-in { from{transform:translate3d(0,16px,0);opacity:0} to{transform:none;opacity:1} }
 @keyframes shv8-food-light { 0%,30%{transform:translate3d(-70%,0,0);opacity:0} 50%{opacity:1} 75%,100%{transform:translate3d(70%,0,0);opacity:0} }
 html[data-motion='reduced'] .comal__dish,.comal__order,.comal__sum { animation:none !important; transition:none !important; }
+
+/* Oleada 12 (rama -2) · Food platillos: acabado premium en su estilo, sin explosión.
+   Solo transform/opacity; reduced motion apaga. Reversible borrando este bloque. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) 
+  .comal__heat { animation: shv12-food-heat 5s ease-in-out infinite; }
+  .comal__dish-price { animation: shv12-food-price 8s ease-in-out infinite; }
+  @keyframes shv12-food-heat { 0%,100%{transform:translate3d(0,3px,0) scale(1);opacity:.7} 50%{transform:translate3d(0,-5px,0) scale(1.04);opacity:1} }
+  @keyframes shv12-food-price { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+
+}
