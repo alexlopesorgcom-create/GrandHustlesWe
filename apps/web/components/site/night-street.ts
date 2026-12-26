@@ -90,7 +90,7 @@ export const LOOK = {
   sigmaS: 0.07,
   sigmaT: 0.085,
   g: 0.55,
-  halo: 0.006,
+  halo: 0.0075,
   /** The beam: its edge, from cosine 0.5 to 0.68 of the head's axis (about 47° to 60°), and the
    *  spill beyond it. A defined edge draws the cone in the fog. */
   cone: [0.5, 0.68, 0.015] as Triple,
@@ -114,8 +114,8 @@ export const LOOK = {
   zMax: 30,
   grain: 0.035,
   /** The film's toe: black point and contrast, in display values. */
-  black: 0.025,
-  contrast: 1.12,
+  black: 0.02,
+  contrast: 1.16,
   vignette: 0.55,
   /** A graduated filter: how much darker the bottom of the frame is. */
   grad: 0.7,
@@ -123,7 +123,7 @@ export const LOOK = {
    *  brightness, half their width (as a share of a head's length) and how far they stretch towards
    *  the camera (as a share of their mirror image's distance below the horizon). */
   wet: 0.85,
-  shine: 1.4,
+  shine: 1.55,
   streak: [0.9, 0.55] as readonly [number, number],
   /** Air moved by the visitor: metres the camera rises per CSS pixel scrolled (near flakes travel
    *  further than far ones), and how strongly the pointer parts the snow. */
