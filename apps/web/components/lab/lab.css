@@ -582,6 +582,8 @@ html[data-motion='reduced'] .lab-stage::before { animation: none !important; opa
 /* Oleada 8a · Configurador suave premium: estados que se asientan, hover/touch elegante, sin explosión. Solo transform/opacity. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { html:not([data-motion='reduced']) 
 .lab-x .shv-segmented__item,.lab-stepper__btn,.lab-range::-webkit-slider-thumb { transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .45s ease; }
+/* The selected option keeps the design system's colour change (one transition list per element). */
+html:not([data-motion='reduced']) .lab-x .shv-segmented__item { transition: background-color var(--shv-duration-base) var(--shv-curve-precise), color var(--shv-duration-base), transform .45s cubic-bezier(.22,1,.36,1), opacity .45s ease; }
 .lab-x .shv-segmented__item[aria-checked='true'],.lab-x .shv-segmented__item[aria-pressed='true'] { transform:translate3d(0,-2px,0) scale(1.02); }
 .lab-x .shv-segmented__item:active,.lab-stepper__btn:active { transform:scale(.96); opacity:.85; }
 .lab-dot { transition:transform .45s cubic-bezier(.22,1,.36,1); }
