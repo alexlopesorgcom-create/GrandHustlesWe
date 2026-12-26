@@ -268,3 +268,16 @@
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
 }
 html[data-motion='reduced'] .lab-stage::before { animation: none !important; opacity: 0 !important; }
+
+/* Oleada 8 · Beverage: botellas y ticket con flotación suave al elegir. Premium limpio, sin explosión; solo transform/opacity/clip-path. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) { html:not([data-motion='reduced']) 
+.bev__bot { transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .55s ease; animation:shv8-bev-in .9s cubic-bezier(.22,1,.36,1) backwards; }
+.bev__bot:nth-child(2){animation-delay:.1s} .bev__bot:nth-child(3){animation-delay:.2s} .bev__bot:nth-child(4){animation-delay:.3s}
+.bev__ticket,.bev__total { position:relative; overflow:hidden; }
+.bev__ticket::before { content:''; position:absolute; inset:0; pointer-events:none; opacity:0; background:linear-gradient(105deg,transparent 35%,rgba(238,240,242,.15) 50%,transparent 65%); animation:shv8-bev-light 9s ease-in-out infinite; }
+}
+@media (hover:hover) and (pointer:fine) { .bev__bot:hover { transform:translate3d(0,-3px,0) scale(1.01); } }
+.bev__bot:active { transform:scale(.98); opacity:.88; }
+@keyframes shv8-bev-in { from{transform:translate3d(0,16px,0);opacity:0} to{transform:none;opacity:1} }
+@keyframes shv8-bev-light { 0%,30%{transform:translate3d(-70%,0,0);opacity:0} 50%{opacity:1} 75%,100%{transform:translate3d(70%,0,0);opacity:0} }
+html[data-motion='reduced'] .bev__bot,.bev__ticket,.bev__total { animation:none !important; transition:none !important; }
