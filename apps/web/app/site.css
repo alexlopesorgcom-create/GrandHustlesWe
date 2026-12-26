@@ -3079,7 +3079,8 @@ html[data-motion='reduced'] .site-plan[data-featured]::after {
   html[data-intro='play'][data-intro-words] .site-hero[data-playing] .site-hero__line {
     animation-play-state: running !important;
   }
-  /* Ola de luz entre actos: banda diagonal que DivisionTheatre mueve con el scroll (GSAP scrub).
+  /* Ola de luz entre actos: banda diagonal que DivisionTheatre mueve con el scroll mientras la
+     cámara viaja de un acto al siguiente; entre tanto espera fuera del escenario (-140 %).
      Solo existe visualmente con el teatro en vivo; en stills/reduced no se pinta. */
   html:not([data-motion='reduced']) .site-theatre[data-theatre='live'] .site-theatre__wave {
     position: absolute;
@@ -3090,7 +3091,7 @@ html[data-motion='reduced'] .site-plan[data-featured]::after {
     pointer-events: none;
     opacity: 0;
     background: linear-gradient(100deg, transparent 8%, rgba(107, 143, 255, 0.10) 38%, rgba(238, 240, 242, 0.16) 50%, rgba(107, 143, 255, 0.08) 62%, transparent 92%);
-    transform: translate3d(-130%, 0, 0) skewX(-14deg);
+    transform: translate3d(-140%, 0, 0) skewX(-14deg);
     will-change: transform, opacity;
   }
 }

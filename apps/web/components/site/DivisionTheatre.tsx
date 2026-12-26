@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { StatusBadge } from '@shinovare/design-system/react';
-import { documentMotionReduced, getPerformanceTier, onDocumentMotionChange } from '@shinovare/motion-engine';
+import { documentMotionReduced, getPerformanceTier, onDocumentMotionChange, smoothstep } from '@shinovare/motion-engine';
 import type { Division, Lang, TheatreCopy } from '@/lib/content/site';
 import type { Theatre } from './theatre/theatre-scene';
 import { loadCinema, whenIdle } from './cinema/gsap';
@@ -105,23 +105,26 @@ export function DivisionTheatre({ divisions, lang, copy, demoId }: { divisions: 
       );
       io.observe(root);
       cancelIdle = whenIdle(() => {
-        void loadCinema().then(({ gsap }) => {
+        void loadCinema().then(({ gsap, ScrollTrigger }) => {
           if (cancelled || root.dataset.theatre !== 'live') return;
           cards = gsap.context(() => {
-            // Oleada 2: una ola de luz cruza el escenario con el scroll, entre actos
-            // (solo transform/opacity; este bloque solo corre con el teatro en vivo).
-            const wave = root.querySelector('.site-theatre__wave');
+            // A wave of light crosses the stage while the camera travels from one act to the next:
+            // the same stretch of the scroll and the same curve as the camera (theatre-scene.ts,
+            // smooth(0.18, 0.82) of the way between two acts). While an act holds, and before the
+            // first or after the last, it waits off the stage. Transform and opacity only, written
+            // when the scroll moves; the CSS draws it only while the theatre is live.
+            const wave = root.querySelector<HTMLElement>('.site-theatre__wave');
             if (wave) {
-              gsap.fromTo(
-                wave,
-                { xPercent: -130, opacity: 0 },
-                {
-                  xPercent: 320,
-                  opacity: 1,
-                  ease: 'none',
-                  scrollTrigger: { trigger: root, start: 'top bottom', end: 'bottom top', scrub: true },
-                },
-              );
+              const last = divisions.length - 1;
+              const place = () => {
+                const p = progress();
+                const i = Math.floor(p);
+                const g = i < 0 || i >= last ? 0 : smoothstep(0.18, 0.82, p - i);
+                wave.style.opacity = Math.sin(Math.PI * g).toFixed(3);
+                wave.style.transform = `translate3d(${(-140 + 420 * g).toFixed(1)}%, 0, 0) skewX(-14deg)`;
+              };
+              ScrollTrigger.create({ trigger: root, start: 'top bottom', end: 'bottom top', onUpdate: place, onRefresh: place });
+              place();
             }
             for (const li of list.querySelectorAll<HTMLElement>('.site-act')) {
               const card = li.querySelector('.site-act__card');
@@ -132,6 +135,11 @@ export function DivisionTheatre({ divisions, lang, copy, demoId }: { divisions: 
                 .to(card, { opacity: 1, duration: 0.24 })
                 .to(card, { opacity: 0, y: -70, duration: 0.38, ease: 'shv.exit' });
             }
+            // Reverting the context kills the trigger; the wave's inline place goes with it.
+            return () => {
+              wave?.style.removeProperty('opacity');
+              wave?.style.removeProperty('transform');
+            };
           }, root);
         });
       }, 3000);
