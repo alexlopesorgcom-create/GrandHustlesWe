@@ -332,7 +332,7 @@ export function BeautyExperience({ lang }: { lang: Lang }) {
             <Segmented label={t.pro} value={pro} onChange={choosePro} options={[{ value: 'any' as ProChoice, label: t.any }, ...PROS.map((p) => ({ value: p as ProChoice, label: PRO_NAME[p] }))]} />
           </div>
 
-          <div className="lab-group barro__days">
+          <div className="lab-group barro__days" data-play>
             <p className="lab-label" aria-hidden="true">
               <span>{t.day}</span>
               <b>{t.closedHint}</b>

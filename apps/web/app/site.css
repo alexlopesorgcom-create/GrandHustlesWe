@@ -2214,8 +2214,11 @@ a.site-lab__tile:focus-visible .site-lab__cover::after {
   initial-value: 50%;
 }
 
-/* Nothing animates off screen: a [data-play] region that is not on screen pauses its animations.
-   During the intro the hero waits under the overlay. */
+/* Nothing animates off screen: a [data-play] region that is not on screen pauses its animations,
+   those of its own light layers (::before, ::after) included. During the intro the hero waits
+   under the overlay. */
+[data-play]:not([data-playing])::before,
+[data-play]:not([data-playing])::after,
 [data-play]:not([data-playing]) *,
 [data-play]:not([data-playing]) *::before,
 [data-play]:not([data-playing]) *::after,
@@ -4182,12 +4185,8 @@ html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-architecture']) .
   63% { opacity: 1; }
   85%, 100% { transform: translateX(320%); opacity: 0; }
 }
-/* Each section is a play region (data-play): while it is off screen, what is inside it pauses
-   (the rule above, 'nothing animates off screen'), and so does this light, drawn on the section
-   itself. Before, the light kept crossing every section of the page all the time. */
-.site-section[data-play]:not([data-playing])::after {
-  animation-play-state: paused !important;
-}
+/* Each section is a play region (data-play): while it is off screen, this light pauses with
+   what is inside it ('nothing animates off screen', above). */
 html[data-motion='reduced'] .site-lab__cover::before,
 html[data-motion='reduced'] .site-section::after {
   animation: none !important;

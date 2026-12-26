@@ -575,9 +575,7 @@
 }
 html[data-motion='reduced'] .lab-stage::before { animation: none !important; opacity: 0 !important; }
 /* The head, the stage and the total are play regions (data-play, Reveal): off screen, what is
-   inside them pauses (site.css), and so does the stage's light, drawn on the stage itself.
-   Before, the three loops ran wherever the page was scrolled. */
-.lab-stage[data-play]:not([data-playing])::before { animation-play-state: paused !important; }
+   inside them pauses, and so do their own light layers (site.css). */
 
 /* Oleada 8a · Configurador suave premium: estados que se asientan, hover/touch elegante, sin explosión. Solo transform/opacity. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { html:not([data-motion='reduced']) 

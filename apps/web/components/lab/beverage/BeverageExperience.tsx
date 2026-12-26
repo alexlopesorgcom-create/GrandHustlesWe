@@ -448,7 +448,7 @@ export function BeverageExperience({ lang }: { lang: Lang }) {
           </p>
 
           {ticket ? (
-            <div className="bev__ticket">
+            <div className="bev__ticket" data-play>
               <p className="bev__ticket-title">{t.ticket}</p>
               <dl>
                 <div>

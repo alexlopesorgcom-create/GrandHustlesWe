@@ -178,7 +178,7 @@ export function FoodExperience({ lang }: { lang: Lang }) {
         <div className="comal__menu">
           <h2 className="comal__menu-title">{t.menu}</h2>
           {SECTIONS.map((sec) => (
-            <section key={sec} className="comal__section" aria-labelledby={`${uid}-${sec}`}>
+            <section key={sec} className="comal__section" data-play aria-labelledby={`${uid}-${sec}`}>
               <header className="comal__section-head">
                 <h3 id={`${uid}-${sec}`}>{t.sections[sec]}</h3>
                 <p>{t.sectionNotes[sec]}</p>
@@ -220,7 +220,7 @@ export function FoodExperience({ lang }: { lang: Lang }) {
           ))}
         </div>
 
-        <aside ref={orderRef} className="comal__order" aria-labelledby={`${uid}-order`}>
+        <aside ref={orderRef} className="comal__order" data-play aria-labelledby={`${uid}-order`}>
           <h2 id={`${uid}-order`} ref={orderTitle} tabIndex={-1} className="comal__order-title">
             {t.order}
             <span>{t.items(count)}</span>
