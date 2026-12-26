@@ -3437,3 +3437,722 @@ html[data-motion='reduced'] .site-specimen__finish {
 html[data-motion='reduced'] .site-specimen__marks {
   opacity: 1 !important;
 }
+
+/* ── Oleada 5c · SIGNATURE metálico ─────────────────────────────────────
+   Una banda de luz platino cruza la muestra SIGNATURE ligada al scroll
+   (view timeline; sin soporte, simplemente no aparece) y la marca flota
+   leve. Solo transform/opacity; reduced motion lo apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-signature-sample {
+    position: relative;
+    overflow: hidden;
+  }
+  html:not([data-motion='reduced']) .site-signature-sample::after {
+    content: '';
+    position: absolute;
+    inset: -20% -10%;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(calc(var(--seam, 33.69deg) + 90deg), transparent 42%, rgba(225, 227, 230, 0.20) 50%, transparent 58%);
+    transform: translateX(-70%);
+  }
+  @supports (animation-timeline: view()) {
+    html:not([data-motion='reduced']) .site-signature-sample::after {
+      animation: shv-signature-sheen linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+  }
+  html:not([data-motion='reduced']) [data-inview] .site-signature-sample__mark,
+  html:not([data-motion='reduced']) .site-signature-sample[data-inview] .site-signature-sample__mark {
+    animation: shv-signature-float 6000ms var(--shv-curve-glide) infinite alternate;
+  }
+}
+@keyframes shv-signature-sheen {
+  0% { transform: translateX(-70%); opacity: 0; }
+  25%, 75% { opacity: 1; }
+  100% { transform: translateX(70%); opacity: 0; }
+}
+@keyframes shv-signature-float {
+  from { transform: translateY(0); }
+  to { transform: translateY(-5px); }
+}
+html[data-motion='reduced'] .site-signature-sample::after {
+  animation: none !important;
+  opacity: 0 !important;
+}
+html[data-motion='reduced'] .site-signature-sample__mark {
+  animation: none !important;
+}
+
+/* ── Oleada 5d · Footer que se reenciende ───────────────────────────────
+   La marca gigante del pie sube y gana luz al entrar (view timeline;
+   sin soporte queda como hoy) y una costura luminosa corona el footer.
+   Solo transform/opacity; reduced motion lo apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-footer::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -1px;
+    height: 1px;
+    pointer-events: none;
+    opacity: 0.55;
+    background: linear-gradient(90deg, transparent, rgba(107, 143, 255, 0.65) 50%, transparent);
+  }
+  @supports (animation-timeline: view()) {
+    html:not([data-motion='reduced']) .site-footer__mark {
+      animation: shv-footer-relight linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+@keyframes shv-footer-relight {
+  from { transform: translateY(7%); opacity: 0.35; }
+  to { transform: translateY(0); opacity: 1; }
+}
+html[data-motion='reduced'] .site-footer__mark {
+  animation: none !important;
+  opacity: 1 !important;
+}
+
+/* ── Oleada 5e · Micro-interacciones premium ────────────────────────────
+   Tarjetas de planes, Lab y showcase se elevan 3px al hover/focus con
+   curva glide y los enlaces del pie se desplazan 2px; sin cambiar
+   botones, función ni layout (transform no refluye). Solo en puntero
+   fino para no pelear con el toque en teléfono; reduced motion apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  html:not([data-motion='reduced']) .site-plan,
+  html:not([data-motion='reduced']) a.site-lab__tile,
+  html:not([data-motion='reduced']) .site-work__visual {
+    transition: transform 420ms var(--shv-curve-glide);
+  }
+  html:not([data-motion='reduced']) .site-plan:hover,
+  html:not([data-motion='reduced']) a.site-lab__tile:hover,
+  html:not([data-motion='reduced']) a.site-lab__tile:focus-visible,
+  html:not([data-motion='reduced']) .site-work__visual:hover {
+    transform: translateY(-3px);
+  }
+  html:not([data-motion='reduced']) .site-footer a,
+  html:not([data-motion='reduced']) .site-footer button.site-linkish {
+    transition: color 240ms var(--shv-curve-glide), transform 260ms var(--shv-curve-glide);
+  }
+  html:not([data-motion='reduced']) .site-footer a:hover,
+  html:not([data-motion='reduced']) .site-footer a:focus-visible,
+  html:not([data-motion='reduced']) .site-footer button.site-linkish:hover,
+  html:not([data-motion='reduced']) .site-footer button.site-linkish:focus-visible {
+    transform: translateX(2px);
+  }
+}
+html[data-motion='reduced'] .site-plan,
+html[data-motion='reduced'] a.site-lab__tile,
+html[data-motion='reduced'] .site-work__visual,
+html[data-motion='reduced'] .site-footer a,
+html[data-motion='reduced'] .site-footer button.site-linkish {
+  transition: none !important;
+  transform: none !important;
+}
+
+/* ── Oleada 5f · Flora estilo reel (Dos Hielos adaptado) ────────────────
+   Protagonista grande: el arte crece leve dentro del marco en el ciclo
+   de 10 s ya existente; cuando el ramo se completa (~46–62 %) una ola
+   orgánica de color cálido cruza el marco y se retira, como el cambio
+   de sabor del reel, sin tocar el configurador ni el cierre. El eyebrow
+   gana presencia con entrada escalonada. Solo transform/opacity;
+   [data-play] pausa fuera de pantalla; reduced motion lo apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .flora-poster__frame {
+    position: relative;
+  }
+  html:not([data-motion='reduced']) .flora-poster__art {
+    animation: shv-flora-hero 10s var(--shv-curve-glide) infinite;
+    transform-origin: 50% 82%;
+  }
+  html:not([data-motion='reduced']) .flora-poster__frame::after {
+    content: '';
+    position: absolute;
+    inset: -6% -14%;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(58% 46% at 50% 42%, rgba(214, 164, 96, 0.34), rgba(127, 168, 124, 0.16) 55%, transparent 76%);
+    animation: shv-flora-wave 10s var(--shv-curve-seam) infinite;
+  }
+  html:not([data-motion='reduced']) .flora-poster__eyebrow {
+    animation: shv-flora-eyebrow 10s var(--shv-curve-glide) infinite;
+  }
+}
+@keyframes shv-flora-hero {
+  0%, 40% { transform: scale(0.985); }
+  56%, 86% { transform: scale(1.045); }
+  96%, 100% { transform: scale(0.985); }
+}
+@keyframes shv-flora-wave {
+  0%, 42% { transform: translate3d(-46%, 10%, 0) scale(0.82); opacity: 0; }
+  56% { opacity: 1; }
+  72%, 100% { transform: translate3d(46%, -8%, 0) scale(1.12); opacity: 0; }
+}
+@keyframes shv-flora-eyebrow {
+  0%, 36% { transform: translate3d(0, 5px, 0); opacity: 0.45; }
+  50%, 86% { transform: translate3d(0, 0, 0); opacity: 1; }
+  96%, 100% { transform: translate3d(0, 5px, 0); opacity: 0.45; }
+}
+html[data-motion='reduced'] .flora-poster__art,
+html[data-motion='reduced'] .flora-poster__eyebrow {
+  animation: none !important;
+}
+html[data-motion='reduced'] .flora-poster__frame::after {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+/* ── Oleada 5g · Flora: explosión propia SHINOVARE ──────────────────────
+   Energía de reel, lenguaje propio: al completarse el ramo no hay ola
+   copiada de ningún video; hay una explosión de luz en ángulo de costura
+   (33.69°, la firma SIGNATURE) — un destello platino-dorado que nace del
+   centro del ramo, se abre en abanico y se apaga, una vez por ciclo de
+   10 s. Único de Flora/SHINOVARE. Solo transform/opacity/clip-path;
+   [data-play] pausa fuera de pantalla; reduced motion lo apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .flora-poster__frame::before {
+    content: '';
+    position: absolute;
+    inset: -18% -22%;
+    pointer-events: none;
+    opacity: 0;
+    background:
+      conic-gradient(from calc(var(--seam, 33.69deg)) at 50% 44%,
+        transparent 0deg, rgba(238, 240, 242, 0.5) 7deg, transparent 15deg,
+        transparent 42deg, rgba(214, 164, 96, 0.42) 50deg, transparent 59deg,
+        transparent 96deg, rgba(127, 168, 124, 0.4) 104deg, transparent 113deg,
+        transparent 168deg, rgba(238, 240, 242, 0.34) 175deg, transparent 183deg,
+        transparent 360deg);
+    clip-path: circle(0% at 50% 44%);
+    animation: shv-flora-burst 10s var(--shv-curve-seam) infinite;
+  }
+}
+@keyframes shv-flora-burst {
+  0%, 48% { clip-path: circle(0% at 50% 44%); transform: rotate(0deg) scale(0.9); opacity: 0; }
+  54% { opacity: 1; }
+  68%, 100% { clip-path: circle(72% at 50% 44%); transform: rotate(9deg) scale(1.06); opacity: 0; }
+}
+html[data-motion='reduced'] .flora-poster__frame::before {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+/* ── Oleada 6a · Titulares con segunda luz + parallax de posters ──────
+   Tras la máscara de costura existente, la palabra en itálica recibe un
+   barrido de luz platino (clip-path) y los posters del showcase/Lab
+   respiran con parallax interno ligado al scroll. Solo
+   transform/opacity/clip-path; reduced motion lo apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-section__head[data-reveal][data-inview] .site-section__title em {
+    animation: shv-title-em 1400ms var(--shv-curve-seam) 520ms backwards;
+  }
+  @supports (animation-timeline: view()) {
+    html:not([data-motion='reduced']) .site-lab__cover img {
+      animation: shv-poster-parallax linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+  }
+}
+@keyframes shv-title-em {
+  from { clip-path: polygon(-20% 0, 0 0, -12% 100%, -32% 100%); opacity: 0.35; }
+  to { clip-path: polygon(-20% 0, 140% 0, 128% 100%, -32% 100%); opacity: 1; }
+}
+@keyframes shv-poster-parallax {
+  from { transform: scale(1.09) translateY(2.2%); }
+  to { transform: scale(1.09) translateY(-2.2%); }
+}
+html[data-motion='reduced'] .site-section__title em,
+html[data-motion='reduced'] .site-lab__cover img {
+  animation: none !important;
+}
+
+/* ── Oleada 6b · Planes con entrada 3D de impacto ─────────────────────
+   Dirección reel: nada sutil. Las tarjetas entran girando en 3D con
+   perspectiva y el precio aterriza con golpe de escala; la destacada
+   recibe explosión de luz azul al entrar. Precios intactos (solo
+   transform/opacity/clip-path); reduced motion lo apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-plans { perspective: 1200px; }
+  html:not([data-motion='reduced']) .site-plan[data-reveal]:not([data-inview]) {
+    opacity: 0;
+    transform: rotateX(16deg) rotateY(-7deg) translateY(46px) scale(0.96);
+  }
+  html:not([data-motion='reduced']) .site-plan[data-reveal] {
+    transition: opacity 700ms var(--shv-curve-glide), transform 900ms var(--shv-curve-seam);
+    transition-delay: calc(var(--d, 0) * 110ms);
+    transform-origin: 50% 100%;
+  }
+  html:not([data-motion='reduced']) .site-plan[data-reveal][data-inview] .site-plan__price {
+    animation: shv-price-land 900ms var(--shv-curve-seam) calc(var(--d, 0) * 110ms + 260ms) backwards;
+  }
+  html:not([data-motion='reduced']) .site-plan[data-featured][data-inview]::before {
+    content: '';
+    position: absolute;
+    inset: -30% -20%;
+    pointer-events: none;
+    background: conic-gradient(from var(--seam) at 50% 38%, transparent 0deg, rgba(107,143,255,0.55) 12deg, transparent 26deg, transparent 120deg, rgba(238,240,242,0.4) 134deg, transparent 150deg, transparent 360deg);
+    animation: shv-plan-burst 1100ms var(--shv-curve-seam) 300ms backwards;
+  }
+}
+@keyframes shv-price-land {
+  0% { transform: scale(1.45) translateY(10px); opacity: 0; }
+  60% { transform: scale(0.97); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes shv-plan-burst {
+  from { clip-path: circle(0% at 50% 38%); opacity: 1; transform: rotate(-6deg); }
+  to { clip-path: circle(78% at 50% 38%); opacity: 0; transform: rotate(5deg); }
+}
+html[data-motion='reduced'] .site-plan,
+html[data-motion='reduced'] .site-plan__price {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+}
+
+/* ── Oleada 6d · Lab Flora: explosión propia estilo reel ──────────
+   Protagonista enorme que entra con impacto, explosión de luz/color
+   visible desde el objeto y nombre que aterriza grande. Sin tocar
+   escena 3D ni still; solo transform/opacity/clip-path. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-flora'])[data-inview] .site-lab__cover img {
+    animation: shv-lab-hero-flora 1200ms var(--shv-curve-seam) backwards;
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-flora']) .site-lab__cover::before {
+    content: '';
+    position: absolute;
+    inset: -25% -18%;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    background: conic-gradient(from var(--seam) at 50% 46%, transparent 0deg, rgba(214,164,96,0.65) 14deg, transparent 30deg, transparent 95deg, rgba(127,168,124,0.55) 112deg, transparent 130deg, transparent 205deg, rgba(214,164,96,0.65) 220deg, transparent 238deg, transparent 360deg);
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-flora'])[data-inview] .site-lab__cover::before {
+    animation: shv-lab-burst-flora 1250ms var(--shv-curve-seam) 120ms backwards;
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-flora'])[data-inview] .site-lab__name {
+    animation: shv-lab-name-flora 900ms var(--shv-curve-seam) 220ms backwards;
+    transform-origin: left bottom;
+  }
+}
+@keyframes shv-lab-hero-flora {
+  0% { transform: scale(1.38) translateY(6%) rotate(-8deg); opacity: 0.25; }
+  55% { transform: scale(1.1) translateY(-1%) rotate(0deg); opacity: 1; }
+  100% { transform: scale(1.09) translateY(0); opacity: 1; }
+}
+@keyframes shv-lab-burst-flora {
+  0% { clip-path: circle(0% at 50% 46%); opacity: 1; transform: rotate(-10deg) scale(0.85); }
+  45% { opacity: 1; }
+  100% { clip-path: circle(82% at 50% 46%); opacity: 0; transform: rotate(8deg) scale(1.12); }
+}
+@keyframes shv-lab-name-flora {
+  0% { transform: scale(1.5) translateY(16px); opacity: 0; }
+  60% { transform: scale(0.97); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-flora']) .site-lab__cover img,
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-flora']) .site-lab__name {
+  animation: none !important;
+}
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-flora']) .site-lab__cover::before {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+/* ── Oleada 6e · Lab Luxury: explosión propia estilo reel ──────────
+   Protagonista enorme que entra con impacto, explosión de luz/color
+   visible desde el objeto y nombre que aterriza grande. Sin tocar
+   escena 3D ni still; solo transform/opacity/clip-path. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-luxury'])[data-inview] .site-lab__cover img {
+    animation: shv-lab-hero-luxury 1200ms var(--shv-curve-seam) backwards;
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-luxury']) .site-lab__cover::before {
+    content: '';
+    position: absolute;
+    inset: -25% -18%;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    background: conic-gradient(from var(--seam) at 50% 46%, transparent 0deg, rgba(238,240,242,0.7) 14deg, transparent 30deg, transparent 95deg, rgba(214,164,96,0.55) 112deg, transparent 130deg, transparent 205deg, rgba(238,240,242,0.7) 220deg, transparent 238deg, transparent 360deg);
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-luxury'])[data-inview] .site-lab__cover::before {
+    animation: shv-lab-burst-luxury 1250ms var(--shv-curve-seam) 120ms backwards;
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-luxury'])[data-inview] .site-lab__name {
+    animation: shv-lab-name-luxury 900ms var(--shv-curve-seam) 220ms backwards;
+    transform-origin: left bottom;
+  }
+}
+@keyframes shv-lab-hero-luxury {
+  0% { transform: scale(1.38) translateY(6%) rotate(6deg); opacity: 0.25; }
+  55% { transform: scale(1.1) translateY(-1%) rotate(0deg); opacity: 1; }
+  100% { transform: scale(1.09) translateY(0); opacity: 1; }
+}
+@keyframes shv-lab-burst-luxury {
+  0% { clip-path: circle(0% at 50% 46%); opacity: 1; transform: rotate(-10deg) scale(0.85); }
+  45% { opacity: 1; }
+  100% { clip-path: circle(82% at 50% 46%); opacity: 0; transform: rotate(8deg) scale(1.12); }
+}
+@keyframes shv-lab-name-luxury {
+  0% { transform: scale(1.5) translateY(16px); opacity: 0; }
+  60% { transform: scale(0.97); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-luxury']) .site-lab__cover img,
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-luxury']) .site-lab__name {
+  animation: none !important;
+}
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-luxury']) .site-lab__cover::before {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+/* ── Oleada 6f · Lab Automotive: explosión propia estilo reel ──────────
+   Protagonista enorme que entra con impacto, explosión de luz/color
+   visible desde el objeto y nombre que aterriza grande. Sin tocar
+   escena 3D ni still; solo transform/opacity/clip-path. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-automotive'])[data-inview] .site-lab__cover img {
+    animation: shv-lab-hero-automotive 1200ms var(--shv-curve-seam) backwards;
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-automotive']) .site-lab__cover::before {
+    content: '';
+    position: absolute;
+    inset: -25% -18%;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    background: conic-gradient(from var(--seam) at 50% 46%, transparent 0deg, rgba(107,143,255,0.65) 14deg, transparent 30deg, transparent 95deg, rgba(238,240,242,0.45) 112deg, transparent 130deg, transparent 205deg, rgba(107,143,255,0.65) 220deg, transparent 238deg, transparent 360deg);
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-automotive'])[data-inview] .site-lab__cover::before {
+    animation: shv-lab-burst-automotive 1250ms var(--shv-curve-seam) 120ms backwards;
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-automotive'])[data-inview] .site-lab__name {
+    animation: shv-lab-name-automotive 900ms var(--shv-curve-seam) 220ms backwards;
+    transform-origin: left bottom;
+  }
+}
+@keyframes shv-lab-hero-automotive {
+  0% { transform: scale(1.38) translateY(6%) rotate(-12deg); opacity: 0.25; }
+  55% { transform: scale(1.1) translateY(-1%) rotate(0deg); opacity: 1; }
+  100% { transform: scale(1.09) translateY(0); opacity: 1; }
+}
+@keyframes shv-lab-burst-automotive {
+  0% { clip-path: circle(0% at 50% 46%); opacity: 1; transform: rotate(-10deg) scale(0.85); }
+  45% { opacity: 1; }
+  100% { clip-path: circle(82% at 50% 46%); opacity: 0; transform: rotate(8deg) scale(1.12); }
+}
+@keyframes shv-lab-name-automotive {
+  0% { transform: scale(1.5) translateY(16px); opacity: 0; }
+  60% { transform: scale(0.97); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-automotive']) .site-lab__cover img,
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-automotive']) .site-lab__name {
+  animation: none !important;
+}
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-automotive']) .site-lab__cover::before {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+/* ── Oleada 6g · Lab Beverage: explosión propia estilo reel ──────────
+   Protagonista enorme que entra con impacto, explosión de luz/color
+   visible desde el objeto y nombre que aterriza grande. Sin tocar
+   escena 3D ni still; solo transform/opacity/clip-path. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-beverage'])[data-inview] .site-lab__cover img {
+    animation: shv-lab-hero-beverage 1200ms var(--shv-curve-seam) backwards;
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-beverage']) .site-lab__cover::before {
+    content: '';
+    position: absolute;
+    inset: -25% -18%;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    background: conic-gradient(from var(--seam) at 50% 46%, transparent 0deg, rgba(255,150,80,0.65) 14deg, transparent 30deg, transparent 95deg, rgba(120,220,200,0.5) 112deg, transparent 130deg, transparent 205deg, rgba(255,150,80,0.65) 220deg, transparent 238deg, transparent 360deg);
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-beverage'])[data-inview] .site-lab__cover::before {
+    animation: shv-lab-burst-beverage 1250ms var(--shv-curve-seam) 120ms backwards;
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-beverage'])[data-inview] .site-lab__name {
+    animation: shv-lab-name-beverage 900ms var(--shv-curve-seam) 220ms backwards;
+    transform-origin: left bottom;
+  }
+}
+@keyframes shv-lab-hero-beverage {
+  0% { transform: scale(1.38) translateY(6%) rotate(9deg); opacity: 0.25; }
+  55% { transform: scale(1.1) translateY(-1%) rotate(0deg); opacity: 1; }
+  100% { transform: scale(1.09) translateY(0); opacity: 1; }
+}
+@keyframes shv-lab-burst-beverage {
+  0% { clip-path: circle(0% at 50% 46%); opacity: 1; transform: rotate(-10deg) scale(0.85); }
+  45% { opacity: 1; }
+  100% { clip-path: circle(82% at 50% 46%); opacity: 0; transform: rotate(8deg) scale(1.12); }
+}
+@keyframes shv-lab-name-beverage {
+  0% { transform: scale(1.5) translateY(16px); opacity: 0; }
+  60% { transform: scale(0.97); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-beverage']) .site-lab__cover img,
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-beverage']) .site-lab__name {
+  animation: none !important;
+}
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-beverage']) .site-lab__cover::before {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+/* ── Oleada 6h · Lab Food: explosión propia estilo reel ──────────
+   Protagonista enorme que entra con impacto, explosión de luz/color
+   visible desde el objeto y nombre que aterriza grande. Sin tocar
+   escena 3D ni still; solo transform/opacity/clip-path. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-food'])[data-inview] .site-lab__cover img {
+    animation: shv-lab-hero-food 1200ms var(--shv-curve-seam) backwards;
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-food']) .site-lab__cover::before {
+    content: '';
+    position: absolute;
+    inset: -25% -18%;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    background: conic-gradient(from var(--seam) at 50% 46%, transparent 0deg, rgba(255,190,90,0.65) 14deg, transparent 30deg, transparent 95deg, rgba(220,90,60,0.5) 112deg, transparent 130deg, transparent 205deg, rgba(255,190,90,0.65) 220deg, transparent 238deg, transparent 360deg);
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-food'])[data-inview] .site-lab__cover::before {
+    animation: shv-lab-burst-food 1250ms var(--shv-curve-seam) 120ms backwards;
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-food'])[data-inview] .site-lab__name {
+    animation: shv-lab-name-food 900ms var(--shv-curve-seam) 220ms backwards;
+    transform-origin: left bottom;
+  }
+}
+@keyframes shv-lab-hero-food {
+  0% { transform: scale(1.38) translateY(6%) rotate(-6deg); opacity: 0.25; }
+  55% { transform: scale(1.1) translateY(-1%) rotate(0deg); opacity: 1; }
+  100% { transform: scale(1.09) translateY(0); opacity: 1; }
+}
+@keyframes shv-lab-burst-food {
+  0% { clip-path: circle(0% at 50% 46%); opacity: 1; transform: rotate(-10deg) scale(0.85); }
+  45% { opacity: 1; }
+  100% { clip-path: circle(82% at 50% 46%); opacity: 0; transform: rotate(8deg) scale(1.12); }
+}
+@keyframes shv-lab-name-food {
+  0% { transform: scale(1.5) translateY(16px); opacity: 0; }
+  60% { transform: scale(0.97); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-food']) .site-lab__cover img,
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-food']) .site-lab__name {
+  animation: none !important;
+}
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-food']) .site-lab__cover::before {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+/* ── Oleada 6i · Lab Beauty: explosión propia estilo reel ──────────
+   Protagonista enorme que entra con impacto, explosión de luz/color
+   visible desde el objeto y nombre que aterriza grande. Sin tocar
+   escena 3D ni still; solo transform/opacity/clip-path. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-beauty'])[data-inview] .site-lab__cover img {
+    animation: shv-lab-hero-beauty 1200ms var(--shv-curve-seam) backwards;
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-beauty']) .site-lab__cover::before {
+    content: '';
+    position: absolute;
+    inset: -25% -18%;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    background: conic-gradient(from var(--seam) at 50% 46%, transparent 0deg, rgba(245,200,215,0.65) 14deg, transparent 30deg, transparent 95deg, rgba(200,170,240,0.5) 112deg, transparent 130deg, transparent 205deg, rgba(245,200,215,0.65) 220deg, transparent 238deg, transparent 360deg);
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-beauty'])[data-inview] .site-lab__cover::before {
+    animation: shv-lab-burst-beauty 1250ms var(--shv-curve-seam) 120ms backwards;
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-beauty'])[data-inview] .site-lab__name {
+    animation: shv-lab-name-beauty 900ms var(--shv-curve-seam) 220ms backwards;
+    transform-origin: left bottom;
+  }
+}
+@keyframes shv-lab-hero-beauty {
+  0% { transform: scale(1.38) translateY(6%) rotate(7deg); opacity: 0.25; }
+  55% { transform: scale(1.1) translateY(-1%) rotate(0deg); opacity: 1; }
+  100% { transform: scale(1.09) translateY(0); opacity: 1; }
+}
+@keyframes shv-lab-burst-beauty {
+  0% { clip-path: circle(0% at 50% 46%); opacity: 1; transform: rotate(-10deg) scale(0.85); }
+  45% { opacity: 1; }
+  100% { clip-path: circle(82% at 50% 46%); opacity: 0; transform: rotate(8deg) scale(1.12); }
+}
+@keyframes shv-lab-name-beauty {
+  0% { transform: scale(1.5) translateY(16px); opacity: 0; }
+  60% { transform: scale(0.97); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-beauty']) .site-lab__cover img,
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-beauty']) .site-lab__name {
+  animation: none !important;
+}
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-beauty']) .site-lab__cover::before {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+/* ── Oleada 6j · Lab Fashion: explosión propia estilo reel ──────────
+   Protagonista enorme que entra con impacto, explosión de luz/color
+   visible desde el objeto y nombre que aterriza grande. Sin tocar
+   escena 3D ni still; solo transform/opacity/clip-path. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-fashion'])[data-inview] .site-lab__cover img {
+    animation: shv-lab-hero-fashion 1200ms var(--shv-curve-seam) backwards;
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-fashion']) .site-lab__cover::before {
+    content: '';
+    position: absolute;
+    inset: -25% -18%;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    background: conic-gradient(from var(--seam) at 50% 46%, transparent 0deg, rgba(238,240,242,0.65) 14deg, transparent 30deg, transparent 95deg, rgba(180,60,90,0.5) 112deg, transparent 130deg, transparent 205deg, rgba(238,240,242,0.65) 220deg, transparent 238deg, transparent 360deg);
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-fashion'])[data-inview] .site-lab__cover::before {
+    animation: shv-lab-burst-fashion 1250ms var(--shv-curve-seam) 120ms backwards;
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-fashion'])[data-inview] .site-lab__name {
+    animation: shv-lab-name-fashion 900ms var(--shv-curve-seam) 220ms backwards;
+    transform-origin: left bottom;
+  }
+}
+@keyframes shv-lab-hero-fashion {
+  0% { transform: scale(1.38) translateY(6%) rotate(-10deg); opacity: 0.25; }
+  55% { transform: scale(1.1) translateY(-1%) rotate(0deg); opacity: 1; }
+  100% { transform: scale(1.09) translateY(0); opacity: 1; }
+}
+@keyframes shv-lab-burst-fashion {
+  0% { clip-path: circle(0% at 50% 46%); opacity: 1; transform: rotate(-10deg) scale(0.85); }
+  45% { opacity: 1; }
+  100% { clip-path: circle(82% at 50% 46%); opacity: 0; transform: rotate(8deg) scale(1.12); }
+}
+@keyframes shv-lab-name-fashion {
+  0% { transform: scale(1.5) translateY(16px); opacity: 0; }
+  60% { transform: scale(0.97); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-fashion']) .site-lab__cover img,
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-fashion']) .site-lab__name {
+  animation: none !important;
+}
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-fashion']) .site-lab__cover::before {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+/* ── Oleada 6k · Lab Arquitectura: explosión propia estilo reel ──────────
+   Protagonista enorme que entra con impacto, explosión de luz/color
+   visible desde el objeto y nombre que aterriza grande. Sin tocar
+   escena 3D ni still; solo transform/opacity/clip-path. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-architecture'])[data-inview] .site-lab__cover img {
+    animation: shv-lab-hero-architecture 1200ms var(--shv-curve-seam) backwards;
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-architecture']) .site-lab__cover::before {
+    content: '';
+    position: absolute;
+    inset: -25% -18%;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    background: conic-gradient(from var(--seam) at 50% 46%, transparent 0deg, rgba(160,200,255,0.6) 14deg, transparent 30deg, transparent 95deg, rgba(238,240,242,0.45) 112deg, transparent 130deg, transparent 205deg, rgba(160,200,255,0.6) 220deg, transparent 238deg, transparent 360deg);
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-architecture'])[data-inview] .site-lab__cover::before {
+    animation: shv-lab-burst-architecture 1250ms var(--shv-curve-seam) 120ms backwards;
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-architecture'])[data-inview] .site-lab__name {
+    animation: shv-lab-name-architecture 900ms var(--shv-curve-seam) 220ms backwards;
+    transform-origin: left bottom;
+  }
+}
+@keyframes shv-lab-hero-architecture {
+  0% { transform: scale(1.38) translateY(6%) rotate(5deg); opacity: 0.25; }
+  55% { transform: scale(1.1) translateY(-1%) rotate(0deg); opacity: 1; }
+  100% { transform: scale(1.09) translateY(0); opacity: 1; }
+}
+@keyframes shv-lab-burst-architecture {
+  0% { clip-path: circle(0% at 50% 46%); opacity: 1; transform: rotate(-10deg) scale(0.85); }
+  45% { opacity: 1; }
+  100% { clip-path: circle(82% at 50% 46%); opacity: 0; transform: rotate(8deg) scale(1.12); }
+}
+@keyframes shv-lab-name-architecture {
+  0% { transform: scale(1.5) translateY(16px); opacity: 0; }
+  60% { transform: scale(0.97); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-architecture']) .site-lab__cover img,
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-architecture']) .site-lab__name {
+  animation: none !important;
+}
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-architecture']) .site-lab__cover::before {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+/* ── Oleada 6l · Explosiones autónomas en bucle (sin depender del scroll) ──
+   Precisión de Juan: la explosión va pasando de un lado para otro por sí
+   sola. Cada tarjeta del Lab repite su explosión en bucle elegante de
+   7 s con pausa larga, viajando de izquierda a derecha; Flora refuerza
+   su ciclo propio y una luz viaja sola por cada sección. El scroll suma
+   la entrada, no es el único disparador. Reduced motion apaga bucles. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-lab > li .site-lab__cover::before {
+    animation: shv-lab-loop 7s var(--shv-curve-seam) infinite;
+  }
+  html:not([data-motion='reduced']) .site-lab > li:nth-child(2n) .site-lab__cover::before { animation-delay: 1.4s; }
+  html:not([data-motion='reduced']) .site-lab > li:nth-child(3n) .site-lab__cover::before { animation-delay: 2.8s; }
+  html:not([data-motion='reduced']) .site-lab > li:nth-child(4n) .site-lab__cover::before { animation-delay: 4.2s; }
+  html:not([data-motion='reduced']) .site-section { position: relative; }
+  html:not([data-motion='reduced']) .site-section::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 34%;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(calc(var(--seam) + 90deg), transparent, rgba(107,143,255,0.13) 45%, rgba(238,240,242,0.2) 50%, transparent 58%);
+    animation: shv-section-travel 11s var(--shv-curve-glide) infinite;
+  }
+}
+@keyframes shv-lab-loop {
+  0%, 58% { clip-path: circle(0% at 18% 46%); opacity: 0; transform: translateX(-14%) rotate(-8deg) scale(0.9); }
+  64% { opacity: 1; }
+  82%, 100% { clip-path: circle(85% at 82% 46%); opacity: 0; transform: translateX(14%) rotate(8deg) scale(1.12); }
+}
+@keyframes shv-section-travel {
+  0%, 55% { transform: translateX(-120%); opacity: 0; }
+  63% { opacity: 1; }
+  85%, 100% { transform: translateX(320%); opacity: 0; }
+}
+html[data-motion='reduced'] .site-lab__cover::before,
+html[data-motion='reduced'] .site-section::after {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+/* ── Oleada 6m · Contención del viaje de luz ───────────────────────────
+   La luz autónoma de 6l no debe crear scroll horizontal en teléfono. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-section { overflow-x: clip; }
+}
