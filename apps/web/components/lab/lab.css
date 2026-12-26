@@ -572,3 +572,14 @@
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
 }
 html[data-motion='reduced'] .lab-stage::before { animation: none !important; opacity: 0 !important; }
+
+/* Oleada 8a · Configurador suave premium: estados que se asientan, hover/touch elegante, sin explosión. Solo transform/opacity. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) { html:not([data-motion='reduced']) 
+.lab-x .shv-segmented__item,.lab-stepper__btn,.lab-range::-webkit-slider-thumb { transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .45s ease; }
+.lab-x .shv-segmented__item[aria-checked='true'],.lab-x .shv-segmented__item[aria-pressed='true'] { transform:translate3d(0,-2px,0) scale(1.02); }
+.lab-x .shv-segmented__item:active,.lab-stepper__btn:active { transform:scale(.96); opacity:.85; }
+.lab-dot { transition:transform .45s cubic-bezier(.22,1,.36,1); }
+.lab-x .shv-segmented__item[aria-checked='true'] .lab-dot { transform:scale(1.25) rotate(45deg); }
+}
+@media (hover:hover) and (pointer:fine) { .lab-x .shv-segmented__item:hover { transform:translate3d(0,-2px,0); } .lab-stepper__btn:hover { transform:scale(1.12); } }
+html[data-motion='reduced'] .lab-x .shv-segmented__item,.lab-stepper__btn { animation:none !important; transition:none !important; }
