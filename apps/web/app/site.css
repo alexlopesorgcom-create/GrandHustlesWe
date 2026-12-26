@@ -3150,18 +3150,23 @@ html[data-motion='reduced'] .flora-poster__title {
    se desplaza con tilt leve de la imagen. Solo transform/opacity; el still
    de respaldo no se toca y reduced motion lo apaga. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  /* backwards, not both: its last frame is the picture at rest, and a fill held after the end
+  /* The tile names its picture's entrance (--shv-cover-in; the tile waves 6d-6k name their own)
+     and the picture plays it in one list with the scroll parallax of wave 6a: an element has one
+     animation list, and a rule that declared an entrance alone removed the parallax.
+     backwards, not both: its last frame is the picture at rest, and a fill held after the end
      outranked the hover's zoom below, which stopped working. */
-  html:not([data-motion='reduced']) .site-lab > li[data-inview] .site-lab__cover img {
-    animation: shv-lab-cover-in 1200ms var(--shv-curve-glide) backwards;
-    animation-delay: calc(var(--d, 0) * 90ms);
+  html:not([data-motion='reduced']) .site-lab > li[data-inview] {
+    --shv-cover-in: shv-lab-cover-in 1200ms var(--shv-curve-glide) calc(var(--d, 0) * 90ms) backwards;
+  }
+  html:not([data-motion='reduced']) .site-lab__cover img {
+    animation: var(--shv-cover-in, none);
   }
   /* On a wide window the first row of /lab comes with the page ([data-lead] above): it is on
      screen at full strength from the first paint, and its entrance dimmed the page's main
-     picture to 35 % a moment later. */
+     picture to 35 % a moment later. Declared on the picture, this outranks what its tile names. */
   @media (min-width: 1101px) {
     html:not([data-motion='reduced']) .site-lab > li[data-lead] .site-lab__cover img {
-      animation: none;
+      --shv-cover-in: none;
     }
   }
   @media (hover: hover) {
@@ -3667,10 +3672,18 @@ html[data-motion='reduced'] .flora-poster__frame::before {
     animation: shv-title-em 1400ms var(--shv-curve-seam) 520ms backwards;
   }
   @supports (animation-timeline: view()) {
+    /* The cover clips its picture (overflow: hidden), which makes it the picture's nearest scroll
+       container: view() measured the picture inside its own frame, never moved, and held it at
+       its middle. The tile, measured against the page, names the timeline. The parallax moves
+       scale and translate, apart from the transform of the entrances and the hover's zoom, so
+       the three compose; it plays in the list of the entrance its tile names (3b). */
+    html:not([data-motion='reduced']) .site-lab > li {
+      view-timeline: --shv-lab-tile block;
+    }
     html:not([data-motion='reduced']) .site-lab__cover img {
-      animation: shv-poster-parallax linear both;
-      animation-timeline: view();
-      animation-range: entry 0% exit 100%;
+      animation: var(--shv-cover-in, none), shv-poster-parallax linear both;
+      animation-timeline: auto, --shv-lab-tile;
+      animation-range: normal, entry 0% exit 100%;
     }
   }
 }
@@ -3679,8 +3692,8 @@ html[data-motion='reduced'] .flora-poster__frame::before {
   to { clip-path: polygon(-20% 0, 140% 0, 128% 100%, -32% 100%); opacity: 1; }
 }
 @keyframes shv-poster-parallax {
-  from { transform: scale(1.09) translateY(2.2%); }
-  to { transform: scale(1.09) translateY(-2.2%); }
+  from { scale: 1.09; translate: 0 2.4%; }
+  to { scale: 1.09; translate: 0 -2.4%; }
 }
 html[data-motion='reduced'] .site-section__title em,
 html[data-motion='reduced'] .site-lab__cover img {
@@ -3740,8 +3753,8 @@ html[data-motion='reduced'] .site-plan__price {
    visible desde el objeto y nombre que aterriza grande. Sin tocar
    escena 3D ni still; solo transform/opacity/clip-path. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-flora'])[data-inview] .site-lab__cover img {
-    animation: shv-lab-hero-flora 1200ms var(--shv-curve-seam) backwards;
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-flora'])[data-inview] {
+    --shv-cover-in: shv-lab-hero-flora 1200ms var(--shv-curve-seam) backwards;
   }
   html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-flora']) .site-lab__cover::before {
     content: '';
@@ -3760,10 +3773,12 @@ html[data-motion='reduced'] .site-plan__price {
     transform-origin: left bottom;
   }
 }
+/* Over the parallax's 1.09 (6a), on which it plays: 1.266 x 1.09 = 1.38 and 1.009 x 1.09 = 1.1,
+   as drawn. It ends at rest: it used to stop at 1.09 and drop to 1 in one frame. */
 @keyframes shv-lab-hero-flora {
-  0% { transform: scale(1.38) translateY(6%) rotate(-8deg); opacity: 0.25; }
-  55% { transform: scale(1.1) translateY(-1%) rotate(0deg); opacity: 1; }
-  100% { transform: scale(1.09) translateY(0); opacity: 1; }
+  0% { transform: scale(1.266) translateY(6%) rotate(-8deg); opacity: 0.25; }
+  55% { transform: scale(1.009) translateY(-1%) rotate(0deg); opacity: 1; }
+  100% { transform: none; opacity: 1; }
 }
 @keyframes shv-lab-burst-flora {
   0% { clip-path: circle(0% at 50% 46%); opacity: 1; transform: rotate(-10deg) scale(0.85); }
@@ -3789,8 +3804,8 @@ html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-flora']) .site-la
    visible desde el objeto y nombre que aterriza grande. Sin tocar
    escena 3D ni still; solo transform/opacity/clip-path. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-luxury'])[data-inview] .site-lab__cover img {
-    animation: shv-lab-hero-luxury 1200ms var(--shv-curve-seam) backwards;
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-luxury'])[data-inview] {
+    --shv-cover-in: shv-lab-hero-luxury 1200ms var(--shv-curve-seam) backwards;
   }
   html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-luxury']) .site-lab__cover::before {
     content: '';
@@ -3810,9 +3825,9 @@ html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-flora']) .site-la
   }
 }
 @keyframes shv-lab-hero-luxury {
-  0% { transform: scale(1.38) translateY(6%) rotate(6deg); opacity: 0.25; }
-  55% { transform: scale(1.1) translateY(-1%) rotate(0deg); opacity: 1; }
-  100% { transform: scale(1.09) translateY(0); opacity: 1; }
+  0% { transform: scale(1.266) translateY(6%) rotate(6deg); opacity: 0.25; }
+  55% { transform: scale(1.009) translateY(-1%) rotate(0deg); opacity: 1; }
+  100% { transform: none; opacity: 1; }
 }
 @keyframes shv-lab-burst-luxury {
   0% { clip-path: circle(0% at 50% 46%); opacity: 1; transform: rotate(-10deg) scale(0.85); }
@@ -3838,8 +3853,8 @@ html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-luxury']) .site-l
    visible desde el objeto y nombre que aterriza grande. Sin tocar
    escena 3D ni still; solo transform/opacity/clip-path. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-automotive'])[data-inview] .site-lab__cover img {
-    animation: shv-lab-hero-automotive 1200ms var(--shv-curve-seam) backwards;
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-automotive'])[data-inview] {
+    --shv-cover-in: shv-lab-hero-automotive 1200ms var(--shv-curve-seam) backwards;
   }
   html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-automotive']) .site-lab__cover::before {
     content: '';
@@ -3859,9 +3874,9 @@ html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-luxury']) .site-l
   }
 }
 @keyframes shv-lab-hero-automotive {
-  0% { transform: scale(1.38) translateY(6%) rotate(-12deg); opacity: 0.25; }
-  55% { transform: scale(1.1) translateY(-1%) rotate(0deg); opacity: 1; }
-  100% { transform: scale(1.09) translateY(0); opacity: 1; }
+  0% { transform: scale(1.266) translateY(6%) rotate(-12deg); opacity: 0.25; }
+  55% { transform: scale(1.009) translateY(-1%) rotate(0deg); opacity: 1; }
+  100% { transform: none; opacity: 1; }
 }
 @keyframes shv-lab-burst-automotive {
   0% { clip-path: circle(0% at 50% 46%); opacity: 1; transform: rotate(-10deg) scale(0.85); }
@@ -3887,8 +3902,8 @@ html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-automotive']) .si
    visible desde el objeto y nombre que aterriza grande. Sin tocar
    escena 3D ni still; solo transform/opacity/clip-path. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-beverage'])[data-inview] .site-lab__cover img {
-    animation: shv-lab-hero-beverage 1200ms var(--shv-curve-seam) backwards;
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-beverage'])[data-inview] {
+    --shv-cover-in: shv-lab-hero-beverage 1200ms var(--shv-curve-seam) backwards;
   }
   html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-beverage']) .site-lab__cover::before {
     content: '';
@@ -3908,9 +3923,9 @@ html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-automotive']) .si
   }
 }
 @keyframes shv-lab-hero-beverage {
-  0% { transform: scale(1.38) translateY(6%) rotate(9deg); opacity: 0.25; }
-  55% { transform: scale(1.1) translateY(-1%) rotate(0deg); opacity: 1; }
-  100% { transform: scale(1.09) translateY(0); opacity: 1; }
+  0% { transform: scale(1.266) translateY(6%) rotate(9deg); opacity: 0.25; }
+  55% { transform: scale(1.009) translateY(-1%) rotate(0deg); opacity: 1; }
+  100% { transform: none; opacity: 1; }
 }
 @keyframes shv-lab-burst-beverage {
   0% { clip-path: circle(0% at 50% 46%); opacity: 1; transform: rotate(-10deg) scale(0.85); }
@@ -3936,8 +3951,8 @@ html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-beverage']) .site
    visible desde el objeto y nombre que aterriza grande. Sin tocar
    escena 3D ni still; solo transform/opacity/clip-path. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-food'])[data-inview] .site-lab__cover img {
-    animation: shv-lab-hero-food 1200ms var(--shv-curve-seam) backwards;
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-food'])[data-inview] {
+    --shv-cover-in: shv-lab-hero-food 1200ms var(--shv-curve-seam) backwards;
   }
   html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-food']) .site-lab__cover::before {
     content: '';
@@ -3957,9 +3972,9 @@ html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-beverage']) .site
   }
 }
 @keyframes shv-lab-hero-food {
-  0% { transform: scale(1.38) translateY(6%) rotate(-6deg); opacity: 0.25; }
-  55% { transform: scale(1.1) translateY(-1%) rotate(0deg); opacity: 1; }
-  100% { transform: scale(1.09) translateY(0); opacity: 1; }
+  0% { transform: scale(1.266) translateY(6%) rotate(-6deg); opacity: 0.25; }
+  55% { transform: scale(1.009) translateY(-1%) rotate(0deg); opacity: 1; }
+  100% { transform: none; opacity: 1; }
 }
 @keyframes shv-lab-burst-food {
   0% { clip-path: circle(0% at 50% 46%); opacity: 1; transform: rotate(-10deg) scale(0.85); }
@@ -3985,8 +4000,8 @@ html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-food']) .site-lab
    visible desde el objeto y nombre que aterriza grande. Sin tocar
    escena 3D ni still; solo transform/opacity/clip-path. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-beauty'])[data-inview] .site-lab__cover img {
-    animation: shv-lab-hero-beauty 1200ms var(--shv-curve-seam) backwards;
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-beauty'])[data-inview] {
+    --shv-cover-in: shv-lab-hero-beauty 1200ms var(--shv-curve-seam) backwards;
   }
   html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-beauty']) .site-lab__cover::before {
     content: '';
@@ -4006,9 +4021,9 @@ html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-food']) .site-lab
   }
 }
 @keyframes shv-lab-hero-beauty {
-  0% { transform: scale(1.38) translateY(6%) rotate(7deg); opacity: 0.25; }
-  55% { transform: scale(1.1) translateY(-1%) rotate(0deg); opacity: 1; }
-  100% { transform: scale(1.09) translateY(0); opacity: 1; }
+  0% { transform: scale(1.266) translateY(6%) rotate(7deg); opacity: 0.25; }
+  55% { transform: scale(1.009) translateY(-1%) rotate(0deg); opacity: 1; }
+  100% { transform: none; opacity: 1; }
 }
 @keyframes shv-lab-burst-beauty {
   0% { clip-path: circle(0% at 50% 46%); opacity: 1; transform: rotate(-10deg) scale(0.85); }
@@ -4034,8 +4049,8 @@ html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-beauty']) .site-l
    visible desde el objeto y nombre que aterriza grande. Sin tocar
    escena 3D ni still; solo transform/opacity/clip-path. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-fashion'])[data-inview] .site-lab__cover img {
-    animation: shv-lab-hero-fashion 1200ms var(--shv-curve-seam) backwards;
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-fashion'])[data-inview] {
+    --shv-cover-in: shv-lab-hero-fashion 1200ms var(--shv-curve-seam) backwards;
   }
   html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-fashion']) .site-lab__cover::before {
     content: '';
@@ -4055,9 +4070,9 @@ html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-beauty']) .site-l
   }
 }
 @keyframes shv-lab-hero-fashion {
-  0% { transform: scale(1.38) translateY(6%) rotate(-10deg); opacity: 0.25; }
-  55% { transform: scale(1.1) translateY(-1%) rotate(0deg); opacity: 1; }
-  100% { transform: scale(1.09) translateY(0); opacity: 1; }
+  0% { transform: scale(1.266) translateY(6%) rotate(-10deg); opacity: 0.25; }
+  55% { transform: scale(1.009) translateY(-1%) rotate(0deg); opacity: 1; }
+  100% { transform: none; opacity: 1; }
 }
 @keyframes shv-lab-burst-fashion {
   0% { clip-path: circle(0% at 50% 46%); opacity: 1; transform: rotate(-10deg) scale(0.85); }
@@ -4083,8 +4098,8 @@ html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-fashion']) .site-
    visible desde el objeto y nombre que aterriza grande. Sin tocar
    escena 3D ni still; solo transform/opacity/clip-path. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-architecture'])[data-inview] .site-lab__cover img {
-    animation: shv-lab-hero-architecture 1200ms var(--shv-curve-seam) backwards;
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-architecture'])[data-inview] {
+    --shv-cover-in: shv-lab-hero-architecture 1200ms var(--shv-curve-seam) backwards;
   }
   html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-architecture']) .site-lab__cover::before {
     content: '';
@@ -4104,9 +4119,9 @@ html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-fashion']) .site-
   }
 }
 @keyframes shv-lab-hero-architecture {
-  0% { transform: scale(1.38) translateY(6%) rotate(5deg); opacity: 0.25; }
-  55% { transform: scale(1.1) translateY(-1%) rotate(0deg); opacity: 1; }
-  100% { transform: scale(1.09) translateY(0); opacity: 1; }
+  0% { transform: scale(1.266) translateY(6%) rotate(5deg); opacity: 0.25; }
+  55% { transform: scale(1.009) translateY(-1%) rotate(0deg); opacity: 1; }
+  100% { transform: none; opacity: 1; }
 }
 @keyframes shv-lab-burst-architecture {
   0% { clip-path: circle(0% at 50% 46%); opacity: 1; transform: rotate(-10deg) scale(0.85); }
