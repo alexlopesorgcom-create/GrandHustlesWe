@@ -3291,3 +3291,44 @@ html[data-motion='reduced'] .site-compare .shv-compare::after {
 html[data-motion='reduced'] .site-compare .shv-compare__handle::after {
   animation: none !important;
 }
+
+/* ── Oleada 5a · Navegación con luz ─────────────────────────────────────
+   Al bajar, una costura de luz respira bajo la barra (el progreso de
+   lectura ya existía; esto le da cabeza luminosa y profundidad) y los
+   enlaces se elevan 1px al hover/focus sin cambiar función ni layout.
+   Solo transform/opacity; reduced motion lo apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-nav::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -13px;
+    height: 12px;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(180deg, rgba(107, 143, 255, 0.16), transparent);
+    transition: opacity 520ms var(--shv-curve-glide);
+  }
+  html:not([data-motion='reduced']) .site-nav[data-scrolled]::after {
+    opacity: 1;
+  }
+  html:not([data-motion='reduced']) .site-nav__link {
+    transition: color 240ms var(--shv-curve-glide), transform 260ms var(--shv-curve-glide);
+  }
+  html:not([data-motion='reduced']) .site-nav__link:hover,
+  html:not([data-motion='reduced']) .site-nav__link:focus-visible {
+    transform: translateY(-1px);
+  }
+  html:not([data-motion='reduced']) .site-nav__brand {
+    transition: transform 260ms var(--shv-curve-glide), opacity 260ms var(--shv-curve-glide);
+  }
+  html:not([data-motion='reduced']) .site-nav__brand:hover,
+  html:not([data-motion='reduced']) .site-nav__brand:focus-visible {
+    transform: translateY(-1px);
+    opacity: 0.92;
+  }
+}
+html[data-motion='reduced'] .site-nav::after {
+  opacity: 0 !important;
+}
