@@ -4096,3 +4096,22 @@ html[data-motion='reduced'] .site-section::after {
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   html:not([data-motion='reduced']) .site-section { overflow-x: clip; }
 }
+
+/* Oleada 9 (rama prueba/animaciones-premium-2): luz elegante que viaja sola
+   por las tarjetas del Lab, sin explosion, cada una en su estilo. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-lab__tile { position: relative; overflow: hidden; }
+  html:not([data-motion='reduced']) .site-lab__tile::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, rgba(225,227,230,.14) 50%, transparent 65%);
+    transform: translateX(-120%); animation: shv-luz-viaja 9s ease-in-out infinite;
+  }
+  @keyframes shv-luz-viaja {
+    0%, 55% { transform: translateX(-120%); opacity: 0; }
+    65% { opacity: 1; }
+    85%, 100% { transform: translateX(120%); opacity: 0; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-lab__tile::after { animation: none !important; opacity: 0 !important; }
+}
