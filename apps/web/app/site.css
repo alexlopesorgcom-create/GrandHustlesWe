@@ -3511,10 +3511,13 @@ html[data-motion='reduced'] .site-signature-sample__mark {
     background: linear-gradient(90deg, transparent, rgba(107, 143, 255, 0.65) 50%, transparent);
   }
   @supports (animation-timeline: view()) {
+    /* An element has one animation list, so this rule alone replaced the name's rise out of the
+       page edge (mark-rise, scene 08). The two move different properties, translate on one side
+       and transform with opacity on the other, and run side by side. */
     html:not([data-motion='reduced']) .site-footer__mark {
-      animation: shv-footer-relight linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 90%;
+      animation: mark-rise linear both, shv-footer-relight linear both;
+      animation-timeline: view(), view();
+      animation-range: entry 0% entry 100%, entry 0% entry 90%;
     }
   }
 }
