@@ -3249,3 +3249,43 @@ html[data-motion='reduced'] .site-evolution__title {
 html[data-motion='reduced'] .site-evolution__art::after {
   opacity: 0 !important;
 }
+
+/* ── Oleada 4d (prueba/animaciones-premium): BeforeAfter, barrido breve ──
+   Al entrar en pantalla un haz de luz cruza el comparador una sola vez y el
+   mando late leve, invitando a arrastrar; luego todo queda manual. No se toca
+   --pos ni el slider accesible (aria-valuetext intacto). Solo transform/opacity;
+   depende del gancho [data-inview] existente y reduced motion lo apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-compare .shv-compare::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(calc(var(--seam, 33.69deg) + 90deg), transparent 44%, rgba(238, 240, 242, 0.30) 50%, transparent 56%);
+    transform: translateX(-75%);
+  }
+  html:not([data-motion='reduced']) [data-inview] .site-compare .shv-compare::after,
+  html:not([data-motion='reduced']) .site-compare[data-inview] .shv-compare::after {
+    animation: shv-compare-sweep 1600ms var(--shv-curve-seam) 300ms both;
+  }
+  html:not([data-motion='reduced']) [data-inview] .site-compare .shv-compare__handle::after,
+  html:not([data-motion='reduced']) .site-compare[data-inview] .shv-compare__handle::after {
+    animation: shv-compare-knob 1600ms var(--shv-curve-glide) 300ms both;
+  }
+}
+@keyframes shv-compare-sweep {
+  0% { transform: translateX(-75%); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translateX(75%); opacity: 0; }
+}
+@keyframes shv-compare-knob {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  35% { transform: translate(-50%, -50%) scale(1.14); }
+  65% { transform: translate(-50%, -50%) scale(0.96); }
+}
+html[data-motion='reduced'] .site-compare .shv-compare::after,
+html[data-motion='reduced'] .site-compare .shv-compare__handle::after {
+  animation: none !important;
+  opacity: 0 !important;
+}
