@@ -3284,8 +3284,10 @@ html[data-motion='reduced'] .site-evolution__art::after {
   35% { transform: translate(-50%, -50%) scale(1.14); }
   65% { transform: translate(-50%, -50%) scale(0.96); }
 }
-html[data-motion='reduced'] .site-compare .shv-compare::after,
-html[data-motion='reduced'] .site-compare .shv-compare__handle::after {
+html[data-motion='reduced'] .site-compare .shv-compare::after {
   animation: none !important;
   opacity: 0 !important;
+}
+html[data-motion='reduced'] .site-compare .shv-compare__handle::after {
+  animation: none !important;
 }
