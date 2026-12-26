@@ -3193,3 +3193,59 @@ html[data-motion='reduced'] .control-poster__step {
   animation: none !important;
   opacity: 1 !important;
 }
+
+/* ── Oleada 4c (prueba/animaciones-premium): Evolution reenciende la S ──
+   La marca ya se abre por la costura con el scroll; al cerrar la toma un halo
+   de luz vuelve a encenderla como en el hero (mismo timeline --shv-evo, tramo
+   final) y el titular entra con máscara en ángulo de costura. Solo
+   transform/opacity/clip-path; sin timeline o con reduced motion, la sección
+   queda como hoy (halo apagado, titular visible). */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-evolution__art::after {
+    content: '';
+    position: absolute;
+    inset: -18%;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(50% 50% at 50% 46%, rgba(238, 240, 242, 0.20), rgba(107, 143, 255, 0.08) 45%, transparent 72%);
+    transform: scale(0.86);
+  }
+  @supports (animation-timeline: view()) {
+    html:not([data-motion='reduced']) .site-evolution__art::after {
+      animation: shv-evo-relight linear both;
+      animation-timeline: --shv-evo;
+      animation-range: contain 62% contain 100%;
+    }
+    html:not([data-motion='reduced']) .site-evolution__title {
+      animation: shv-evo-title linear both;
+      animation-timeline: --shv-evo;
+      animation-range: entry 40% contain 18%;
+    }
+  }
+}
+@keyframes shv-evo-relight {
+  0% { opacity: 0; transform: scale(0.86); }
+  55% { opacity: 1; transform: scale(1.04); }
+  100% { opacity: 0.72; transform: scale(1); }
+}
+@keyframes shv-evo-title {
+  from {
+    opacity: 0.25;
+    clip-path: polygon(0 0, 0 0, -14% 100%, -14% 100%);
+    transform: translate3d(0, 0.12em, 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: polygon(0 0, 114% 0, 100% 100%, -14% 100%);
+    transform: translate3d(0, 0, 0);
+  }
+}
+html[data-motion='reduced'] .site-evolution__art::after,
+html[data-motion='reduced'] .site-evolution__title {
+  animation: none !important;
+  opacity: 1 !important;
+  clip-path: none !important;
+}
+html[data-motion='reduced'] .site-evolution__art::after {
+  opacity: 0 !important;
+}
