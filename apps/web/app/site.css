@@ -3152,3 +3152,44 @@ html[data-motion='reduced'] .site-lab__cover::after {
   animation: none !important;
   transform: none !important;
 }
+
+/* ── Oleada 4a (prueba/animaciones-premium): Control vivo en showcase ──
+   El pedido ya avanza por sus estados (10 s); se suma un barrido de luz sobre
+   la tarjeta sincronizado con ese ciclo, pulso del punto activo y énfasis en
+   cascada de cada etiqueta al activarse. Solo transform/opacity/scale;
+   [data-play] lo pausa fuera de pantalla y reduced motion lo apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .control-poster__order {
+    position: relative;
+  }
+  html:not([data-motion='reduced']) .control-poster__order::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(calc(var(--seam, 33.69deg) + 90deg), transparent 42%, rgba(59, 108, 255, 0.10) 50%, transparent 58%);
+    transform: translateX(-70%);
+    animation: shv-control-sheen 10s var(--shv-curve-glide) infinite;
+  }
+  html:not([data-motion='reduced']) .control-poster__steps li[data-s='0'] .control-poster__step { animation: shv-control-step 10s var(--shv-curve-glide) infinite; }
+  html:not([data-motion='reduced']) .control-poster__steps li[data-s='1'] .control-poster__step { animation: shv-control-step 10s var(--shv-curve-glide) 2s infinite; }
+  html:not([data-motion='reduced']) .control-poster__steps li[data-s='2'] .control-poster__step { animation: shv-control-step 10s var(--shv-curve-glide) 4s infinite; }
+  html:not([data-motion='reduced']) .control-poster__steps li[data-s='3'] .control-poster__step { animation: shv-control-step 10s var(--shv-curve-glide) 6s infinite; }
+  html:not([data-motion='reduced']) .control-poster__steps li[data-s='4'] .control-poster__step { animation: shv-control-step 10s var(--shv-curve-glide) 8s infinite; }
+}
+@keyframes shv-control-sheen {
+  0%, 78% { transform: translateX(-70%); opacity: 0; }
+  86% { opacity: 1; }
+  96%, 100% { transform: translateX(70%); opacity: 0; }
+}
+@keyframes shv-control-step {
+  0%, 2% { opacity: 0.55; transform: translate3d(0, 2px, 0); }
+  6%, 92% { opacity: 1; transform: translate3d(0, 0, 0); }
+  98%, 100% { opacity: 0.55; transform: translate3d(0, 2px, 0); }
+}
+html[data-motion='reduced'] .control-poster__order::after,
+html[data-motion='reduced'] .control-poster__step {
+  animation: none !important;
+  opacity: 1 !important;
+}
