@@ -693,3 +693,15 @@
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
 }
 html[data-motion='reduced'] .lab-stage::before { animation: none !important; opacity: 0 !important; }
+
+/* Oleada 12 (rama -2) · Beauty ritual: acabado premium en su estilo, sin explosión.
+   Solo transform/opacity; reduced motion apaga. Reversible borrando este bloque. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) 
+  .barro-diary__row { animation: shv12-beauty-row 9s ease-in-out infinite; }
+  .barro-diary__row:nth-child(2n){animation-delay:1.5s}
+  .barro-card__total { animation: shv12-beauty-total 8s ease-in-out infinite; }
+  @keyframes shv12-beauty-row { 0%,100%{transform:translate3d(0,0,0);opacity:.88} 50%{transform:translate3d(3px,0,0);opacity:1} }
+  @keyframes shv12-beauty-total { 0%,100%{transform:scale(1)} 50%{transform:scale(1.03)} }
+
+}
