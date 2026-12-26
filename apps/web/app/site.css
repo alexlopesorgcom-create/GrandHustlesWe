@@ -3000,9 +3000,17 @@ html[data-motion='reduced'] .control-poster ::after {
       pointer-events: none;
       opacity: 0;
       background: linear-gradient(90deg, transparent, rgba(238, 240, 242, 0.9), transparent);
+      /* The light is the first box of its section, so the browser anchored the scroll on it; its
+         transform moves with the scroll, and an anchor that moves makes the browser give up keeping
+         the page in place while the sections above are laid out (a link to #lab ended 3957 px
+         further down, past the section). */
+      overflow-anchor: none;
       animation: shv-seam-travel linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 90%;
+      /* view() follows this 1 px line, not its section: an entry range lasted 1 px of scroll. It
+         crosses while the section's top edge rises from the bottom of the screen to a little past
+         the middle. */
+      animation-range: cover 0% cover 45%;
     }
   }
   /* Planes: entrada escalonada leve y brillo que recorre la destacada al entrar. */
@@ -3026,10 +3034,12 @@ html[data-motion='reduced'] .control-poster ::after {
     animation: shv-plan-sheen 1400ms var(--shv-curve-seam) 350ms both;
   }
 }
+/* From just off the left edge to flush with the right one (38 % wide × 2.62 = 100 %). Ending past
+   it widened the page by a quarter: 1806 px in a 1440 px window, 517 px on a 412 px phone. */
 @keyframes shv-seam-travel {
-  0% { transform: translateX(-40%); opacity: 0; }
+  0% { transform: translateX(-100%); opacity: 0; }
   25% { opacity: 1; }
-  100% { transform: translateX(230%); opacity: 0; }
+  100% { transform: translateX(162%); opacity: 0; }
 }
 @keyframes shv-plan-sheen {
   0% { transform: translateX(-70%); opacity: 0; }
