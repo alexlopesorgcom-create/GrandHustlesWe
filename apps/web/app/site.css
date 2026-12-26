@@ -3457,9 +3457,16 @@ html[data-motion='reduced'] .site-specimen__marks {
     transform: translateX(-70%);
   }
   @supports (animation-timeline: view()) {
+    /* view() takes the nearest scroll container, and the sample (overflow: hidden above) and the
+       compare frame around it both are one: the light was measured inside the sample, never
+       moved, and stood at its middle as a fixed band across the work. The compare box, whose
+       nearest scroll container is the page, names the timeline instead. */
+    html:not([data-motion='reduced']) .site-compare:has(.site-signature-sample) {
+      view-timeline: --shv-signature block;
+    }
     html:not([data-motion='reduced']) .site-signature-sample::after {
       animation: shv-signature-sheen linear both;
-      animation-timeline: view();
+      animation-timeline: --shv-signature;
       animation-range: entry 0% exit 100%;
     }
   }
