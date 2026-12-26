@@ -3187,3 +3187,228 @@ html[data-motion='reduced'] .site-lab__cover::after {
   animation: none !important;
   transform: none !important;
 }
+
+/* ── Oleada 4a (prueba/animaciones-premium): Control vivo en showcase ──
+   El pedido ya avanza por sus estados (10 s); se suma un barrido de luz sobre
+   la tarjeta sincronizado con ese ciclo, pulso del punto activo y énfasis en
+   cascada de cada etiqueta al activarse. Solo transform/opacity/scale;
+   [data-play] lo pausa fuera de pantalla y reduced motion lo apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .control-poster__order {
+    position: relative;
+  }
+  html:not([data-motion='reduced']) .control-poster__order::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(calc(var(--seam, 33.69deg) + 90deg), transparent 42%, rgba(59, 108, 255, 0.10) 50%, transparent 58%);
+    transform: translateX(-70%);
+    animation: shv-control-sheen 10s var(--shv-curve-glide) infinite;
+  }
+  html:not([data-motion='reduced']) .control-poster__steps li[data-s='0'] .control-poster__step { animation: shv-control-step 10s var(--shv-curve-glide) infinite; }
+  html:not([data-motion='reduced']) .control-poster__steps li[data-s='1'] .control-poster__step { animation: shv-control-step 10s var(--shv-curve-glide) 2s infinite; }
+  html:not([data-motion='reduced']) .control-poster__steps li[data-s='2'] .control-poster__step { animation: shv-control-step 10s var(--shv-curve-glide) 4s infinite; }
+  html:not([data-motion='reduced']) .control-poster__steps li[data-s='3'] .control-poster__step { animation: shv-control-step 10s var(--shv-curve-glide) 6s infinite; }
+  html:not([data-motion='reduced']) .control-poster__steps li[data-s='4'] .control-poster__step { animation: shv-control-step 10s var(--shv-curve-glide) 8s infinite; }
+}
+@keyframes shv-control-sheen {
+  0%, 78% { transform: translateX(-70%); opacity: 0; }
+  86% { opacity: 1; }
+  96%, 100% { transform: translateX(70%); opacity: 0; }
+}
+@keyframes shv-control-step {
+  0%, 2% { opacity: 0.55; transform: translate3d(0, 2px, 0); }
+  6%, 92% { opacity: 1; transform: translate3d(0, 0, 0); }
+  98%, 100% { opacity: 0.55; transform: translate3d(0, 2px, 0); }
+}
+html[data-motion='reduced'] .control-poster__order::after,
+html[data-motion='reduced'] .control-poster__step {
+  animation: none !important;
+  opacity: 1 !important;
+}
+
+/* ── Oleada 4c (prueba/animaciones-premium): Evolution reenciende la S ──
+   La marca ya se abre por la costura con el scroll; al cerrar la toma un halo
+   de luz vuelve a encenderla como en el hero (mismo timeline --shv-evo, tramo
+   final) y el titular entra con máscara en ángulo de costura. Solo
+   transform/opacity/clip-path; sin timeline o con reduced motion, la sección
+   queda como hoy (halo apagado, titular visible). */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-evolution__art::after {
+    content: '';
+    position: absolute;
+    inset: -18%;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(50% 50% at 50% 46%, rgba(238, 240, 242, 0.20), rgba(107, 143, 255, 0.08) 45%, transparent 72%);
+    transform: scale(0.86);
+  }
+  @supports (animation-timeline: view()) {
+    html:not([data-motion='reduced']) .site-evolution__art::after {
+      animation: shv-evo-relight linear both;
+      animation-timeline: --shv-evo;
+      animation-range: contain 62% contain 100%;
+    }
+    html:not([data-motion='reduced']) .site-evolution__title {
+      animation: shv-evo-title linear both;
+      animation-timeline: --shv-evo;
+      animation-range: entry 40% contain 18%;
+    }
+  }
+}
+@keyframes shv-evo-relight {
+  0% { opacity: 0; transform: scale(0.86); }
+  55% { opacity: 1; transform: scale(1.04); }
+  100% { opacity: 0.72; transform: scale(1); }
+}
+@keyframes shv-evo-title {
+  from {
+    opacity: 0.25;
+    clip-path: polygon(0 0, 0 0, -14% 100%, -14% 100%);
+    transform: translate3d(0, 0.12em, 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: polygon(0 0, 114% 0, 100% 100%, -14% 100%);
+    transform: translate3d(0, 0, 0);
+  }
+}
+html[data-motion='reduced'] .site-evolution__art::after,
+html[data-motion='reduced'] .site-evolution__title {
+  animation: none !important;
+  opacity: 1 !important;
+  clip-path: none !important;
+}
+html[data-motion='reduced'] .site-evolution__art::after {
+  opacity: 0 !important;
+}
+
+/* ── Oleada 4d (prueba/animaciones-premium): BeforeAfter, barrido breve ──
+   Al entrar en pantalla un haz de luz cruza el comparador una sola vez y el
+   mando late leve, invitando a arrastrar; luego todo queda manual. No se toca
+   --pos ni el slider accesible (aria-valuetext intacto). Solo transform/opacity;
+   depende del gancho [data-inview] existente y reduced motion lo apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-compare .shv-compare::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(calc(var(--seam, 33.69deg) + 90deg), transparent 44%, rgba(238, 240, 242, 0.30) 50%, transparent 56%);
+    transform: translateX(-75%);
+  }
+  html:not([data-motion='reduced']) [data-inview] .site-compare .shv-compare::after,
+  html:not([data-motion='reduced']) .site-compare[data-inview] .shv-compare::after {
+    animation: shv-compare-sweep 1600ms var(--shv-curve-seam) 300ms both;
+  }
+  html:not([data-motion='reduced']) [data-inview] .site-compare .shv-compare__handle::after,
+  html:not([data-motion='reduced']) .site-compare[data-inview] .shv-compare__handle::after {
+    animation: shv-compare-knob 1600ms var(--shv-curve-glide) 300ms both;
+  }
+}
+@keyframes shv-compare-sweep {
+  0% { transform: translateX(-75%); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translateX(75%); opacity: 0; }
+}
+@keyframes shv-compare-knob {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  35% { transform: translate(-50%, -50%) scale(1.14); }
+  65% { transform: translate(-50%, -50%) scale(0.96); }
+}
+html[data-motion='reduced'] .site-compare .shv-compare::after {
+  animation: none !important;
+  opacity: 0 !important;
+}
+html[data-motion='reduced'] .site-compare .shv-compare__handle::after {
+  animation: none !important;
+}
+
+/* ── Oleada 5a · Navegación con luz ─────────────────────────────────────
+   Al bajar, una costura de luz respira bajo la barra (el progreso de
+   lectura ya existía; esto le da cabeza luminosa y profundidad) y los
+   enlaces se elevan 1px al hover/focus sin cambiar función ni layout.
+   Solo transform/opacity; reduced motion lo apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-nav::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -13px;
+    height: 12px;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(180deg, rgba(107, 143, 255, 0.16), transparent);
+    transition: opacity 520ms var(--shv-curve-glide);
+  }
+  html:not([data-motion='reduced']) .site-nav[data-scrolled]::after {
+    opacity: 1;
+  }
+  html:not([data-motion='reduced']) .site-nav__link {
+    transition: color 240ms var(--shv-curve-glide), transform 260ms var(--shv-curve-glide);
+  }
+  html:not([data-motion='reduced']) .site-nav__link:hover,
+  html:not([data-motion='reduced']) .site-nav__link:focus-visible {
+    transform: translateY(-1px);
+  }
+  html:not([data-motion='reduced']) .site-nav__brand {
+    transition: transform 260ms var(--shv-curve-glide), opacity 260ms var(--shv-curve-glide);
+  }
+  html:not([data-motion='reduced']) .site-nav__brand:hover,
+  html:not([data-motion='reduced']) .site-nav__brand:focus-visible {
+    transform: translateY(-1px);
+    opacity: 0.92;
+  }
+}
+html[data-motion='reduced'] .site-nav::after {
+  opacity: 0 !important;
+}
+
+/* ── Oleada 5b · Studio/materiales cinematográfico ──────────────────────
+   El material respira con un dolly lentísimo (scale 1→1.045 en 14 s,
+   ida y vuelta) y las marcas de encuadre aparecen al entrar; el barrido
+   de cambio de material existente queda intacto. [data-play] pausa fuera
+   de pantalla; reduced motion lo apaga. Solo transform/opacity. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) [data-inview] .site-specimen__window > img,
+  html:not([data-motion='reduced']) .site-specimen[data-inview] .site-specimen__window > img {
+    animation: shv-specimen-dolly 14000ms var(--shv-curve-glide) infinite alternate;
+    will-change: transform;
+  }
+  html:not([data-motion='reduced']) .site-specimen__marks {
+    opacity: 0.35;
+    transition: opacity 900ms var(--shv-curve-glide);
+  }
+  html:not([data-motion='reduced']) [data-inview] .site-specimen__marks,
+  html:not([data-motion='reduced']) .site-specimen[data-inview] .site-specimen__marks {
+    opacity: 1;
+  }
+  html:not([data-motion='reduced']) [data-inview] .site-specimen__name,
+  html:not([data-motion='reduced']) .site-specimen[data-inview] .site-specimen__name {
+    animation: shv-specimen-caption 720ms var(--shv-curve-enter) both;
+  }
+  html:not([data-motion='reduced']) [data-inview] .site-specimen__finish,
+  html:not([data-motion='reduced']) .site-specimen[data-inview] .site-specimen__finish {
+    animation: shv-specimen-caption 720ms var(--shv-curve-enter) 120ms both;
+  }
+}
+@keyframes shv-specimen-dolly {
+  from { transform: scale(1); }
+  to { transform: scale(1.045); }
+}
+@keyframes shv-specimen-caption {
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+html[data-motion='reduced'] .site-specimen__window > img,
+html[data-motion='reduced'] .site-specimen__name,
+html[data-motion='reduced'] .site-specimen__finish {
+  animation: none !important;
+}
+html[data-motion='reduced'] .site-specimen__marks {
+  opacity: 1 !important;
+}
