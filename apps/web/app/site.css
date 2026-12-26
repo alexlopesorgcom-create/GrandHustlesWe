@@ -4048,3 +4048,45 @@ html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-architecture']) .
   animation: none !important;
   opacity: 0 !important;
 }
+
+/* ── Oleada 6l · Explosiones autónomas en bucle (sin depender del scroll) ──
+   Precisión de Juan: la explosión va pasando de un lado para otro por sí
+   sola. Cada tarjeta del Lab repite su explosión en bucle elegante de
+   7 s con pausa larga, viajando de izquierda a derecha; Flora refuerza
+   su ciclo propio y una luz viaja sola por cada sección. El scroll suma
+   la entrada, no es el único disparador. Reduced motion apaga bucles. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-lab > li .site-lab__cover::before {
+    animation: shv-lab-loop 7s var(--shv-curve-seam) infinite;
+  }
+  html:not([data-motion='reduced']) .site-lab > li:nth-child(2n) .site-lab__cover::before { animation-delay: 1.4s; }
+  html:not([data-motion='reduced']) .site-lab > li:nth-child(3n) .site-lab__cover::before { animation-delay: 2.8s; }
+  html:not([data-motion='reduced']) .site-lab > li:nth-child(4n) .site-lab__cover::before { animation-delay: 4.2s; }
+  html:not([data-motion='reduced']) .site-section { position: relative; }
+  html:not([data-motion='reduced']) .site-section::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 34%;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(calc(var(--seam) + 90deg), transparent, rgba(107,143,255,0.13) 45%, rgba(238,240,242,0.2) 50%, transparent 58%);
+    animation: shv-section-travel 11s var(--shv-curve-glide) infinite;
+  }
+}
+@keyframes shv-lab-loop {
+  0%, 58% { clip-path: circle(0% at 18% 46%); opacity: 0; transform: translateX(-14%) rotate(-8deg) scale(0.9); }
+  64% { opacity: 1; }
+  82%, 100% { clip-path: circle(85% at 82% 46%); opacity: 0; transform: translateX(14%) rotate(8deg) scale(1.12); }
+}
+@keyframes shv-section-travel {
+  0%, 55% { transform: translateX(-120%); opacity: 0; }
+  63% { opacity: 1; }
+  85%, 100% { transform: translateX(320%); opacity: 0; }
+}
+html[data-motion='reduced'] .site-lab__cover::before,
+html[data-motion='reduced'] .site-section::after {
+  animation: none !important;
+  opacity: 0 !important;
+}
