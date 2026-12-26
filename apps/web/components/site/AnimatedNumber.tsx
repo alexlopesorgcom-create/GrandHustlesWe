@@ -1,9 +1,8 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { CURVES, cubicBezier, documentMotionReduced, ticker } from '@shinovare/motion-engine';
+import { SPRINGS, Spring, documentMotionReduced, ticker } from '@shinovare/motion-engine';
 
-const glide = cubicBezier(...(CURVES.glide as [number, number, number, number]));
 // Layout effects warn during server rendering; the server has nothing to animate anyway.
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
@@ -34,13 +33,19 @@ export function AnimatedNumber({ value, format = String, duration = 0.65 }: { va
       write(value);
       return;
     }
-    let t = 0;
+    // A real spring (motion-engine, gentle) instead of a fixed tween: the figure
+    // settles with a slight overshoot when the estimate changes, like the
+    // configurators in the reference reels. Normalised 0 -> 1 so the same
+    // spring serves dollars, hours and weeks; it always rests on the exact value.
+    void duration;
+    const spring = new Spring(0, SPRINGS.gentle);
+    spring.set(1);
     const off = ticker.add((dt) => {
-      t = Math.min(1, t + dt / duration);
-      const v = from + (value - from) * glide(t);
+      const done = spring.step(dt);
+      const v = done ? value : from + (value - from) * spring.value;
       shown.current = v;
       write(Math.round(v));
-      return t < 1;
+      return !done;
     });
     // Interrupted by a newer value: the next tween starts from the number on screen.
     return () => {
