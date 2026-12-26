@@ -138,6 +138,7 @@ export function DivisionTheatre({ divisions, lang, copy, demoId }: { divisions: 
     <div ref={rootRef} className="site-theatre">
       <div className="site-theatre__stage" aria-hidden="true">
         <canvas ref={canvasRef} className="site-theatre__canvas" />
+        <span className="site-theatre__wave" aria-hidden="true" />
       </div>
       <ol ref={listRef} className="site-wrap site-theatre__acts">
         {divisions.map((d, i) => (
