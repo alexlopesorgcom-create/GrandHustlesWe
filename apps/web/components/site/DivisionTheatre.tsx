@@ -108,6 +108,21 @@ export function DivisionTheatre({ divisions, lang, copy, demoId }: { divisions: 
         void loadCinema().then(({ gsap }) => {
           if (cancelled || root.dataset.theatre !== 'live') return;
           cards = gsap.context(() => {
+            // Oleada 2: una ola de luz cruza el escenario con el scroll, entre actos
+            // (solo transform/opacity; este bloque solo corre con el teatro en vivo).
+            const wave = root.querySelector('.site-theatre__wave');
+            if (wave) {
+              gsap.fromTo(
+                wave,
+                { xPercent: -130, opacity: 0 },
+                {
+                  xPercent: 320,
+                  opacity: 1,
+                  ease: 'none',
+                  scrollTrigger: { trigger: root, start: 'top bottom', end: 'bottom top', scrub: true },
+                },
+              );
+            }
             for (const li of list.querySelectorAll<HTMLElement>('.site-act')) {
               const card = li.querySelector('.site-act__card');
               if (!card) continue;
