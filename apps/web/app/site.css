@@ -3546,3 +3546,38 @@ html[data-motion='reduced'] .flora-poster__frame::after {
   animation: none !important;
   opacity: 0 !important;
 }
+
+/* ── Oleada 5g · Flora: explosión propia SHINOVARE ──────────────────────
+   Energía de reel, lenguaje propio: al completarse el ramo no hay ola
+   copiada de ningún video; hay una explosión de luz en ángulo de costura
+   (33.69°, la firma SIGNATURE) — un destello platino-dorado que nace del
+   centro del ramo, se abre en abanico y se apaga, una vez por ciclo de
+   10 s. Único de Flora/SHINOVARE. Solo transform/opacity/clip-path;
+   [data-play] pausa fuera de pantalla; reduced motion lo apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .flora-poster__frame::before {
+    content: '';
+    position: absolute;
+    inset: -18% -22%;
+    pointer-events: none;
+    opacity: 0;
+    background:
+      conic-gradient(from calc(var(--seam, 33.69deg)) at 50% 44%,
+        transparent 0deg, rgba(238, 240, 242, 0.5) 7deg, transparent 15deg,
+        transparent 42deg, rgba(214, 164, 96, 0.42) 50deg, transparent 59deg,
+        transparent 96deg, rgba(127, 168, 124, 0.4) 104deg, transparent 113deg,
+        transparent 168deg, rgba(238, 240, 242, 0.34) 175deg, transparent 183deg,
+        transparent 360deg);
+    clip-path: circle(0% at 50% 44%);
+    animation: shv-flora-burst 10s var(--shv-curve-seam) infinite;
+  }
+}
+@keyframes shv-flora-burst {
+  0%, 48% { clip-path: circle(0% at 50% 44%); transform: rotate(0deg) scale(0.9); opacity: 0; }
+  54% { opacity: 1; }
+  68%, 100% { clip-path: circle(72% at 50% 44%); transform: rotate(9deg) scale(1.06); opacity: 0; }
+}
+html[data-motion='reduced'] .flora-poster__frame::before {
+  animation: none !important;
+  opacity: 0 !important;
+}
