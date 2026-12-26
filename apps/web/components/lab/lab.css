@@ -566,7 +566,9 @@
      or after a lost context) it is the scene. Breathing, it was up to 3.5 % larger than the
      canvas at the hand-over and kept breathing, hidden, behind the 3D. */
   .lab-head__title { animation: shv7-title 10s ease-in-out infinite; }
-  .lab-total__value { display:inline-block; animation: shv7-total 6s ease-in-out infinite; }
+  /* The price grows from the corner where its line starts: its total clips it (overflow, waves 8
+     and 8b), and from the centre the pulse cut the left edge of the price, and of food's its foot. */
+  .lab-total__value { display:inline-block; transform-origin: 0 100%; animation: shv7-total 6s ease-in-out infinite; }
 }
 @keyframes shv7-light { 0%,18%{transform:translate3d(-55%,0,0);opacity:0} 38%{opacity:1} 62%,100%{transform:translate3d(55%,0,0);opacity:0} }
 @keyframes shv7-title { 0%,100%{transform:translate3d(0,0,0);opacity:1} 50%{transform:translate3d(0,-3px,0);opacity:.94} }
