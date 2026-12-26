@@ -3332,3 +3332,48 @@ html[data-motion='reduced'] .site-compare .shv-compare__handle::after {
 html[data-motion='reduced'] .site-nav::after {
   opacity: 0 !important;
 }
+
+/* ── Oleada 5b · Studio/materiales cinematográfico ──────────────────────
+   El material respira con un dolly lentísimo (scale 1→1.045 en 14 s,
+   ida y vuelta) y las marcas de encuadre aparecen al entrar; el barrido
+   de cambio de material existente queda intacto. [data-play] pausa fuera
+   de pantalla; reduced motion lo apaga. Solo transform/opacity. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) [data-inview] .site-specimen__window > img,
+  html:not([data-motion='reduced']) .site-specimen[data-inview] .site-specimen__window > img {
+    animation: shv-specimen-dolly 14000ms var(--shv-curve-glide) infinite alternate;
+    will-change: transform;
+  }
+  html:not([data-motion='reduced']) .site-specimen__marks {
+    opacity: 0.35;
+    transition: opacity 900ms var(--shv-curve-glide);
+  }
+  html:not([data-motion='reduced']) [data-inview] .site-specimen__marks,
+  html:not([data-motion='reduced']) .site-specimen[data-inview] .site-specimen__marks {
+    opacity: 1;
+  }
+  html:not([data-motion='reduced']) [data-inview] .site-specimen__name,
+  html:not([data-motion='reduced']) .site-specimen[data-inview] .site-specimen__name {
+    animation: shv-specimen-caption 720ms var(--shv-curve-enter) both;
+  }
+  html:not([data-motion='reduced']) [data-inview] .site-specimen__finish,
+  html:not([data-motion='reduced']) .site-specimen[data-inview] .site-specimen__finish {
+    animation: shv-specimen-caption 720ms var(--shv-curve-enter) 120ms both;
+  }
+}
+@keyframes shv-specimen-dolly {
+  from { transform: scale(1); }
+  to { transform: scale(1.045); }
+}
+@keyframes shv-specimen-caption {
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+html[data-motion='reduced'] .site-specimen__window > img,
+html[data-motion='reduced'] .site-specimen__name,
+html[data-motion='reduced'] .site-specimen__finish {
+  animation: none !important;
+}
+html[data-motion='reduced'] .site-specimen__marks {
+  opacity: 1 !important;
+}
