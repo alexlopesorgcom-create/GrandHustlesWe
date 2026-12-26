@@ -258,13 +258,13 @@
 
 /* Oleada 7 · Beverage: ola de color suave que cruza sola, botella con flotación elegante: premium limpio, sin explosión. Luz suave autónoma de lado a lado, protagonista grande con respiro elegante, tipografía cuidada. Solo transform/opacity; reduced motion apaga. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .bev__tint { animation: shv7-wave 8s ease-in-out infinite; }
   .bev__art { animation: shv7-float 7s ease-in-out infinite; }
   .bev__botanical { animation: shv7-sway 9s ease-in-out infinite; transform-origin:50% 100%; }
 }
-/* The colour breathes in place. It used to slide 4% of the drawing to each side, and the liquid's
-   clip slid with it: the drink left the glass and the bottle. */
-@keyframes shv7-wave { 0%,100%{opacity:.75} 50%{opacity:1} }
+/* No colour wave on the drink. Its opacity breathe (a slide at first, which took the liquid out of
+   the glass and the bottle) replaced the strength each base gives its glow: the mineral water,
+   designed at 0.29, glowed at 0.75-1, like a coloured soda. And as one more shape to repaint on
+   every frame, it made a modest phone drop frames while the page scrolled. */
 @keyframes shv7-float { 0%,100%{transform:translate3d(0,0,0)} 50%{transform:translate3d(0,-6px,0)} }
 @keyframes shv7-sway { 0%,100%{transform:rotate(-1.2deg)} 50%{transform:rotate(1.2deg)} }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
