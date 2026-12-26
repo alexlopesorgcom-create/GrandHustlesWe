@@ -86,11 +86,13 @@ export const LOOK = {
   /** The near lamp's output, in the units the fog and the flakes are lit in. */
   power: 10.6,
   /** Fog: scattering and extinction (1/m), anisotropy, and the share of light a head sheds in
-   *  every direction (the halo of multiple scattering in dense fog). */
+   *  every direction (the halo of multiple scattering in dense fog). Above about 0.0085 the halo
+   *  lights the air over the lamp more than a fifth as much as the street under it, and the
+   *  light no longer reads as falling (test: 'lights the street under the lamp…'). */
   sigmaS: 0.07,
   sigmaT: 0.085,
   g: 0.55,
-  halo: 0.0115,
+  halo: 0.008,
   /** The beam: its edge, from cosine 0.5 to 0.68 of the head's axis (about 47° to 60°), and the
    *  spill beyond it. A defined edge draws the cone in the fog. */
   cone: [0.5, 0.68, 0.015] as Triple,
