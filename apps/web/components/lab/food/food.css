@@ -618,3 +618,15 @@
     font-size: 1.3rem;
   }
 }
+
+/* Oleada 7 · Food: zoom apetitoso lento en platillos, vapor suave subiendo, orden con respiro: premium limpio, sin explosión. Luz suave autónoma de lado a lado, protagonista grande con respiro elegante, tipografía cuidada. Solo transform/opacity; reduced motion apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .comal__dish { animation: shv7-zoom 11s ease-in-out infinite; }
+  .comal__dish:nth-child(2n){animation-delay:1.5s} .comal__dish:nth-child(3n){animation-delay:3s}
+  .comal__heat { animation: shv7-steam 5s ease-in-out infinite; }
+}
+@keyframes shv7-zoom { 0%,100%{transform:scale(1)} 50%{transform:scale(1.018)} }
+@keyframes shv7-steam { 0%,100%{transform:translate3d(0,2px,0);opacity:.55} 50%{transform:translate3d(0,-4px,0);opacity:1} }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+}
+html[data-motion='reduced'] .lab-stage::before { animation: none !important; opacity: 0 !important; }
