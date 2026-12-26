@@ -1633,6 +1633,11 @@ a.site-lab__tile:focus-visible {
   font-weight: 400;
   line-height: 1.02;
   letter-spacing: -0.01em;
+  /* Each name lands from 1.5x (waves 6d-6k). As wide as its words and grown from the corner where
+     its line starts, it stays inside the tile; from the middle of a full-width line it spilled
+     over both edges, and the tile cut its first letters while it faded in. */
+  width: fit-content;
+  transform-origin: left bottom;
 }
 .site-lab__line {
   margin: 4px 0 0;
