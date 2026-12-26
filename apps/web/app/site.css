@@ -3377,3 +3377,50 @@ html[data-motion='reduced'] .site-specimen__finish {
 html[data-motion='reduced'] .site-specimen__marks {
   opacity: 1 !important;
 }
+
+/* ── Oleada 5c · SIGNATURE metálico ─────────────────────────────────────
+   Una banda de luz platino cruza la muestra SIGNATURE ligada al scroll
+   (view timeline; sin soporte, simplemente no aparece) y la marca flota
+   leve. Solo transform/opacity; reduced motion lo apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-signature-sample {
+    position: relative;
+    overflow: hidden;
+  }
+  html:not([data-motion='reduced']) .site-signature-sample::after {
+    content: '';
+    position: absolute;
+    inset: -20% -10%;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(calc(var(--seam, 33.69deg) + 90deg), transparent 42%, rgba(225, 227, 230, 0.20) 50%, transparent 58%);
+    transform: translateX(-70%);
+  }
+  @supports (animation-timeline: view()) {
+    html:not([data-motion='reduced']) .site-signature-sample::after {
+      animation: shv-signature-sheen linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+  }
+  html:not([data-motion='reduced']) [data-inview] .site-signature-sample__mark,
+  html:not([data-motion='reduced']) .site-signature-sample[data-inview] .site-signature-sample__mark {
+    animation: shv-signature-float 6000ms var(--shv-curve-glide) infinite alternate;
+  }
+}
+@keyframes shv-signature-sheen {
+  0% { transform: translateX(-70%); opacity: 0; }
+  25%, 75% { opacity: 1; }
+  100% { transform: translateX(70%); opacity: 0; }
+}
+@keyframes shv-signature-float {
+  from { transform: translateY(0); }
+  to { transform: translateY(-5px); }
+}
+html[data-motion='reduced'] .site-signature-sample::after {
+  animation: none !important;
+  opacity: 0 !important;
+}
+html[data-motion='reduced'] .site-signature-sample__mark {
+  animation: none !important;
+}
