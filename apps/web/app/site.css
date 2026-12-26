@@ -3494,3 +3494,55 @@ html[data-motion='reduced'] .site-footer button.site-linkish {
   transition: none !important;
   transform: none !important;
 }
+
+/* ── Oleada 5f · Flora estilo reel (Dos Hielos adaptado) ────────────────
+   Protagonista grande: el arte crece leve dentro del marco en el ciclo
+   de 10 s ya existente; cuando el ramo se completa (~46–62 %) una ola
+   orgánica de color cálido cruza el marco y se retira, como el cambio
+   de sabor del reel, sin tocar el configurador ni el cierre. El eyebrow
+   gana presencia con entrada escalonada. Solo transform/opacity;
+   [data-play] pausa fuera de pantalla; reduced motion lo apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .flora-poster__frame {
+    position: relative;
+  }
+  html:not([data-motion='reduced']) .flora-poster__art {
+    animation: shv-flora-hero 10s var(--shv-curve-glide) infinite;
+    transform-origin: 50% 82%;
+  }
+  html:not([data-motion='reduced']) .flora-poster__frame::after {
+    content: '';
+    position: absolute;
+    inset: -6% -14%;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(58% 46% at 50% 42%, rgba(214, 164, 96, 0.34), rgba(127, 168, 124, 0.16) 55%, transparent 76%);
+    animation: shv-flora-wave 10s var(--shv-curve-seam) infinite;
+  }
+  html:not([data-motion='reduced']) .flora-poster__eyebrow {
+    animation: shv-flora-eyebrow 10s var(--shv-curve-glide) infinite;
+  }
+}
+@keyframes shv-flora-hero {
+  0%, 40% { transform: scale(0.985); }
+  56%, 86% { transform: scale(1.045); }
+  96%, 100% { transform: scale(0.985); }
+}
+@keyframes shv-flora-wave {
+  0%, 42% { transform: translate3d(-46%, 10%, 0) scale(0.82); opacity: 0; }
+  56% { opacity: 1; }
+  72%, 100% { transform: translate3d(46%, -8%, 0) scale(1.12); opacity: 0; }
+}
+@keyframes shv-flora-eyebrow {
+  0%, 36% { transform: translate3d(0, 5px, 0); opacity: 0.45; }
+  50%, 86% { transform: translate3d(0, 0, 0); opacity: 1; }
+  96%, 100% { transform: translate3d(0, 5px, 0); opacity: 0.45; }
+}
+html[data-motion='reduced'] .flora-poster__art,
+html[data-motion='reduced'] .flora-poster__eyebrow {
+  animation: none !important;
+}
+html[data-motion='reduced'] .flora-poster__frame::after {
+  animation: none !important;
+  opacity: 0 !important;
+}
