@@ -3118,3 +3118,37 @@ html[data-motion='reduced'] .flora-poster__frame,
 html[data-motion='reduced'] .flora-poster__title {
   animation: none !important;
 }
+
+/* ── Oleada 3b (prueba/animaciones-premium): tiles del Lab ──
+   Protagonista más vivo sin JS nuevo: la portada entra con parallax interno
+   escalonado por columna (--d ya lo pone LabGrid) y al hover la luz superior
+   se desplaza con tilt leve de la imagen. Solo transform/opacity; el still
+   de respaldo no se toca y reduced motion lo apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-lab > li[data-inview] .site-lab__cover img {
+    animation: shv-lab-cover-in 1200ms var(--shv-curve-glide) both;
+    animation-delay: calc(var(--d, 0) * 90ms);
+  }
+  @media (hover: hover) {
+    html:not([data-motion='reduced']) a.site-lab__tile:hover .site-lab__cover img,
+    html:not([data-motion='reduced']) a.site-lab__tile:focus-visible .site-lab__cover img {
+      transform: scale(1.05) translate3d(0, -1.5%, 0);
+    }
+    html:not([data-motion='reduced']) a.site-lab__tile:hover .site-lab__cover::after,
+    html:not([data-motion='reduced']) a.site-lab__tile:focus-visible .site-lab__cover::after {
+      transform: translate3d(6%, -4%, 0) scale(1.08);
+    }
+  }
+  .site-lab__cover::after {
+    transition: opacity 600ms var(--shv-curve-glide), transform 900ms var(--shv-curve-glide);
+  }
+}
+@keyframes shv-lab-cover-in {
+  from { opacity: 0.35; transform: scale(1.09) translate3d(0, 2.5%, 0); }
+  to { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
+}
+html[data-motion='reduced'] .site-lab__cover img,
+html[data-motion='reduced'] .site-lab__cover::after {
+  animation: none !important;
+  transform: none !important;
+}
