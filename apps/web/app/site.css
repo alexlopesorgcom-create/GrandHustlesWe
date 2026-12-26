@@ -3765,8 +3765,8 @@ html[data-motion='reduced'] .site-plan__price {
     opacity: 0;
     background: conic-gradient(from var(--seam) at 50% 46%, transparent 0deg, rgba(214,164,96,0.65) 14deg, transparent 30deg, transparent 95deg, rgba(127,168,124,0.55) 112deg, transparent 130deg, transparent 205deg, rgba(214,164,96,0.65) 220deg, transparent 238deg, transparent 360deg);
   }
-  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-flora'])[data-inview] .site-lab__cover::before {
-    animation: shv-lab-burst-flora 1250ms var(--shv-curve-seam) 120ms backwards;
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-flora'])[data-inview] {
+    --shv-tile-burst: shv-lab-burst-flora 1250ms var(--shv-curve-seam) 120ms backwards;
   }
   html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-flora'])[data-inview] .site-lab__name {
     animation: shv-lab-name-flora 900ms var(--shv-curve-seam) 220ms backwards;
@@ -3816,8 +3816,8 @@ html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-flora']) .site-la
     opacity: 0;
     background: conic-gradient(from var(--seam) at 50% 46%, transparent 0deg, rgba(238,240,242,0.7) 14deg, transparent 30deg, transparent 95deg, rgba(214,164,96,0.55) 112deg, transparent 130deg, transparent 205deg, rgba(238,240,242,0.7) 220deg, transparent 238deg, transparent 360deg);
   }
-  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-luxury'])[data-inview] .site-lab__cover::before {
-    animation: shv-lab-burst-luxury 1250ms var(--shv-curve-seam) 120ms backwards;
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-luxury'])[data-inview] {
+    --shv-tile-burst: shv-lab-burst-luxury 1250ms var(--shv-curve-seam) 120ms backwards;
   }
   html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-luxury'])[data-inview] .site-lab__name {
     animation: shv-lab-name-luxury 900ms var(--shv-curve-seam) 220ms backwards;
@@ -3865,8 +3865,8 @@ html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-luxury']) .site-l
     opacity: 0;
     background: conic-gradient(from var(--seam) at 50% 46%, transparent 0deg, rgba(107,143,255,0.65) 14deg, transparent 30deg, transparent 95deg, rgba(238,240,242,0.45) 112deg, transparent 130deg, transparent 205deg, rgba(107,143,255,0.65) 220deg, transparent 238deg, transparent 360deg);
   }
-  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-automotive'])[data-inview] .site-lab__cover::before {
-    animation: shv-lab-burst-automotive 1250ms var(--shv-curve-seam) 120ms backwards;
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-automotive'])[data-inview] {
+    --shv-tile-burst: shv-lab-burst-automotive 1250ms var(--shv-curve-seam) 120ms backwards;
   }
   html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-automotive'])[data-inview] .site-lab__name {
     animation: shv-lab-name-automotive 900ms var(--shv-curve-seam) 220ms backwards;
@@ -3914,8 +3914,8 @@ html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-automotive']) .si
     opacity: 0;
     background: conic-gradient(from var(--seam) at 50% 46%, transparent 0deg, rgba(255,150,80,0.65) 14deg, transparent 30deg, transparent 95deg, rgba(120,220,200,0.5) 112deg, transparent 130deg, transparent 205deg, rgba(255,150,80,0.65) 220deg, transparent 238deg, transparent 360deg);
   }
-  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-beverage'])[data-inview] .site-lab__cover::before {
-    animation: shv-lab-burst-beverage 1250ms var(--shv-curve-seam) 120ms backwards;
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-beverage'])[data-inview] {
+    --shv-tile-burst: shv-lab-burst-beverage 1250ms var(--shv-curve-seam) 120ms backwards;
   }
   html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-beverage'])[data-inview] .site-lab__name {
     animation: shv-lab-name-beverage 900ms var(--shv-curve-seam) 220ms backwards;
@@ -3963,8 +3963,8 @@ html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-beverage']) .site
     opacity: 0;
     background: conic-gradient(from var(--seam) at 50% 46%, transparent 0deg, rgba(255,190,90,0.65) 14deg, transparent 30deg, transparent 95deg, rgba(220,90,60,0.5) 112deg, transparent 130deg, transparent 205deg, rgba(255,190,90,0.65) 220deg, transparent 238deg, transparent 360deg);
   }
-  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-food'])[data-inview] .site-lab__cover::before {
-    animation: shv-lab-burst-food 1250ms var(--shv-curve-seam) 120ms backwards;
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-food'])[data-inview] {
+    --shv-tile-burst: shv-lab-burst-food 1250ms var(--shv-curve-seam) 120ms backwards;
   }
   html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-food'])[data-inview] .site-lab__name {
     animation: shv-lab-name-food 900ms var(--shv-curve-seam) 220ms backwards;
@@ -4012,8 +4012,8 @@ html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-food']) .site-lab
     opacity: 0;
     background: conic-gradient(from var(--seam) at 50% 46%, transparent 0deg, rgba(245,200,215,0.65) 14deg, transparent 30deg, transparent 95deg, rgba(200,170,240,0.5) 112deg, transparent 130deg, transparent 205deg, rgba(245,200,215,0.65) 220deg, transparent 238deg, transparent 360deg);
   }
-  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-beauty'])[data-inview] .site-lab__cover::before {
-    animation: shv-lab-burst-beauty 1250ms var(--shv-curve-seam) 120ms backwards;
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-beauty'])[data-inview] {
+    --shv-tile-burst: shv-lab-burst-beauty 1250ms var(--shv-curve-seam) 120ms backwards;
   }
   html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-beauty'])[data-inview] .site-lab__name {
     animation: shv-lab-name-beauty 900ms var(--shv-curve-seam) 220ms backwards;
@@ -4061,8 +4061,8 @@ html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-beauty']) .site-l
     opacity: 0;
     background: conic-gradient(from var(--seam) at 50% 46%, transparent 0deg, rgba(238,240,242,0.65) 14deg, transparent 30deg, transparent 95deg, rgba(180,60,90,0.5) 112deg, transparent 130deg, transparent 205deg, rgba(238,240,242,0.65) 220deg, transparent 238deg, transparent 360deg);
   }
-  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-fashion'])[data-inview] .site-lab__cover::before {
-    animation: shv-lab-burst-fashion 1250ms var(--shv-curve-seam) 120ms backwards;
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-fashion'])[data-inview] {
+    --shv-tile-burst: shv-lab-burst-fashion 1250ms var(--shv-curve-seam) 120ms backwards;
   }
   html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-fashion'])[data-inview] .site-lab__name {
     animation: shv-lab-name-fashion 900ms var(--shv-curve-seam) 220ms backwards;
@@ -4110,8 +4110,8 @@ html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-fashion']) .site-
     opacity: 0;
     background: conic-gradient(from var(--seam) at 50% 46%, transparent 0deg, rgba(160,200,255,0.6) 14deg, transparent 30deg, transparent 95deg, rgba(238,240,242,0.45) 112deg, transparent 130deg, transparent 205deg, rgba(160,200,255,0.6) 220deg, transparent 238deg, transparent 360deg);
   }
-  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-architecture'])[data-inview] .site-lab__cover::before {
-    animation: shv-lab-burst-architecture 1250ms var(--shv-curve-seam) 120ms backwards;
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-architecture'])[data-inview] {
+    --shv-tile-burst: shv-lab-burst-architecture 1250ms var(--shv-curve-seam) 120ms backwards;
   }
   html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-architecture'])[data-inview] .site-lab__name {
     animation: shv-lab-name-architecture 900ms var(--shv-curve-seam) 220ms backwards;
@@ -4149,12 +4149,16 @@ html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-architecture']) .
    su ciclo propio y una luz viaja sola por cada sección. El scroll suma
    la entrada, no es el único disparador. Reduced motion apaga bucles. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  html:not([data-motion='reduced']) .site-lab > li .site-lab__cover::before {
-    animation: shv-lab-loop 7s var(--shv-curve-seam) infinite;
+  /* The loop plays once its tile has entered, in one list with the burst the tile names
+     (--shv-tile-burst, 6d-6k), which comes last and outranks it while it plays. An element has
+     one animation list: the burst's rule, more specific, replaced the loop, which ran only on
+     tiles not yet entered, still hidden. */
+  html:not([data-motion='reduced']) .site-lab > li[data-inview] .site-lab__cover::before {
+    animation: shv-lab-loop 7s var(--shv-curve-seam) var(--shv-loop-delay, 0s) infinite, var(--shv-tile-burst, none);
   }
-  html:not([data-motion='reduced']) .site-lab > li:nth-child(2n) .site-lab__cover::before { animation-delay: 1.4s; }
-  html:not([data-motion='reduced']) .site-lab > li:nth-child(3n) .site-lab__cover::before { animation-delay: 2.8s; }
-  html:not([data-motion='reduced']) .site-lab > li:nth-child(4n) .site-lab__cover::before { animation-delay: 4.2s; }
+  html:not([data-motion='reduced']) .site-lab > li:nth-child(2n) { --shv-loop-delay: 1.4s; }
+  html:not([data-motion='reduced']) .site-lab > li:nth-child(3n) { --shv-loop-delay: 2.8s; }
+  html:not([data-motion='reduced']) .site-lab > li:nth-child(4n) { --shv-loop-delay: 4.2s; }
   html:not([data-motion='reduced']) .site-section { position: relative; }
   html:not([data-motion='reduced']) .site-section::after {
     content: '';
