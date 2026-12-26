@@ -186,7 +186,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                             </div>
                           }
                           after={
-                            <div className="site-signature-sample">
+                            <div className="site-signature-sample" data-play>
                               <MarkArt id="mk-sample" upper="polished" lower="brushed" className="site-signature-sample__mark" />
                               <strong>{lang === 'es' ? 'Materiales, luz y movimiento con intención.' : 'Materials, light and motion with intent.'}</strong>
                             </div>
