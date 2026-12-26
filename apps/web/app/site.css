@@ -3606,10 +3606,12 @@ html[data-motion='reduced'] .site-footer button.site-linkish {
   56% { opacity: 1; }
   72%, 100% { transform: translate3d(46%, -8%, 0) scale(1.12); opacity: 0; }
 }
+/* The eyebrow stays readable at its faintest: at 0.88 its 11 px ink on the poster's paper is
+   about 4.9:1 (AA for small text); at 0.45 it was 2.0:1 for half of every ten seconds. */
 @keyframes shv-flora-eyebrow {
-  0%, 36% { transform: translate3d(0, 5px, 0); opacity: 0.45; }
+  0%, 36% { transform: translate3d(0, 5px, 0); opacity: 0.88; }
   50%, 86% { transform: translate3d(0, 0, 0); opacity: 1; }
-  96%, 100% { transform: translate3d(0, 5px, 0); opacity: 0.45; }
+  96%, 100% { transform: translate3d(0, 5px, 0); opacity: 0.88; }
 }
 html[data-motion='reduced'] .flora-poster__art,
 html[data-motion='reduced'] .flora-poster__eyebrow {
