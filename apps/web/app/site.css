@@ -3611,3 +3611,48 @@ html[data-motion='reduced'] .site-section__title em,
 html[data-motion='reduced'] .site-lab__cover img {
   animation: none !important;
 }
+
+/* ── Oleada 6b · Planes con entrada 3D de impacto ─────────────────────
+   Dirección reel: nada sutil. Las tarjetas entran girando en 3D con
+   perspectiva y el precio aterriza con golpe de escala; la destacada
+   recibe explosión de luz azul al entrar. Precios intactos (solo
+   transform/opacity/clip-path); reduced motion lo apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-plans { perspective: 1200px; }
+  html:not([data-motion='reduced']) .site-plan[data-reveal]:not([data-inview]) {
+    opacity: 0;
+    transform: rotateX(16deg) rotateY(-7deg) translateY(46px) scale(0.96);
+  }
+  html:not([data-motion='reduced']) .site-plan[data-reveal] {
+    transition: opacity 700ms var(--shv-curve-glide), transform 900ms var(--shv-curve-seam);
+    transition-delay: calc(var(--d, 0) * 110ms);
+    transform-origin: 50% 100%;
+  }
+  html:not([data-motion='reduced']) .site-plan[data-reveal][data-inview] .site-plan__price {
+    animation: shv-price-land 900ms var(--shv-curve-seam) calc(var(--d, 0) * 110ms + 260ms) backwards;
+  }
+  html:not([data-motion='reduced']) .site-plan[data-featured][data-inview]::before {
+    content: '';
+    position: absolute;
+    inset: -30% -20%;
+    pointer-events: none;
+    background: conic-gradient(from var(--seam) at 50% 38%, transparent 0deg, rgba(107,143,255,0.55) 12deg, transparent 26deg, transparent 120deg, rgba(238,240,242,0.4) 134deg, transparent 150deg, transparent 360deg);
+    animation: shv-plan-burst 1100ms var(--shv-curve-seam) 300ms backwards;
+  }
+}
+@keyframes shv-price-land {
+  0% { transform: scale(1.45) translateY(10px); opacity: 0; }
+  60% { transform: scale(0.97); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes shv-plan-burst {
+  from { clip-path: circle(0% at 50% 38%); opacity: 1; transform: rotate(-6deg); }
+  to { clip-path: circle(78% at 50% 38%); opacity: 0; transform: rotate(5deg); }
+}
+html[data-motion='reduced'] .site-plan,
+html[data-motion='reduced'] .site-plan__price {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+}
