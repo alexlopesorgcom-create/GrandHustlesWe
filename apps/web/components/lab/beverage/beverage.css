@@ -292,3 +292,33 @@ html[data-motion='reduced'] .bev__bot,.bev__ticket,.bev__total { animation:none 
   @keyframes shv12-bev-bot { 0%,100%{transform:rotate(-1deg)} 50%{transform:rotate(1.5deg)} }
 
 }
+
+/* Oleada 13 (rama -2) · Beverage café/cafetería/batidos, adaptado de reels sin copiar:
+   vapor que sube en rizos sobre la bebida y crema que gira despacio.
+   Sin explosión. Solo transform/opacity; reduced motion apaga. Reversible. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .bev__stage { position: relative; overflow: hidden; }
+  html:not([data-motion='reduced']) .bev__stage::after {
+    content: ''; position: absolute; inset: auto 18% 38% 18%; height: 46%;
+    pointer-events: none; opacity: 0;
+    background:
+      radial-gradient(ellipse 18% 42% at 32% 78%, rgba(246,240,228,.34), transparent 70%),
+      radial-gradient(ellipse 15% 38% at 55% 82%, rgba(246,240,228,.26), transparent 70%),
+      radial-gradient(ellipse 13% 34% at 74% 76%, rgba(246,240,228,.2), transparent 70%);
+    animation: shv13-bev-steam 6.5s ease-in-out infinite;
+  }
+  @keyframes shv13-bev-steam {
+    0% { transform: translate3d(-1.5%,7%,0) scaleY(.92); opacity:0; }
+    35% { opacity:.85; }
+    70% { opacity:.5; }
+    100% { transform: translate3d(2%,-9%,0) scaleY(1.08); opacity:0; }
+  }
+  html:not([data-motion='reduced']) .bev__art { transform-origin: 50% 62%; animation: shv13-bev-crema 11s ease-in-out infinite; }
+  @keyframes shv13-bev-crema {
+    0%,100% { transform: rotate(-.5deg) scale(1); }
+    50% { transform: rotate(.6deg) scale(1.015); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bev__stage::after,.bev__art { animation: none !important; opacity: 0 !important; }
+}

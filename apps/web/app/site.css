@@ -4141,3 +4141,27 @@ html[data-motion='reduced'] .site-section::after {
 @media (prefers-reduced-motion: reduce) {
   .site-hero__title,.site-hero__pillars > *,.site-hero__horizon { animation: none !important; }
 }
+
+/* Oleada 13 (rama -2) · Reels por vertical, adaptados sin copiar:
+   Flora = flor que crece/abre en capas (tallo quieto, pétalos con overshoot suave);
+   Arquitectura = luz del día viajando sobre la fachada, sin explosión.
+   Solo transform/opacity; reduced motion apaga. Reversible borrando este bloque. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .flora-poster__art { transform-origin: 50% 92%; animation: shv13-flora-bloom 9s ease-in-out infinite; }
+  @keyframes shv13-flora-bloom {
+    0%,100% { transform: scale(.985) rotate(-.6deg); opacity:.94; }
+    45% { transform: scale(1.035) rotate(.8deg); opacity:1; }
+    60% { transform: scale(1.02) rotate(.3deg); }
+  }
+  html:not([data-motion='reduced']) .flora-poster__title { animation: shv13-flora-title 9s ease-in-out infinite; }
+  @keyframes shv13-flora-title { 0%,100%{transform:translateY(2px);opacity:.9} 50%{transform:translateY(-2px);opacity:1} }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-architecture']) .site-lab__cover::before { animation: none !important; opacity: 0 !important; }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-architecture']) .site-lab__cover img { animation: shv13-arch-day 14s ease-in-out infinite; }
+  @keyframes shv13-arch-day {
+    0%,100% { transform: scale(1.02) translateX(-1.2%); opacity:.92; }
+    50% { transform: scale(1.06) translateX(1.2%); opacity:1; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flora-poster__art,.flora-poster__title { animation: none !important; }
+}
