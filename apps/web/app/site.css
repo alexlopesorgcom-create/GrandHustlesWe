@@ -3457,3 +3457,40 @@ html[data-motion='reduced'] .site-footer__mark {
   animation: none !important;
   opacity: 1 !important;
 }
+
+/* ── Oleada 5e · Micro-interacciones premium ────────────────────────────
+   Tarjetas de planes, Lab y showcase se elevan 3px al hover/focus con
+   curva glide y los enlaces del pie se desplazan 2px; sin cambiar
+   botones, función ni layout (transform no refluye). Solo en puntero
+   fino para no pelear con el toque en teléfono; reduced motion apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  html:not([data-motion='reduced']) .site-plan,
+  html:not([data-motion='reduced']) a.site-lab__tile,
+  html:not([data-motion='reduced']) .site-work__visual {
+    transition: transform 420ms var(--shv-curve-glide);
+  }
+  html:not([data-motion='reduced']) .site-plan:hover,
+  html:not([data-motion='reduced']) a.site-lab__tile:hover,
+  html:not([data-motion='reduced']) a.site-lab__tile:focus-visible,
+  html:not([data-motion='reduced']) .site-work__visual:hover {
+    transform: translateY(-3px);
+  }
+  html:not([data-motion='reduced']) .site-footer a,
+  html:not([data-motion='reduced']) .site-footer button.site-linkish {
+    transition: color 240ms var(--shv-curve-glide), transform 260ms var(--shv-curve-glide);
+  }
+  html:not([data-motion='reduced']) .site-footer a:hover,
+  html:not([data-motion='reduced']) .site-footer a:focus-visible,
+  html:not([data-motion='reduced']) .site-footer button.site-linkish:hover,
+  html:not([data-motion='reduced']) .site-footer button.site-linkish:focus-visible {
+    transform: translateX(2px);
+  }
+}
+html[data-motion='reduced'] .site-plan,
+html[data-motion='reduced'] a.site-lab__tile,
+html[data-motion='reduced'] .site-work__visual,
+html[data-motion='reduced'] .site-footer a,
+html[data-motion='reduced'] .site-footer button.site-linkish {
+  transition: none !important;
+  transform: none !important;
+}
