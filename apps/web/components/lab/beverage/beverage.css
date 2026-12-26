@@ -281,3 +281,14 @@ html[data-motion='reduced'] .lab-stage::before { animation: none !important; opa
 @keyframes shv8-bev-in { from{transform:translate3d(0,16px,0);opacity:0} to{transform:none;opacity:1} }
 @keyframes shv8-bev-light { 0%,30%{transform:translate3d(-70%,0,0);opacity:0} 50%{opacity:1} 75%,100%{transform:translate3d(70%,0,0);opacity:0} }
 html[data-motion='reduced'] .bev__bot,.bev__ticket,.bev__total { animation:none !important; transition:none !important; }
+
+/* Oleada 12 (rama -2) · Beverage bebida: acabado premium en su estilo, sin explosión.
+   Solo transform/opacity; reduced motion apaga. Reversible borrando este bloque. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) 
+  .bev__bubbles { animation: shv12-bev-bubbles 7s ease-in-out infinite; }
+  .bev__botanical { animation: shv12-bev-bot 9s ease-in-out infinite; }
+  @keyframes shv12-bev-bubbles { 0%,100%{transform:translate3d(0,4px,0);opacity:.75} 50%{transform:translate3d(0,-6px,0);opacity:1} }
+  @keyframes shv12-bev-bot { 0%,100%{transform:rotate(-1deg)} 50%{transform:rotate(1.5deg)} }
+
+}
