@@ -561,12 +561,14 @@
   .lab-stage::before { content:''; position:absolute; inset:-20% -35%; z-index:2; pointer-events:none; opacity:0;
     background:linear-gradient(105deg, transparent 38%, rgba(238,240,242,.13) 50%, transparent 62%);
     animation: shv7-light 9s ease-in-out infinite; }
-  .lab-stage__poster { animation: shv7-breathe 12s ease-in-out infinite; transform-origin:50% 55%; }
+  /* The still under the canvas does not breathe: it is the 3D's first frame, drawn from the same
+     camera, so the canvas fades in over it without a jump, and on the low tier (or without WebGL,
+     or after a lost context) it is the scene. Breathing, it was up to 3.5 % larger than the
+     canvas at the hand-over and kept breathing, hidden, behind the 3D. */
   .lab-head__title { animation: shv7-title 10s ease-in-out infinite; }
   .lab-total__value { display:inline-block; animation: shv7-total 6s ease-in-out infinite; }
 }
 @keyframes shv7-light { 0%,18%{transform:translate3d(-55%,0,0);opacity:0} 38%{opacity:1} 62%,100%{transform:translate3d(55%,0,0);opacity:0} }
-@keyframes shv7-breathe { 0%,100%{transform:scale(1)} 50%{transform:scale(1.035)} }
 @keyframes shv7-title { 0%,100%{transform:translate3d(0,0,0);opacity:1} 50%{transform:translate3d(0,-3px,0);opacity:.94} }
 @keyframes shv7-total { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
