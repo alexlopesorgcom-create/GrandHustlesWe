@@ -3090,3 +3090,31 @@ html[data-motion='reduced'] .site-theatre__wave {
 html[data-motion='reduced'] .site-theatre__wave {
   opacity: 0 !important;
 }
+
+/* ── Oleada 3a (prueba/animaciones-premium): Flora poster vivo ──
+   El ramo ya se compone tallo a tallo (10 s); se suma un respiro leve del marco
+   sincronizado con ese ciclo y la entrada del título. Solo transform/opacity;
+   [data-play] lo pausa fuera de pantalla y reduced motion lo apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .flora-poster__frame {
+    animation: shv-flora-breathe 10s var(--shv-curve-glide) infinite;
+    transform-origin: 50% 88%;
+  }
+  html:not([data-motion='reduced']) .flora-poster__title {
+    animation: shv-flora-title 10s var(--shv-curve-glide) infinite;
+  }
+}
+@keyframes shv-flora-breathe {
+  0%, 46%, 86%, 100% { transform: rotate(0deg) scale(1); }
+  58% { transform: rotate(0.6deg) scale(1.012); }
+  72% { transform: rotate(-0.5deg) scale(1.008); }
+}
+@keyframes shv-flora-title {
+  0%, 40% { opacity: 0.55; transform: translate3d(0, 6px, 0); }
+  52%, 86% { opacity: 1; transform: translate3d(0, 0, 0); }
+  96%, 100% { opacity: 0.55; transform: translate3d(0, 6px, 0); }
+}
+html[data-motion='reduced'] .flora-poster__frame,
+html[data-motion='reduced'] .flora-poster__title {
+  animation: none !important;
+}
