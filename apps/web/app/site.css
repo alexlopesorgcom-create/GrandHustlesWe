@@ -3369,36 +3369,61 @@ html[data-motion='reduced'] .site-nav::after {
 }
 
 /* ── Oleada 5b · Studio/materiales cinematográfico ──────────────────────
-   El material respira con un dolly lentísimo (scale 1→1.045 en 14 s,
-   ida y vuelta) y las marcas de encuadre aparecen al entrar; el barrido
-   de cambio de material existente queda intacto. [data-play] pausa fuera
-   de pantalla; reduced motion lo apaga. Solo transform/opacity. */
+   El material se acerca con un dolly lento mientras cruza la pantalla
+   (scale 1→1.045, con el scroll) y las marcas de encuadre aparecen al
+   entrar; el barrido de cambio de material sigue igual. Sin reloj: nada
+   corre fuera de pantalla; reduced motion lo apaga. Solo transform/opacity. */
+/* Driven by the scroll, not by [data-inview]: no element above the specimen has [data-reveal], so
+   that hook never came, the dolly and the captions never played, and the framing marks stayed at
+   35 %. The panel is re-mounted on every press, so a clock would also restart the dolly at 1 and the
+   picture would jump back by up to 4.5 %; on the scroll the new picture comes at the same scale as
+   the old one, and nothing runs off screen. While the new material sweeps in, its sweep and the
+   dolly share the picture's animation list: one rule for both, or the dolly's would have replaced
+   the sweep. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  html:not([data-motion='reduced']) [data-inview] .site-specimen__window > img,
-  html:not([data-motion='reduced']) .site-specimen[data-inview] .site-specimen__window > img {
-    animation: shv-specimen-dolly 14000ms var(--shv-curve-glide) infinite alternate;
-    will-change: transform;
-  }
-  html:not([data-motion='reduced']) .site-specimen__marks {
-    opacity: 0.35;
-    transition: opacity 900ms var(--shv-curve-glide);
-  }
-  html:not([data-motion='reduced']) [data-inview] .site-specimen__marks,
-  html:not([data-motion='reduced']) .site-specimen[data-inview] .site-specimen__marks {
-    opacity: 1;
-  }
-  html:not([data-motion='reduced']) [data-inview] .site-specimen__name,
-  html:not([data-motion='reduced']) .site-specimen[data-inview] .site-specimen__name {
-    animation: shv-specimen-caption 720ms var(--shv-curve-enter) both;
-  }
-  html:not([data-motion='reduced']) [data-inview] .site-specimen__finish,
-  html:not([data-motion='reduced']) .site-specimen[data-inview] .site-specimen__finish {
-    animation: shv-specimen-caption 720ms var(--shv-curve-enter) 120ms both;
+  @supports (animation-timeline: view()) {
+    html:not([data-motion='reduced']) .site-specimen {
+      view-timeline: --shv-specimen block;
+    }
+    html:not([data-motion='reduced']) .site-specimen__window > img {
+      animation: shv-specimen-dolly linear both;
+      animation-timeline: --shv-specimen;
+      animation-range: cover 0% cover 100%;
+    }
+    html:not([data-motion='reduced']) .site-specimen__window[data-from] > .site-specimen__art--to {
+      animation: spec-sweep 900ms var(--shv-curve-seam) both, shv-specimen-dolly linear both;
+      animation-timeline: auto, --shv-specimen;
+      animation-range: normal, cover 0% cover 100%;
+    }
+    html:not([data-motion='reduced']) .site-specimen__window[data-from] > .site-specimen__art--from {
+      animation: spec-sweep-out 900ms var(--shv-curve-seam) both, shv-specimen-dolly linear both;
+      animation-timeline: auto, --shv-specimen;
+      animation-range: normal, cover 0% cover 100%;
+    }
+    html:not([data-motion='reduced']) .site-specimen__marks {
+      animation: shv-specimen-marks linear both;
+      animation-timeline: --shv-specimen;
+      animation-range: entry 0% entry 100%;
+    }
+    /* Each line rises as it comes up from the bottom edge, the finish a little after the name. */
+    html:not([data-motion='reduced']) .site-specimen__name,
+    html:not([data-motion='reduced']) .site-specimen__finish {
+      animation: shv-specimen-caption linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 20%;
+    }
+    html:not([data-motion='reduced']) .site-specimen__finish {
+      animation-range: entry 0% cover 26%;
+    }
   }
 }
 @keyframes shv-specimen-dolly {
   from { transform: scale(1); }
   to { transform: scale(1.045); }
+}
+@keyframes shv-specimen-marks {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
 }
 @keyframes shv-specimen-caption {
   from { transform: translateY(8px); opacity: 0; }
