@@ -3497,12 +3497,14 @@ html[data-motion='reduced'] .site-signature-sample__mark {
    sin soporte queda como hoy) y una costura luminosa corona el footer.
    Solo transform/opacity; reduced motion lo apaga. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* top: 0, just under the border: the footer clips its overflow (overflow: clip, at the padding
+     box), and at -1px the line lay on the border, outside the clip, and never showed. */
   html:not([data-motion='reduced']) .site-footer::before {
     content: '';
     position: absolute;
     left: 0;
     right: 0;
-    top: -1px;
+    top: 0;
     height: 1px;
     pointer-events: none;
     opacity: 0.55;
