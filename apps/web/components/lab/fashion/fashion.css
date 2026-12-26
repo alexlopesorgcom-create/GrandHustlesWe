@@ -606,3 +606,14 @@
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
 }
 html[data-motion='reduced'] .lab-stage::before { animation: none !important; opacity: 0 !important; }
+
+/* Oleada 12 (rama -2) · Fashion pasarela: acabado premium en su estilo, sin explosión.
+   Solo transform/opacity; reduced motion apaga. Reversible borrando este bloque. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) 
+  .trazo__scissors { animation: shv12-fashion-cut 6s ease-in-out infinite; }
+  .trazo-row__arrow { animation: shv12-fashion-arrow 5s ease-in-out infinite; }
+  @keyframes shv12-fashion-cut { 0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(4deg)} }
+  @keyframes shv12-fashion-arrow { 0%,100%{transform:translate3d(0,0,0);opacity:.7} 50%{transform:translate3d(5px,0,0);opacity:1} }
+
+}
