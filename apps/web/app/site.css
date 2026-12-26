@@ -3581,3 +3581,33 @@ html[data-motion='reduced'] .flora-poster__frame::before {
   animation: none !important;
   opacity: 0 !important;
 }
+
+/* ── Oleada 6a · Titulares con segunda luz + parallax de posters ──────
+   Tras la máscara de costura existente, la palabra en itálica recibe un
+   barrido de luz platino (clip-path) y los posters del showcase/Lab
+   respiran con parallax interno ligado al scroll. Solo
+   transform/opacity/clip-path; reduced motion lo apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-section__head[data-reveal][data-inview] .site-section__title em {
+    animation: shv-title-em 1400ms var(--shv-curve-seam) 520ms backwards;
+  }
+  @supports (animation-timeline: view()) {
+    html:not([data-motion='reduced']) .site-lab__cover img {
+      animation: shv-poster-parallax linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+  }
+}
+@keyframes shv-title-em {
+  from { clip-path: polygon(-20% 0, 0 0, -12% 100%, -32% 100%); opacity: 0.35; }
+  to { clip-path: polygon(-20% 0, 140% 0, 128% 100%, -32% 100%); opacity: 1; }
+}
+@keyframes shv-poster-parallax {
+  from { transform: scale(1.09) translateY(2.2%); }
+  to { transform: scale(1.09) translateY(-2.2%); }
+}
+html[data-motion='reduced'] .site-section__title em,
+html[data-motion='reduced'] .site-lab__cover img {
+  animation: none !important;
+}
