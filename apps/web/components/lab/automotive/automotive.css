@@ -197,9 +197,12 @@
 
 /* Oleada 7 · Automotive: luz que recorre la carrocería de lado a lado, specs en cascada suave: premium limpio, sin explosión. Luz suave autónoma de lado a lado, protagonista grande con respiro elegante, tipografía cuidada. Solo transform/opacity; reduced motion apaga. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .car__stage::after { content:''; position:absolute; inset:-15% -40%; z-index:2; pointer-events:none; opacity:0;
+  /* The car's light rides the stage's own light layer (::before, lab.css). ::after is the stage's
+     keyboard focus ring: drawn there, the light's opacity switched the ring off for most of each
+     pass, and the stage carried two lights. */
+  .lab-stage.car__stage::before { inset:-15% -40%;
     background:linear-gradient(100deg, transparent 40%, rgba(233,235,238,.18) 50%, transparent 60%);
-    animation: shv7-light 7.5s ease-in-out infinite; }
+    animation-duration: 7.5s; }
   .car__specs li, .car__spec { animation: shv7-rise 8s ease-in-out infinite; }
 }
 @keyframes shv7-rise { 0%,100%{transform:translate3d(0,0,0);opacity:.85} 50%{transform:translate3d(0,-3px,0);opacity:1} }
