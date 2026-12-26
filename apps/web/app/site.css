@@ -3146,6 +3146,14 @@ html[data-motion='reduced'] .flora-poster__title {
     animation: shv-lab-cover-in 1200ms var(--shv-curve-glide) backwards;
     animation-delay: calc(var(--d, 0) * 90ms);
   }
+  /* On a wide window the first row of /lab comes with the page ([data-lead] above): it is on
+     screen at full strength from the first paint, and its entrance dimmed the page's main
+     picture to 35 % a moment later. */
+  @media (min-width: 1101px) {
+    html:not([data-motion='reduced']) .site-lab > li[data-lead] .site-lab__cover img {
+      animation: none;
+    }
+  }
   @media (hover: hover) {
     html:not([data-motion='reduced']) a.site-lab__tile:hover .site-lab__cover img,
     html:not([data-motion='reduced']) a.site-lab__tile:focus-visible .site-lab__cover img {
