@@ -96,7 +96,7 @@ export function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         {/* 03 DIGITAL WORLD */}
-        <section id={a.divisions} className="site-section site-section--theatre" aria-labelledby="world-title" data-cv="divisions">
+        <section id={a.divisions} className="site-section site-section--theatre" data-play aria-labelledby="world-title" data-cv="divisions">
           <div className="site-wrap">
             <header className="site-section__head" data-reveal>
               <div>
@@ -116,7 +116,7 @@ export function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         {/* 04 SHOWCASE */}
-        <section id={a.work} className="site-section" aria-labelledby="work-title" data-cv="work">
+        <section id={a.work} className="site-section" data-play aria-labelledby="work-title" data-cv="work">
           <div className="site-wrap">
             <header className="site-section__head" data-reveal>
               <div>
@@ -208,7 +208,7 @@ export function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         {/* 05 EXPERIENCE LAB */}
-        <section id={a.lab} className="site-section" aria-labelledby="lab-title" data-cv="lab">
+        <section id={a.lab} className="site-section" data-play aria-labelledby="lab-title" data-cv="lab">
           <div className="site-wrap">
             <header className="site-section__head" data-reveal>
               <div>
@@ -224,7 +224,7 @@ export function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         {/* 06 BUSINESS */}
-        <section id={a.plans} className="site-section" aria-labelledby="plans-title" data-cv="plans">
+        <section id={a.plans} className="site-section" data-play aria-labelledby="plans-title" data-cv="plans">
           <div className="site-wrap">
             <header className="site-section__head" data-reveal>
               <div>
@@ -285,7 +285,7 @@ export function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         {/* 07 CONNECTION */}
-        <section id={a.contact} className="site-section" aria-labelledby="contact-title" data-cv="contact">
+        <section id={a.contact} className="site-section" data-play aria-labelledby="contact-title" data-cv="contact">
           <div className="site-wrap">
             <header className="site-section__head" data-reveal>
               <div>

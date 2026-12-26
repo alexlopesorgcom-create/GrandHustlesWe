@@ -82,7 +82,7 @@ export function SignatureGuide({ lang }: { lang: Lang }) {
       <Reveal />
       <main id="contenido" className="site-main site-page sg" tabIndex={-1}>
         {/* Hero */}
-        <section className="site-section site-page__first" aria-labelledby="sg-title">
+        <section className="site-section site-page__first" data-play aria-labelledby="sg-title">
           <div className="site-wrap sg-hero">
             <div className="sg-hero__copy">
               <SectionLabel index="SIGNATURE">{t.eyebrow}</SectionLabel>
@@ -140,7 +140,7 @@ export function SignatureGuide({ lang }: { lang: Lang }) {
         </section>
 
         {/* 01 Colour */}
-        <section id="color" className="site-section" aria-labelledby="sg-color">
+        <section id="color" className="site-section" data-play aria-labelledby="sg-color">
           <div className="site-wrap">
             <header className="sg-head">
               <SectionLabel index="01 / 08">SIGNATURE</SectionLabel>
@@ -202,7 +202,7 @@ export function SignatureGuide({ lang }: { lang: Lang }) {
         </section>
 
         {/* 02 Contrast */}
-        <section id="contrast" className="site-section" aria-labelledby="sg-contrast">
+        <section id="contrast" className="site-section" data-play aria-labelledby="sg-contrast">
           <div className="site-wrap">
             <header className="sg-head">
               <SectionLabel index="02 / 08">SIGNATURE</SectionLabel>
@@ -246,7 +246,7 @@ export function SignatureGuide({ lang }: { lang: Lang }) {
         </section>
 
         {/* 03 Type */}
-        <section id="type" className="site-section" aria-labelledby="sg-type">
+        <section id="type" className="site-section" data-play aria-labelledby="sg-type">
           <div className="site-wrap">
             <header className="sg-head">
               <SectionLabel index="03 / 08">SIGNATURE</SectionLabel>
@@ -281,7 +281,7 @@ export function SignatureGuide({ lang }: { lang: Lang }) {
         </section>
 
         {/* 04 Space & chamfers */}
-        <section id="space" className="site-section" aria-labelledby="sg-space">
+        <section id="space" className="site-section" data-play aria-labelledby="sg-space">
           <div className="site-wrap">
             <header className="sg-head">
               <SectionLabel index="04 / 08">SIGNATURE</SectionLabel>
@@ -321,7 +321,7 @@ export function SignatureGuide({ lang }: { lang: Lang }) {
         </section>
 
         {/* 05 Materials */}
-        <section id="materials" className="site-section" aria-labelledby="sg-materials">
+        <section id="materials" className="site-section" data-play aria-labelledby="sg-materials">
           <div className="site-wrap">
             <header className="sg-head">
               <SectionLabel index="05 / 08">SIGNATURE</SectionLabel>
@@ -355,7 +355,7 @@ export function SignatureGuide({ lang }: { lang: Lang }) {
         </section>
 
         {/* 06 Motion */}
-        <section id="motion" className="site-section" aria-labelledby="sg-motion">
+        <section id="motion" className="site-section" data-play aria-labelledby="sg-motion">
           <div className="site-wrap">
             <header className="sg-head">
               <SectionLabel index="06 / 08">SIGNATURE</SectionLabel>
@@ -374,7 +374,7 @@ export function SignatureGuide({ lang }: { lang: Lang }) {
         </section>
 
         {/* 07 Components */}
-        <section id="components" className="site-section" aria-labelledby="sg-components">
+        <section id="components" className="site-section" data-play aria-labelledby="sg-components">
           <div className="site-wrap">
             <header className="sg-head">
               <SectionLabel index="07 / 08">SIGNATURE</SectionLabel>
@@ -388,7 +388,7 @@ export function SignatureGuide({ lang }: { lang: Lang }) {
         </section>
 
         {/* 08 Industries */}
-        <section id="industries" className="site-section" aria-labelledby="sg-industries">
+        <section id="industries" className="site-section" data-play aria-labelledby="sg-industries">
           <div className="site-wrap">
             <header className="sg-head">
               <SectionLabel index="08 / 08">SIGNATURE</SectionLabel>

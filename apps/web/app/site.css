@@ -4182,6 +4182,12 @@ html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-architecture']) .
   63% { opacity: 1; }
   85%, 100% { transform: translateX(320%); opacity: 0; }
 }
+/* Each section is a play region (data-play): while it is off screen, what is inside it pauses
+   (the rule above, 'nothing animates off screen'), and so does this light, drawn on the section
+   itself. Before, the light kept crossing every section of the page all the time. */
+.site-section[data-play]:not([data-playing])::after {
+  animation-play-state: paused !important;
+}
 html[data-motion='reduced'] .site-lab__cover::before,
 html[data-motion='reduced'] .site-section::after {
   animation: none !important;

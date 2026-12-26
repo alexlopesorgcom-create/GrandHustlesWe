@@ -138,7 +138,7 @@ export function LabIndex({ lang }: { lang: Lang }) {
       <SiteNav copy={nav} anchors={ANCHORS[lang]} home={home} cta={SITE[lang].identity.ctas.find((x) => x.num === '04')?.label} />
       <Reveal />
       <main id="contenido" className="site-main site-page" tabIndex={-1}>
-        <section className="site-section site-page__first" aria-labelledby="lab-title">
+        <section className="site-section site-page__first" data-play aria-labelledby="lab-title">
           <div className="site-wrap">
             <header className="site-section__head">
               <div>
@@ -153,7 +153,7 @@ export function LabIndex({ lang }: { lang: Lang }) {
           </div>
         </section>
 
-        <section className="site-section" aria-labelledby="try-title">
+        <section className="site-section" data-play aria-labelledby="try-title">
           <div className="site-wrap">
             <header className="site-section__head">
               <div>
@@ -191,7 +191,7 @@ export function LabIndex({ lang }: { lang: Lang }) {
           </div>
         </section>
 
-        <section className="site-section" aria-labelledby="pending-title">
+        <section className="site-section" data-play aria-labelledby="pending-title">
           <div className="site-wrap">
             <div className="lab-pending">
             <h2 id="pending-title" className="lab-pending__title">
