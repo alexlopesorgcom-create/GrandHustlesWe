@@ -219,3 +219,15 @@ html[data-motion='reduced'] .lab-stage::before { animation: none !important; opa
 @keyframes shv8-car-in { from{transform:translate3d(0,16px,0);opacity:0} to{transform:none;opacity:1} }
 @keyframes shv8-car-light { 0%,30%{transform:translate3d(-70%,0,0);opacity:0} 50%{opacity:1} 75%,100%{transform:translate3d(70%,0,0);opacity:0} }
 html[data-motion='reduced'] .car__spec,.car__chip,.car__total { animation:none !important; transition:none !important; }
+
+/* Oleada 12 (rama -2) · Automotive carroceria: acabado premium en su estilo, sin explosión.
+   Solo transform/opacity; reduced motion apaga. Reversible borrando este bloque. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) 
+  .car__swatches > * { animation: shv12-car-swatch 6s ease-in-out infinite; }
+  .car__swatches > *:nth-child(2n){animation-delay:1.2s}
+  .car__code { animation: shv12-car-code 8s ease-in-out infinite; }
+  @keyframes shv12-car-swatch { 0%,100%{transform:translate3d(0,0,0)} 50%{transform:translate3d(0,-3px,0)} }
+  @keyframes shv12-car-code { 0%,100%{opacity:.7} 50%{opacity:1} }
+
+}
