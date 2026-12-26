@@ -558,7 +558,10 @@
 
 /* Oleada 7 · Lab interno compartido: premium limpio, sin explosión. Luz suave autónoma de lado a lado, protagonista grande con respiro elegante, tipografía cuidada. Solo transform/opacity; reduced motion apaga. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .lab-stage::before { content:''; position:absolute; inset:-20% -35%; z-index:2; pointer-events:none; opacity:0;
+  /* Not on the watch: its stage's ::before is its drafting grid (luxury.css). Sharing that layer,
+     the light took the grid over: hidden for most of the cycle, slid across the watch and above
+     it, and no light was drawn. */
+  .lab-stage:not(.lux__stage)::before { content:''; position:absolute; inset:-20% -35%; z-index:2; pointer-events:none; opacity:0;
     background:linear-gradient(105deg, transparent 38%, rgba(238,240,242,.13) 50%, transparent 62%);
     animation: shv7-light 9s ease-in-out infinite; }
   /* The still under the canvas does not breathe: it is the 3D's first frame, drawn from the same

@@ -233,6 +233,9 @@
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
 }
 html[data-motion='reduced'] .lab-stage::before { animation: none !important; opacity: 0 !important; }
+/* The scenes switch every stage's light layer off when motion is reduced on the page; on the watch
+   that layer is the drafting grid, which stays. */
+html[data-motion='reduced'] .lab-stage.lux__stage::before { opacity: 1 !important; }
 
 /* Oleada 8 · Luxury: piezas y total con luz metálica serena al cambiar estado. Premium limpio, sin explosión; solo transform/opacity/clip-path. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { html:not([data-motion='reduced']) 
