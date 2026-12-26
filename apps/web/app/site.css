@@ -3803,3 +3803,52 @@ html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-automotive']) .si
   animation: none !important;
   opacity: 0 !important;
 }
+
+/* ── Oleada 6g · Lab Beverage: explosión propia estilo reel ──────────
+   Protagonista enorme que entra con impacto, explosión de luz/color
+   visible desde el objeto y nombre que aterriza grande. Sin tocar
+   escena 3D ni still; solo transform/opacity/clip-path. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-beverage'])[data-inview] .site-lab__cover img {
+    animation: shv-lab-hero-beverage 1200ms var(--shv-curve-seam) backwards;
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-beverage']) .site-lab__cover::before {
+    content: '';
+    position: absolute;
+    inset: -25% -18%;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    background: conic-gradient(from var(--seam) at 50% 46%, transparent 0deg, rgba(255,150,80,0.65) 14deg, transparent 30deg, transparent 95deg, rgba(120,220,200,0.5) 112deg, transparent 130deg, transparent 205deg, rgba(255,150,80,0.65) 220deg, transparent 238deg, transparent 360deg);
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-beverage'])[data-inview] .site-lab__cover::before {
+    animation: shv-lab-burst-beverage 1250ms var(--shv-curve-seam) 120ms backwards;
+  }
+  html:not([data-motion='reduced']) .site-lab > li:has(img[src*='cover-beverage'])[data-inview] .site-lab__name {
+    animation: shv-lab-name-beverage 900ms var(--shv-curve-seam) 220ms backwards;
+    transform-origin: left bottom;
+  }
+}
+@keyframes shv-lab-hero-beverage {
+  0% { transform: scale(1.38) translateY(6%) rotate(9deg); opacity: 0.25; }
+  55% { transform: scale(1.1) translateY(-1%) rotate(0deg); opacity: 1; }
+  100% { transform: scale(1.09) translateY(0); opacity: 1; }
+}
+@keyframes shv-lab-burst-beverage {
+  0% { clip-path: circle(0% at 50% 46%); opacity: 1; transform: rotate(-10deg) scale(0.85); }
+  45% { opacity: 1; }
+  100% { clip-path: circle(82% at 50% 46%); opacity: 0; transform: rotate(8deg) scale(1.12); }
+}
+@keyframes shv-lab-name-beverage {
+  0% { transform: scale(1.5) translateY(16px); opacity: 0; }
+  60% { transform: scale(0.97); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-beverage']) .site-lab__cover img,
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-beverage']) .site-lab__name {
+  animation: none !important;
+}
+html[data-motion='reduced'] .site-lab > li:has(img[src*='cover-beverage']) .site-lab__cover::before {
+  animation: none !important;
+  opacity: 0 !important;
+}
