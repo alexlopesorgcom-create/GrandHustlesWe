@@ -246,3 +246,14 @@ html[data-motion='reduced'] .lab-stage::before { animation: none !important; opa
 @keyframes shv8-lux-in { from{transform:translate3d(0,16px,0);opacity:0} to{transform:none;opacity:1} }
 @keyframes shv8-lux-light { 0%,30%{transform:translate3d(-70%,0,0);opacity:0} 50%{opacity:1} 75%,100%{transform:translate3d(70%,0,0);opacity:0} }
 html[data-motion='reduced'] .lux__part-list li,.lux__total { animation:none !important; transition:none !important; }
+
+/* Oleada 12 (rama -2) · Luxury reloj/joya: acabado premium en su estilo, sin explosión.
+   Solo transform/opacity; reduced motion apaga. Reversible borrando este bloque. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) 
+  .lux__part-num { animation: shv12-lux-num 7s ease-in-out infinite; }
+  .lux__status { animation: shv12-lux-status 9s ease-in-out infinite; }
+  @keyframes shv12-lux-num { 0%,100%{opacity:.65;transform:scale(1)} 50%{opacity:1;transform:scale(1.12)} }
+  @keyframes shv12-lux-status { 0%,100%{transform:translate3d(0,0,0);opacity:.85} 50%{transform:translate3d(4px,0,0);opacity:1} }
+
+}
