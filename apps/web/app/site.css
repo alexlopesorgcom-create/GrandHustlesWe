@@ -3020,6 +3020,11 @@ html[data-motion='reduced'] .control-poster ::after {
   html:not([data-motion='reduced']) .site-plans .site-plan:nth-child(2) { transition-delay: 90ms; }
   html:not([data-motion='reduced']) .site-plans .site-plan:nth-child(3) { transition-delay: 180ms; }
   html:not([data-motion='reduced']) .site-plans .site-plan:nth-child(4) { transition-delay: 270ms; }
+  /* The sheen travels past the card's sides. Its chamfer already hid it, but the page still
+     counted it as width: 651 px on a 412 px phone. */
+  html:not([data-motion='reduced']) .site-plan[data-featured] {
+    overflow: clip;
+  }
   html:not([data-motion='reduced']) .site-plan[data-featured]::after {
     content: '';
     position: absolute;
