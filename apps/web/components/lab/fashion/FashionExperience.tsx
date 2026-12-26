@@ -380,7 +380,7 @@ export function FashionExperience({ lang }: { lang: Lang }) {
   return (
     <section className="trazo" aria-labelledby={titleId}>
       <div className="lab-wrap trazo__grid">
-        <div ref={boardRef} className="lab-stage trazo__board" role="group" aria-label={t.board}>
+        <div ref={boardRef} className="lab-stage trazo__board" data-play role="group" aria-label={t.board}>
           <div className="trazo__head">
             <span className="trazo__woven" aria-hidden="true">
               TRAZO
@@ -469,7 +469,7 @@ export function FashionExperience({ lang }: { lang: Lang }) {
             <span aria-hidden="true" className="trazo__advice-mark" />
             {compatible ? t.compatible : t.advice(t.colours[accents[0]!], t.colours[accents[1]!])}
           </p>
-          <div className="lab-total trazo__total">
+          <div className="lab-total trazo__total" data-play>
             <div>
               <p className="lab-label">
                 <span>{t.total}</span>

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Isotipo, StatusBadge } from '@shinovare/design-system/react';
 import { industries, industryStyle, type ExperienceIndustry } from '@shinovare/design-system';
+import { Reveal } from '@/components/site/Reveal';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import type { Lang } from '@/lib/content/site';
 import { LAB, labHref, labNeighbours } from '@/lib/lab/experiences';
@@ -78,7 +79,7 @@ export function LabFrame({ id, lang, children }: { id: ExperienceIndustry; lang:
         </div>
       </header>
       <main id="contenido" className="lab-main" tabIndex={-1}>
-        <header className="lab-wrap lab-head">
+        <header className="lab-wrap lab-head" data-play>
           <p className="lab-head__brand">
             <span className="lab-head__wordmark">{t.brand}</span>
             <span className="lab-head__trade">{t.trade}</span>
@@ -124,6 +125,8 @@ export function LabFrame({ id, lang, children }: { id: ExperienceIndustry; lang:
         </section>
       </main>
       <SiteFooter lang={lang} languageHref={labHref(id, other)} />
+      {/* The site's motion switchboard: the head, the stage and the total are play regions, paused off screen. */}
+      <Reveal />
     </div>
   );
 }

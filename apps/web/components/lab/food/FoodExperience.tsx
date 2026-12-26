@@ -254,7 +254,7 @@ export function FoodExperience({ lang }: { lang: Lang }) {
             </ul>
           )}
 
-          <div className="comal__sum">
+          <div className="comal__sum" data-play>
             <div>
               <p className="lab-label">
                 <span>{t.total}</span>

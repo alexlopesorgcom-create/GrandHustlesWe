@@ -312,7 +312,7 @@ export function BeverageExperience({ lang }: { lang: Lang }) {
     <section className="bev" aria-labelledby={titleId}>
       <div className="lab-wrap bev__grid">
         <div className="bev__stage-col">
-          <div ref={stageRef} className="lab-stage lab-stage--sticky bev__stage" data-mode={mode} role="img" aria-label={t.describe(config)}>
+          <div ref={stageRef} className="lab-stage lab-stage--sticky bev__stage" data-play data-mode={mode} role="img" aria-label={t.describe(config)}>
             <TonicBack colour={colour} label={label} bottleLine={t.bottleLine} baseName={t.bases[config.base]} botanicalLine={config.botanicals.length ? botanicalLine : '—'} code={code} bodyRef={bodyRef} level={LEVEL0} />
             <canvas ref={canvasRef} className="bev__bubbles" aria-hidden="true" />
             <TonicFront colour={colour} selected={config.botanicals} refs={artRefs} level={LEVEL0} />
@@ -422,7 +422,7 @@ export function BeverageExperience({ lang }: { lang: Lang }) {
             </div>
           </div>
 
-          <div className="lab-total bev__total">
+          <div className="lab-total bev__total" data-play>
             <div>
               <p className="lab-label">
                 <span>{t.total}</span>

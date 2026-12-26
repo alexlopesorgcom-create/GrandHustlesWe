@@ -92,7 +92,7 @@ export function AutomotiveExperience({ lang }: { lang: Lang }) {
         <div className="car__stage-col">
           <div
             ref={stageRef}
-            className="lab-stage lab-stage--sticky car__stage"
+            className="lab-stage lab-stage--sticky car__stage" data-play
             data-mode={mode}
             role="group"
             aria-label={t.stage}
@@ -216,7 +216,7 @@ export function AutomotiveExperience({ lang }: { lang: Lang }) {
           </div>
           {mode === '3d' ? <LightControl lang={lang} value={light} onChange={setLight} onSweep={() => scene.current?.sweepLight()} reduced={reduced} /> : null}
 
-          <div className="lab-total car__total">
+          <div className="lab-total car__total" data-play>
             <div>
               <p className="lab-label">
                 <span>{t.price}</span>

@@ -223,7 +223,7 @@ export function BeautyExperience({ lang }: { lang: Lang }) {
     <section className="barro" aria-labelledby={titleId}>
       <div className="lab-wrap barro__grid">
         <div className="barro__stage-col">
-          <div className="lab-stage lab-stage--sticky barro__stage">
+          <div className="lab-stage lab-stage--sticky barro__stage" data-play>
             <RitualDial
               key={dial.key}
               ritual={ritual}
@@ -381,7 +381,7 @@ export function BeautyExperience({ lang }: { lang: Lang }) {
             {pro === 'any' && assigned ? <p className="lab-note">{t.assigned(PRO_NAME[assigned])}</p> : null}
           </div>
 
-          <div className="lab-total barro__total">
+          <div className="lab-total barro__total" data-play>
             <div>
               <p className="lab-label">
                 <span>{t.total}</span>

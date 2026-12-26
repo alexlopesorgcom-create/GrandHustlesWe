@@ -108,7 +108,7 @@ export function LuxuryExperience({ lang }: { lang: Lang }) {
         <div className="lux__stage-col">
           <div
             ref={stageRef}
-            className="lab-stage lab-stage--sticky lux__stage"
+            className="lab-stage lab-stage--sticky lux__stage" data-play
             data-mode={mode}
             role="group"
             aria-label={t.stage}
@@ -232,7 +232,7 @@ export function LuxuryExperience({ lang }: { lang: Lang }) {
           </div>
           {mode === '3d' ? <LightControl lang={lang} value={light} onChange={setLight} onSweep={() => sceneRef.current?.sweepLight()} reduced={reduced} /> : null}
 
-          <div className="lab-total lux__total">
+          <div className="lab-total lux__total" data-play>
             <div>
               <p className="lab-label">
                 <span>{t.price}</span>
