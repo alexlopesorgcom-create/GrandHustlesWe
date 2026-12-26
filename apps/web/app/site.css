@@ -3424,3 +3424,36 @@ html[data-motion='reduced'] .site-signature-sample::after {
 html[data-motion='reduced'] .site-signature-sample__mark {
   animation: none !important;
 }
+
+/* ── Oleada 5d · Footer que se reenciende ───────────────────────────────
+   La marca gigante del pie sube y gana luz al entrar (view timeline;
+   sin soporte queda como hoy) y una costura luminosa corona el footer.
+   Solo transform/opacity; reduced motion lo apaga. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .site-footer::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -1px;
+    height: 1px;
+    pointer-events: none;
+    opacity: 0.55;
+    background: linear-gradient(90deg, transparent, rgba(107, 143, 255, 0.65) 50%, transparent);
+  }
+  @supports (animation-timeline: view()) {
+    html:not([data-motion='reduced']) .site-footer__mark {
+      animation: shv-footer-relight linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+@keyframes shv-footer-relight {
+  from { transform: translateY(7%); opacity: 0.35; }
+  to { transform: translateY(0); opacity: 1; }
+}
+html[data-motion='reduced'] .site-footer__mark {
+  animation: none !important;
+  opacity: 1 !important;
+}
