@@ -1,0 +1,370 @@
+/*
+ * La línea Brote: one flavour in the light at a time, its colour on the whole stage. The canvas
+ * draws the liquid, the ingredients and the bottles; under it the same bottles are images, which
+ * are the first paint, the fallback without WebGL2 and what screen readers read.
+ */
+@property --reel-stage {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #060709;
+}
+@property --reel-body {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #060709;
+}
+@property --reel-light {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e1e3e6;
+}
+
+.reel {
+  padding-block: 0 var(--shv-space-6);
+  transition:
+    --reel-stage var(--shv-duration-slow) var(--shv-curve-precise),
+    --reel-body var(--shv-duration-slow) var(--shv-curve-precise),
+    --reel-light var(--shv-duration-slow) var(--shv-curve-precise);
+}
+
+.reel__stage {
+  container-type: size;
+  height: clamp(560px, 86svh, 880px);
+  color: var(--shv-porcelain-0, #fff);
+  background:
+    radial-gradient(ellipse 46cqw 52cqh at 50% 48%, color-mix(in srgb, var(--reel-body) 58%, var(--reel-stage)) 0%, var(--reel-stage) 58%, color-mix(in srgb, var(--reel-stage) 26%, #060709) 100%);
+  cursor: grab;
+}
+.reel__stage[data-dragging] {
+  cursor: grabbing;
+}
+
+/* The bottle's height and the distance to its neighbours, as the engine lays them out. */
+.reel__wheel,
+.reel__word {
+  --b: min(62cqh, 120cqw);
+  --gap: min(calc(var(--b) * 0.95), 42cqw);
+  --cy: 50%;
+}
+@container (max-width: 699px) {
+  .reel__wheel,
+  .reel__word {
+    --b: min(56cqh, 120cqw);
+    --cy: 45%;
+  }
+}
+
+.reel__word {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--cy) - var(--b) * 0.08);
+  margin: 0;
+  transform: translate(-50%, -50%);
+  font-family: var(--shv-font-display);
+  font-weight: 800;
+  font-stretch: 112%;
+  font-size: min(calc(var(--b) * 0.42), 15cqw);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--reel-light) 34%, var(--reel-stage));
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.reel__wheel {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.reel__slide {
+  position: absolute;
+  left: 50%;
+  top: var(--cy);
+  width: 0;
+  height: 0;
+}
+.reel__bottle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: var(--b);
+  width: auto;
+  max-width: none;
+  /* Before the engine has loaded: the flavour in the light, and its two neighbours lower on the wheel. */
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  -webkit-user-drag: none;
+}
+.reel__bottle[data-o='0'] {
+  opacity: 1;
+}
+.reel__bottle[data-o='1'] {
+  transform: translate(-50%, -50%) translate(var(--gap), calc(var(--b) * 0.2)) rotate(0.44rad) scale(0.5);
+  opacity: 0.58;
+}
+.reel__bottle[data-o='-1'] {
+  transform: translate(-50%, -50%) translate(calc(var(--gap) * -1), calc(var(--b) * 0.2)) rotate(-0.44rad) scale(0.5);
+  opacity: 0.58;
+}
+
+.reel__gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--shv-duration-slow) var(--shv-curve-glide);
+}
+.reel__stage[data-reel='gl'] .reel__gl {
+  opacity: 1;
+}
+/* The canvas draws the word and the bottles now; the images stay for screen readers. */
+.reel__stage[data-reel='gl'] .reel__bottle,
+.reel__stage[data-reel='gl'] .reel__word {
+  opacity: 0;
+}
+
+.reel__shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(6, 7, 9, 0.5), rgba(6, 7, 9, 0) 24%),
+    linear-gradient(to top, rgba(6, 7, 9, 0.78), rgba(6, 7, 9, 0) 36%);
+}
+
+/* The text and the controls, over the stage. Only what is pressed takes the pointer: the rest is the wheel. */
+.reel__ui {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  gap: var(--shv-space-4);
+  padding: clamp(18px, 3cqw, 40px);
+  pointer-events: none;
+}
+.reel__ui button,
+.reel__ui a {
+  pointer-events: auto;
+}
+
+.reel__head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  column-gap: var(--shv-space-4);
+}
+.reel__title {
+  margin: 0;
+  font-family: var(--shv-font-display);
+  font-size: clamp(1.25rem, 2.4cqw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.reel__count {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  font-family: var(--shv-font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.78);
+  font-variant-numeric: tabular-nums;
+}
+.reel__hint {
+  grid-column: 1 / -1;
+  margin: 6px 0 0;
+  font-family: var(--shv-font-mono);
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.reel__foot {
+  grid-row: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--shv-space-4);
+}
+.reel__info {
+  display: grid;
+  gap: 6px;
+  max-width: 46ch;
+  text-shadow: 0 1px 14px rgba(6, 7, 9, 0.5);
+}
+.reel__name {
+  margin: 0;
+  font-family: var(--shv-font-display);
+  font-size: clamp(1.6rem, 4cqw, 2.75rem);
+  font-weight: 800;
+  font-stretch: 108%;
+  line-height: 1;
+  letter-spacing: -0.015em;
+}
+.reel__note {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.86);
+}
+.reel__made {
+  margin: 0;
+  font-family: var(--shv-font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.82);
+}
+.reel__made span {
+  margin-right: 0.5em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--reel-light) 70%, #fff);
+}
+
+.reel__controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.reel__arrow {
+  --c: var(--shv-chamfer-s);
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  color: inherit;
+  font-size: 1.125rem;
+  background: rgba(6, 7, 9, 0.38);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+  cursor: pointer;
+  transition:
+    background-color var(--shv-duration-fast) var(--shv-curve-precise),
+    transform var(--shv-duration-fast) var(--shv-curve-glide);
+}
+.reel__arrow:active {
+  transform: scale(0.96);
+}
+.reel__arrow:focus-visible,
+.reel__pick:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  clip-path: none;
+}
+@media (hover: hover) {
+  .reel__arrow:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .reel__pick:hover .reel__pick-name {
+    color: #fff;
+  }
+}
+.reel__build {
+  margin-left: 6px;
+}
+
+.reel__picks {
+  grid-row: 4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+.reel__pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.reel__dot {
+  width: 12px;
+  height: 12px;
+  background: var(--dot);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.24);
+  clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+  transition: transform var(--shv-duration-base) var(--shv-curve-glide);
+}
+.reel__pick[aria-pressed='true'] .reel__dot {
+  transform: scale(1.4);
+  clip-path: none;
+  box-shadow: 0 0 0 2px #fff;
+}
+.reel__pick-name {
+  font-family: var(--shv-font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.72);
+  transition: color var(--shv-duration-fast) var(--shv-curve-precise);
+}
+.reel__pick[aria-pressed='true'] .reel__pick-name {
+  color: #fff;
+}
+
+/* The new flavour's name comes up with the bottle. */
+@keyframes reel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .reel__info {
+    animation: reel-in var(--shv-duration-slow) var(--shv-curve-enter) both;
+  }
+}
+html[data-motion='reduced'] .reel {
+  transition: none;
+}
+
+@media (max-width: 699px) {
+  .reel.lab-wrap {
+    padding-inline: 0;
+  }
+  .reel__stage {
+    height: clamp(560px, 84svh, 780px);
+  }
+  .reel__note {
+    display: none;
+  }
+  .reel__foot {
+    display: grid;
+    gap: 12px;
+  }
+  .reel__controls {
+    justify-content: space-between;
+  }
+  .reel__build {
+    margin-left: auto;
+  }
+  .reel__picks {
+    justify-content: space-between;
+    gap: 0;
+  }
+  .reel__pick {
+    min-width: 44px;
+    justify-content: center;
+  }
+  /* The dots alone; each keeps its name for screen readers. */
+  .reel__pick-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

@@ -31,6 +31,7 @@ import {
   type Level,
   type TonicConfig,
 } from '@/lib/lab/beverage';
+import { LINE_FLAVOURS, type LineFlavour, type LineId } from '@/lib/lab/brote-line';
 import { replaceQuery, useMotionReduced } from '../client';
 import { Stepper } from '../Stepper';
 import { copyCurrentLink, useLabScene } from '../useLabScene';
@@ -52,6 +53,17 @@ const levelFor = (n: number) => GLASS.surface - GLASS.rise * n;
 const clampKick = (v: number) => Math.max(-1.3, Math.min(1.3, v));
 /** The level drawn on the server, for the default recipe. */
 const LEVEL0 = levelFor(DEFAULT_TONIC.botanicals.length);
+
+/**
+ * `?still=bottle&line=<flavour>`: the bottle of a flavour of La línea Brote alone, lit as a product
+ * still, for scripts/lab-posters.mjs (reel). Its label is printed in Spanish, as on every bottle.
+ */
+function bottleStill(): LineFlavour | null {
+  if (typeof window === 'undefined') return null;
+  const q = new URLSearchParams(window.location.search);
+  if (q.get('still') !== 'bottle') return null;
+  return LINE_FLAVOURS[q.get('line') as LineId] ?? null;
+}
 
 /**
  * Brote · make your tonic. The drink is drawn in SVG on the server, so the first paint already
@@ -97,8 +109,17 @@ export function BeverageExperience({ lang }: { lang: Lang }) {
     }),
     [t],
   );
+  const still = useRef<LineFlavour | null | undefined>(undefined);
+  if (still.current === undefined && typeof window !== 'undefined') still.current = bottleStill();
   const { mode, scene } = useLabScene<DrinkScene>(stageRef, glRef, async (canvas, ctx) => {
     const { createDrinkScene } = await import('./drink-scene');
+    const line = still.current;
+    if (line) {
+      const es = BEVERAGE_COPY.es;
+      const config = { ...configRef.current, ...line.recipe };
+      const label = { base: line.label.base, botanicals: line.label.botanicals, name: es.houseLabel, line: es.bottleLine, code: line.label.code };
+      return createDrinkScene(canvas, { tier: ctx.tier, reduced: true, config, label, isolate: true, tint: line.drink });
+    }
     return createDrinkScene(canvas, { tier: ctx.tier, reduced: ctx.reduced, config: configRef.current, label: labelOf(configRef.current) });
   });
   /** In 3D the drawing is hidden: its motion and its bubbles stop. */
@@ -277,10 +298,10 @@ export function BeverageExperience({ lang }: { lang: Lang }) {
 
   // The 3D drink follows the recipe; it works out itself what to animate from the change.
   useEffect(() => {
-    if (mode === '3d') scene.current?.setConfig(config, labelOf(config));
+    if (mode === '3d' && !still.current) scene.current?.setConfig(config, labelOf(config));
   }, [config, mode, scene, labelOf]);
   useEffect(() => {
-    if (mode === '3d') scene.current?.setReduced(reduced);
+    if (mode === '3d' && !still.current) scene.current?.setReduced(reduced);
   }, [reduced, mode, scene]);
   useEffect(() => syncBubbles.current(), [mode]);
 
@@ -309,7 +330,7 @@ export function BeverageExperience({ lang }: { lang: Lang }) {
   };
 
   return (
-    <section className="bev" aria-labelledby={titleId}>
+    <section className="bev" id="brote-config" aria-labelledby={titleId}>
       <div className="lab-wrap bev__grid">
         <div className="bev__stage-col">
           <div ref={stageRef} className="lab-stage lab-stage--sticky bev__stage" data-play data-mode={mode} role="img" aria-label={t.describe(config)}>

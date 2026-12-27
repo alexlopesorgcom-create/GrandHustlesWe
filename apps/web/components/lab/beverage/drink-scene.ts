@@ -3,7 +3,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createStage } from '@shinovare/three-engine';
 import { Spring, type PerformanceTier } from '@shinovare/motion-engine';
-import { BOTANICALS, tonicColour, type BotanicalId, type TonicConfig } from '@/lib/lab/beverage';
+import { BOTANICALS, tonicColour, type BotanicalId, type TonicColour, type TonicConfig } from '@/lib/lab/beverage';
 import { createStudioFloor } from '../studio3d';
 import { GLASS as DRAWN } from './geometry';
 
@@ -35,6 +35,13 @@ export interface DrinkSceneOptions {
   reduced: boolean;
   config: TonicConfig;
   label: DrinkLabel;
+  /**
+   * The bottle alone, as a product still for La línea Brote (scripts/lab-posters.mjs reel): no
+   * room, counter or glass; the drink lit from behind over a dark flag, the glass above it clear.
+   */
+  isolate?: boolean;
+  /** The drink's colour, in place of the one its recipe mixes (a flavour of the line). */
+  tint?: TonicColour;
 }
 
 export interface DrinkScene {
@@ -190,6 +197,8 @@ const ROOM_SHADER = {
     uBottleTop: { value: 0.1 },
     uCardGain: { value: 1 },
     uCardWide: { value: 1 },
+    uIsolate: { value: 0 },
+    uBottleHalf: { value: 0.03 },
   },
   vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
   fragmentShader: /* glsl */ `
@@ -201,6 +210,8 @@ const ROOM_SHADER = {
     uniform float uBottleTop;
     uniform float uCardGain;
     uniform float uCardWide;
+    uniform float uIsolate;
+    uniform float uBottleHalf;
     varying vec3 vW;
     // Angular coordinates of d around a direction: right and up, in radians (nearly).
     vec2 around(vec3 d, vec3 dir) {
@@ -223,6 +234,18 @@ const ROOM_SHADER = {
     }
     void main() {
       vec3 d = normalize(vW - cameraPosition);
+      if (uIsolate > 0.5) {
+        // The bottle alone: the camera sees no room (the page draws what is behind the still), and
+        // what the bottle refracts is its card over a dark flag cut at the drink's surface, opaque
+        // below it, so the drink keeps its colour, and nearly clear above it, so the empty glass does.
+        if (uCard < 0.5) discard;
+        vec2 bq = around(d, uBottleDir);
+        float flag = smoothstep(uBottleHalf * 1.35, uBottleHalf * 1.05, abs(bq.x)) * step(-0.2, bq.y);
+        float below = smoothstep(uBottleTop + 0.006, uBottleTop - 0.006, bq.y);
+        vec3 lit = vec3(0.0045) + vec3(1.25, 1.19, 1.08) * (0.8 + 0.3 * smoothstep(0.05, -0.1, bq.y)) * card(bq, mix(0.0062, 0.0125, uCardWide), -0.16, uBottleTop) * uCardGain;
+        gl_FragColor = vec4(lit, flag * mix(0.14, 1.0, below));
+        return;
+      }
       vec2 v = around(d, uView);
       vec3 c = mix(vec3(0.0032, 0.0085, 0.0052), vec3(0.0085, 0.0175, 0.0115), smoothstep(-0.12, 0.2, v.y));
       // The warm pool of light on the wall behind the glass and the bottle.
@@ -1473,7 +1496,7 @@ export function createDrinkScene(canvas: HTMLCanvasElement, opts: DrinkSceneOpti
   /* Colour of the drink, eased between recipes: its absorption, its haze. */
   const colour = { sigma: new THREE.Vector3(), sigmaTo: new THREE.Vector3(), haze: 0, hazeTo: 0, gain: 1, gainTo: 1 };
   const colourTargets = (c: TonicConfig) => {
-    const t = tonicColour(c);
+    const t = opts.tint ?? tonicColour(c);
     absorption(t.hex, t.opacity, colour.sigmaTo);
     colour.hazeTo = HAZE[c.base] + 0.02 * c.sweet;
     // Behind a clear drink the light is narrower and dimmer: at full width it would look milky.
@@ -1695,6 +1718,7 @@ export function createDrinkScene(canvas: HTMLCanvasElement, opts: DrinkSceneOpti
     u.uGlassDir!.value.set(GX, 0.68, GZ).sub(camera.position).normalize();
     u.uBottleDir!.value.set(BX, 0.72, BZ).sub(camera.position).normalize();
     u.uBottleTop!.value = upFrom(u.uBottleDir!.value, BX, B_FILL, BZ - 0.12);
+    u.uBottleHalf!.value = B_R / camera.position.distanceTo(new THREE.Vector3(BX, 0.72, BZ));
     aimGlassCard();
   };
   /** Up-angle of the point (x, y, z) around `dir`, as the room shader measures it. */
@@ -1831,6 +1855,11 @@ export function createDrinkScene(canvas: HTMLCanvasElement, opts: DrinkSceneOpti
     }
     return compiling.finally(() => target.dispose());
   };
+
+  if (opts.isolate) {
+    roomMat.uniforms.uIsolate!.value = 1;
+    for (const o of [counter.floor, glassGroup, glassShadow, bottleShadow, caustic]) o.visible = false;
+  }
 
   placeCamera();
   applyState();
