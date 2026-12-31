@@ -25,7 +25,7 @@ const COPY: Record<Lang, { tryIndex: string; tryTitle: string; tryLede: string; 
   es: {
     tryIndex: 'GUÍA DE PRUEBA',
     tryTitle: 'Qué puedes probar hoy',
-    tryLede: 'Tres recorridos completos, de principio a fin, con datos ficticios. Lo que cambies en el panel aparece en la tienda.',
+    tryLede: 'Cuatro recorridos completos, de principio a fin, con datos ficticios. Lo que cambies en el panel aparece en la tienda.',
     routes: [
       {
         name: 'Atelier Flora',
@@ -62,6 +62,16 @@ const COPY: Record<Lang, { tryIndex: string; tryTitle: string; tryLede: string; 
           'Prueba los componentes con el ratón, el tacto o el teclado.',
         ],
       },
+      {
+        name: 'SHINOVARE Voice · ARIA',
+        status: 'prototype',
+        href: '/lab/voice.html',
+        cta: 'Probar ARIA',
+        steps: [
+          'Inicia la prueba y di o escribe «cita». Usa un nombre ficticio.',
+          'Elige un horario y confirma. Puedes cancelar la cita en este navegador. No hay teléfono conectado.',
+        ],
+      },
     ],
     notYetTitle: 'Qué todavía no está disponible',
     notYet: [
@@ -76,7 +86,7 @@ const COPY: Record<Lang, { tryIndex: string; tryTitle: string; tryLede: string; 
   en: {
     tryIndex: 'TEST GUIDE',
     tryTitle: 'What you can try today',
-    tryLede: 'Three complete journeys, end to end, with fictional data. What you change in the panel shows up in the store.',
+    tryLede: 'Four complete journeys, end to end, with fictional data. What you change in the panel shows up in the store.',
     routes: [
       {
         name: 'Atelier Flora',
@@ -113,6 +123,16 @@ const COPY: Record<Lang, { tryIndex: string; tryTitle: string; tryLede: string; 
           'Walk through the system’s colours, type, materials and motion curves.',
           'Check the contrast of every colour pair, computed from the real tokens.',
           'Try the components with a mouse, touch or keyboard.',
+        ],
+      },
+      {
+        name: 'SHINOVARE Voice · ARIA',
+        status: 'prototype',
+        href: '/lab/voice.html?lang=en',
+        cta: 'Try ARIA',
+        steps: [
+          'Start the demo and say or type “appointment”. Use a made-up name.',
+          'Choose a time and confirm. You can cancel the booking in this browser. No phone is connected.',
         ],
       },
     ],

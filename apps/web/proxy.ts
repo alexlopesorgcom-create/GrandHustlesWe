@@ -19,6 +19,11 @@ export function proxy(req: NextRequest) {
   headers.set('x-shv-path', req.nextUrl.pathname);
   const res = NextResponse.next({ request: { headers } });
   for (const h of variants[https ? 'https' : 'http']) res.headers.set(h.key, h.value);
+  // Only the standalone Voice document can request same-origin microphone access.
+  if (req.nextUrl.pathname === '/lab/voice.html') {
+    const policy = res.headers.get('Permissions-Policy');
+    if (policy) res.headers.set('Permissions-Policy', policy.replace('microphone=()', 'microphone=(self)'));
+  }
   if (noindex) res.headers.set('X-Robots-Tag', 'noindex, nofollow');
   return res;
 }
