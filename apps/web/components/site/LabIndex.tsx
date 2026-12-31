@@ -68,8 +68,8 @@ const COPY: Record<Lang, { tryIndex: string; tryTitle: string; tryLede: string; 
         href: '/lab/voice.html',
         cta: 'Probar ARIA',
         steps: [
-          'Inicia la prueba y di o escribe «cita». Usa un nombre ficticio.',
-          'Elige un horario y confirma. Puedes cancelar la cita en este navegador. No hay teléfono conectado.',
+          'Habla o escribe a Aria. Cuéntale qué necesitas y haz preguntas de seguimiento.',
+          'Para probar la agenda, usa un alias y pulsa Registrar cita. Puedes cancelar la cita en este navegador. No hay teléfono conectado.',
         ],
       },
     ],
@@ -131,8 +131,8 @@ const COPY: Record<Lang, { tryIndex: string; tryTitle: string; tryLede: string; 
         href: '/lab/voice.html?lang=en',
         cta: 'Try ARIA',
         steps: [
-          'Start the demo and say or type “appointment”. Use a made-up name.',
-          'Choose a time and confirm. You can cancel the booking in this browser. No phone is connected.',
+          'Talk or type to Aria. Describe your project and ask follow-up questions.',
+          'Use an alias and press Book appointment to test the calendar. You can cancel the booking in this browser. No phone is connected.',
         ],
       },
     ],
